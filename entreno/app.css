@@ -145,6 +145,16 @@ button { cursor: pointer; }
 .ej-cab { display: flex; align-items: flex-start; gap: 8px; }
 .ej-cab h2 { flex: 1; min-width: 0; padding-top: 6px; overflow-wrap: anywhere; }
 .ej-cab .ico { margin: -2px -8px 0 0; }
+.ej-nombre { display: block; width: 100%; min-height: 32px; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; overflow-wrap: anywhere; -webkit-tap-highlight-color: transparent; }
+.ej-nombre svg { width: 0.62em; height: 0.62em; margin-left: 0.38em; vertical-align: 0.02em; color: var(--tinta2); }
+.ej.omitido .ej-nombre { text-decoration: inherit; }
+.dato-btn { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 4px; position: relative; }
+.dato-btn::after { content: ""; position: absolute; inset: -14px -10px -8px; }
+.tiempo { display: flex; flex-direction: column; gap: 4px; }
+.tiempo.fila-h { flex-direction: row; align-items: center; gap: 12px; }
+.tiempo-c { display: flex; align-items: center; gap: 6px; }
+.tiempo-v { min-width: 4.4ch; text-align: center; font: 600 26px/1 var(--cond); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tiempo-c .ico[disabled] { opacity: 0.4; }
 .ej-ultima { font-size: 14.5px; color: var(--tinta2); }
 .ej-ultima b { font: 600 17px/1 var(--cond); color: var(--tinta); }
 .ej-prop { font-size: 15px; }

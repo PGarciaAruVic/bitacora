@@ -9,7 +9,17 @@
   const sesion = (id) => S().sesiones.find((s) => s.id === id) || null;
   const actual = () => { const r = App.ruta(); return r.n === "s" ? sesion(r.a[0]) : null; };
   const semDe = (s) => s.sem || S().sem;
-  const ctxDe = (s) => ({ sesiones: S().sesiones, hoy: s.fecha, ciclo: s.ciclo, dia: s.dia, partida: S().partida, excluir: s.id });
+  const ctxDe = (s) => ({ sesiones: S().sesiones, hoy: s.fecha, ciclo: s.ciclo, dia: s.dia, partida: S().partida, excluir: s.id, alias: S().alias, descansos: S().descansos });
+  /* descanso en pantalla: «2:30», o «No» si el ejercicio va sin temporizador */
+  const tiempoTxt = (seg) => (seg > 0 ? mmss(seg) : "Sin descanso");
+  const LIM_DESC = 600;
+  /* selector de descanso de 15 en 15 segundos. accion: qué hace cada botón; de: «de Hip thrust», para distinguirlos al leerlos en voz alta */
+  function selectorTiempo(seg, accion, attrs, de) {
+    const b = (d, rot, ico, fuera) => '<button type="button" class="ico marco" data-a="' + accion + '" data-d="' + d + '"' + (attrs || "") + ' aria-label="' + rot + " 15 segundos de descanso" + (de ? " de " + de : "") + '"' + (fuera ? " disabled" : "") + ">" + ico + "</button>";
+    return '<div class="tiempo-c">' + b(-15, "Quitar", I.menos, seg <= 0) + '<output class="tiempo-v">' + tiempoTxt(seg) + "</output>" + b(15, "Añadir", I.mas, seg >= LIM_DESC) + "</div>";
+  }
+  const pasoTiempo = (seg, d) => Math.max(0, Math.min(LIM_DESC, Math.round((M.num(seg) + d) / 15) * 15));
+  Object.assign(App, { tiempoTxt, selectorTiempo, pasoTiempo });
 
   /* ---------- piezas comunes ---------- */
   const nSeries = (e, sem) => M.prescribir(PLAN, sem, e, { sesiones: [] }).n;
@@ -99,7 +109,7 @@
       }
       const sig = est.find((d) => d.estado === "curso") || est.find((d) => d.estado === "pendiente" && !d.opcional) || est.find((d) => d.estado === "pendiente");
       h += '<ol class="dias">' + est.map((d, k) => {
-        const dp = M.diaPlan(PLAN, st.edits, sem, d.dia), series = dp.ejercicios.reduce((a, e) => a + nSeries(e, sem), 0), pri = sig && sig.dia === d.dia ? " pri" : "";
+        const dp = M.diaPlan(PLAN, st.edits, sem, d.dia, st.alias), series = dp.ejercicios.reduce((a, e) => a + nSeries(e, sem), 0), pri = sig && sig.dia === d.dia ? " pri" : "";
         const boton = d.estado === "hecho" ? '<button class="btn peq" data-a="abrir" data-id="' + d.sid + '">Ver</button>'
           : d.estado === "curso" ? '<button class="btn peq' + pri + '" data-a="abrir" data-id="' + d.sid + '">Seguir</button>'
             : '<button class="btn peq' + pri + '" data-a="empezar" data-id="' + d.dia + '">Empezar</button>';
@@ -174,14 +184,14 @@
 
   function htmlEj(s, e, i) {
     const id = "ej-t-" + i, nom = esc(e.nombre);
-    const cab = '<div class="ej-cab"><h2 id="' + id + '">' + nom + '</h2><button class="ico" data-a="opciones" data-ej="' + i + '" aria-label="Opciones de ' + nom + '">' + I.puntos + "</button></div>";
+    const cab = '<div class="ej-cab"><h2 id="' + id + '"><button class="ej-nombre" data-a="editarEj" data-ej="' + i + '" aria-description="Cambiar el nombre o el descanso">' + nom + I.lapiz + '</button></h2><button class="ico" data-a="opciones" data-ej="' + i + '" aria-label="Opciones de ' + nom + '">' + I.puntos + "</button></div>";
     if (e.omitido) {
       return '<section class="ej omitido" data-ej="' + i + '" aria-labelledby="' + id + '">' + cab + '<div class="fila-h"><span class="peq-txt crece">No hecho hoy</span><button class="btn peq" data-a="omitir" data-ej="' + i + '">Sí lo he hecho</button></div></section>';
     }
     const u = ultimaAntes(s, e.nombre), dias = u ? M.diasEntre(u.fecha, s.fecha) : 0;
     let h = '<section class="ej" data-ej="' + i + '" aria-labelledby="' + id + '">' + cab;
     h += '<dl class="ficha peq">' + (e.obj ? "<div><dt>Objetivo</dt><dd>" + esc(e.obj) + "</dd></div>" : "") + (e.rir ? "<div><dt>RIR</dt><dd>" + esc(e.rir) + "</dd></div>" : "") +
-      (e.descanso ? "<div><dt>Descanso</dt><dd>" + mmss(e.descanso) + "</dd></div>" : "") + (e.opc ? "<div><dt>Si vas con prisa</dt><dd>Opcional</dd></div>" : "") + "</dl>";
+      (e.descanso != null ? '<div><dt>Descanso</dt><dd><button class="dato-btn" data-a="editarEj" data-ej="' + i + '" aria-label="Descanso: ' + (e.descanso > 0 ? mmss(e.descanso) : "no") + '. Cambiar">' + (e.descanso > 0 ? mmss(e.descanso) : "No") + "</button></dd></div>" : "") + (e.opc ? "<div><dt>Si vas con prisa</dt><dd>Opcional</dd></div>" : "") + "</dl>";
     if (u) h += '<p class="ej-ultima">Última vez, ' + (dias > 60 ? "el " + App.fecha(u.fecha) : App.hace(dias)) + (u.descarga ? " (descarga)" : "") + ": <b>" + esc(resumenSets(u.sets)) + "</b></p>";
     if (e.txt && !s.fin) h += '<p class="ej-prop">' + esc(e.txt) + "</p>";
     if (e.guia) h += '<details class="ej-guia"><summary>Cómo hacerlo</summary><p>' + esc(e.guia) + "</p></details>";
@@ -284,7 +294,7 @@
     }
     App.guardar();
     repintaEj(s, i, celda(i, j, ".hecha"));
-    if (x.ok && !s.fin) App.descansar(e.descanso || 90);
+    if (x.ok && !s.fin) App.descansar(e.descanso != null ? e.descanso : 90);
   };
   App.acciones.masSerie = (el) => {
     const s = actual(), i = Number(el.dataset.ej), e = s.ejercicios[i], u = e.series[e.series.length - 1];
@@ -321,12 +331,49 @@
   App.acciones.opciones = (el) => {
     const s = actual(), i = Number(el.dataset.ej), e = s.ejercicios[i], hay = M.historial(S().sesiones, e.nombre, { excluir: s.id }).length > 0, d = ' data-ej="' + i + '"';
     App.dialogo('<div class="dlg-c"><h2>' + esc(e.nombre) + '</h2><ul class="menu">' +
+      '<li><button data-a="editarEj"' + d + ">" + I.lapiz + "Cambiar el nombre o el descanso</button></li>" +
       (hay ? '<li><a href="#/e/' + encodeURIComponent(M.clave(e.nombre)) + '">' + I.historial + "Ver el historial</a></li>" : "") +
       '<li><button data-a="cambiarEj"' + d + ">" + I.cambiar + "Cambiar por otro ejercicio</button></li>" +
       '<li><button data-a="omitir"' + d + ">" + I.saltar + (e.omitido ? "Sí lo he hecho" : "No lo he hecho hoy") + "</button></li>" +
       (i > 0 ? '<li><button data-a="moverEj" data-d="-1"' + d + ">" + I.arriba + "Mover arriba</button></li>" : "") +
       (i < s.ejercicios.length - 1 ? '<li><button data-a="moverEj" data-d="1"' + d + ">" + I.abajo + "Mover abajo</button></li>" : "") +
       '<li><button data-a="quitarEj"' + d + ">" + I.quitar + 'Quitar de este entreno</button></li></ul><button class="btn" data-a="cerrarDlg">Cancelar</button></div>');
+  };
+  /* nombre y descanso de un ejercicio: valen para todo el plan y el historial le sigue */
+  App.acciones.editarEj = (el) => {
+    const s = actual(), i = Number(el.dataset.ej), e = s && s.ejercicios[i];
+    if (!e) return;
+    const seg = e.descanso != null ? e.descanso : M.descansoDe(e, S().descansos);
+    App.dialogo('<form class="dlg-c" data-envio="editaEj" data-ej="' + i + '"><h2>Editar ejercicio</h2>' +
+      '<label class="campo"><span>Nombre</span><input class="entrada" name="nombre" autocomplete="off" autocapitalize="sentences" required value="' + esc(e.nombre) + '"></label>' +
+      '<div class="tiempo" role="group" aria-labelledby="rot-desc"><span class="rotulo" id="rot-desc">Descanso entre series</span>' + selectorTiempo(seg, "tiempo") + '<input type="hidden" name="descanso" value="' + seg + '"></div>' +
+      '<p class="peq-txt">Los cambios valen para este ejercicio en todo el plan, y su historial se queda con él. Si hoy vas a hacer otro ejercicio distinto, usa «Cambiar por otro ejercicio» en el menú de los tres puntos.</p>' +
+      '<div class="botones"><button class="btn pri" type="submit">Guardar</button><button class="btn" type="button" data-a="cerrarDlg">Cancelar</button></div></form>');
+  };
+  App.acciones.tiempo = (el) => {
+    const caja = el.closest(".tiempo"), campo = $('input[name="descanso"]', caja), seg = pasoTiempo(campo.value, Number(el.dataset.d));
+    campo.value = seg;
+    $(".tiempo-c", caja).outerHTML = selectorTiempo(seg, "tiempo");
+    const f = $('[data-d="' + el.dataset.d + '"]:not([disabled])', caja) || $("button:not([disabled])", caja);
+    if (f) f.focus();
+  };
+  App.envios.editaEj = (form, datos) => {
+    const s = actual(), i = Number(form.dataset.ej), e = s && s.ejercicios[i];
+    if (!e) return;
+    const nombre = String(datos.get("nombre") || "").replace(/\s+/g, " ").trim() || e.nombre, seg = pasoTiempo(datos.get("descanso"), 0);
+    const antes = e.descanso != null ? e.descanso : M.descansoDe(e, S().descansos);
+    App.cerrarDialogo();
+    if (nombre === e.nombre && seg === antes) return;
+    App.conDeshacer(nombre !== e.nombre ? "Ahora se llama «" + nombre + "»" : seg > 0 ? "Descanso de " + mmss(seg) : "Sin temporizador de descanso", () => {
+      const st = S(), ses = sesion(s.id);
+      if (nombre !== ses.ejercicios[i].nombre) M.renombrar(st, ses.ejercicios[i].nombre, nombre, PLAN);
+      ses.ejercicios[i].nombre = nombre;
+      if (seg !== antes) {
+        const k = M.clave(nombre);
+        st.descansos[k] = seg;
+        ses.ejercicios.forEach((x) => { if (M.clave(x.nombre) === k) x.descanso = seg; });
+      }
+    });
   };
   App.acciones.omitir = (el) => {
     const s = actual(), i = Number(el.dataset.ej), e = s.ejercicios[i];
@@ -355,8 +402,8 @@
   /* nombres conocidos (plan e historial) para proponer al escribir */
   function nombres() {
     const m = new Map(), pon = (t) => { const k = M.clave(t); if (k && !m.has(k)) m.set(k, t); };
-    PLAN.rutinas.forEach((r) => Object.keys(r.dias).forEach((d) => r.dias[d].ejercicios.forEach((e) => pon(e.nombre))));
-    Object.keys(S().edits).forEach((k) => (S().edits[k].ejercicios || []).forEach((e) => pon(e.nombre)));
+    PLAN.rutinas.forEach((r) => Object.keys(r.dias).forEach((d) => r.dias[d].ejercicios.forEach((e) => pon(M.nombreDe(S().alias, e.nombre)))));
+    Object.keys(S().edits).forEach((k) => (S().edits[k].ejercicios || []).forEach((e) => pon(M.nombreDe(S().alias, e.nombre))));
     S().sesiones.forEach((s) => s.ejercicios.forEach((e) => pon(e.nombre)));
     return Array.from(m.values()).sort((a, b) => a.localeCompare(b, "es"));
   }
@@ -365,7 +412,7 @@
   function enPlan(nombre) {
     const k = M.clave(nombre);
     let hallado = null;
-    PLAN.rutinas.forEach((r) => Object.keys(r.dias).forEach((d) => r.dias[d].ejercicios.forEach((e) => { if (!hallado && M.clave(e.nombre) === k) hallado = e; })));
+    PLAN.rutinas.forEach((r) => Object.keys(r.dias).forEach((d) => r.dias[d].ejercicios.forEach((e) => { if (!hallado && (M.clave(e.nombre) === k || M.clave(M.nombreDe(S().alias, e.nombre)) === k)) hallado = e; })));
     return hallado;
   }
   /* ejercicio suelto para un entreno: hereda del plan el salto de peso, la unidad y el descanso si existe con ese nombre */

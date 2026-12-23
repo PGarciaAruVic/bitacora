@@ -44,7 +44,7 @@
       } else if (vari.reparto) h += '<p class="peq-txt">' + esc(vari.reparto) + "</p>";
 
       vari.dias.forEach((id, k) => {
-        const d = M.diaPlan(PLAN, st.edits, sem, id);
+        const d = M.diaPlan(PLAN, st.edits, sem, id, st.alias);
         h += '<section class="plan-dia"><div class="fila-h"><div class="crece"><h2>Día ' + (k + 1) + ". " + esc(d.titulo) + "</h2>" + (d.foco ? '<p class="peq-txt">' + esc(d.foco) + "</p>" : "") + "</div>" +
           '<a class="btn peq" href="#/dia/' + rIdx + "/" + encodeURIComponent(id) + '">Editar día ' + (k + 1) + "</a></div>" +
           '<table class="tabla"><thead><tr><th>Ejercicio</th><th class="num">Series × reps</th>' + (conRir ? '<th class="num">RIR</th>' : "") + "</tr></thead><tbody>" + d.ejercicios.map((e) => {
@@ -92,17 +92,18 @@
     pinta(rIdx, diaId) {
       const r = PLAN.rutinas[Number(rIdx)], o = r && r.dias[diaId];
       if (!o) return null;
-      const ed = S().edits[rIdx + ":" + diaId], ejs = ed ? ed.ejercicios : o.ejercicios, k = diaEnVariante(diaId);
+      const st = S(), ed = st.edits[rIdx + ":" + diaId], ejs = ed ? ed.ejercicios : o.ejercicios, k = diaEnVariante(diaId);
       let h = '<header class="cab">' + App.volver("#/plan", ["#/plan"]) + "<h1>Editar día " + (k || "") + '</h1><p class="sub">' + esc(o.titulo) + "</p></header>" +
         '<p class="peq-txt">Los cambios valen para este día ' + (PLAN.rutinas.length > 1 ? "en las semanas " + r.desde + " a " + r.hasta : "en todas las semanas del plan") + ". Los entrenos que ya has apuntado no cambian.</p>";
       h += '<datalist id="lista-ej">' + App.nombres().map((t) => '<option value="' + esc(t) + '">').join("") + '</datalist><ol class="editor">' + ejs.map((e, i) => {
-        const nom = esc(e.nombre), d = ' data-k="' + i + '"';
+        const nombre = M.nombreDe(st.alias, e.nombre), nom = esc(nombre), d = ' data-k="' + i + '"';
         const campo = (rot, c, aria, v, ph) => '<label class="campo"><span>' + rot + '</span><input class="entrada cifra" data-i="edNum" data-c="' + c + '"' + d + ' aria-label="' + aria + " de " + nom + '" inputmode="' + (c === "inc" ? "decimal" : "numeric") + '" value="' + (v == null ? "" : n(v)) + '"' + (ph ? ' placeholder="' + ph + '"' : "") + "></label>";
         return '<li class="editor-ej"><label class="campo"><span>Ejercicio ' + (i + 1) + '</span><input class="entrada" data-i="edNombre"' + d + ' data-f="en' + i + '" list="lista-ej" autocomplete="off" value="' + nom + '"></label>' +
           (Array.isArray(e.prog)
             ? '<p class="peq-txt">Sus series y repeticiones cambian cada semana según el plan (' + esc(e.prog.join(", ").replace(/x/g, " × ").replace(/@/g, " a RPE ")) + ').</p><div class="botones"><button class="btn peq" data-a="edFijo"' + d + ">Usar series y repeticiones fijas</button></div>"
             : '<div class="editor-fila">' + campo("Series", "series", "Series", e.series) + campo("Reps desde", "lo", "Repeticiones mínimas", e.lo) + campo("Reps hasta", "hi", "Repeticiones máximas", e.hi) + "</div>" +
               '<div class="editor-fila">' + campo("Salto de peso (kg)", "inc", "Salto de peso", e.inc, n(M.incDe(e))) + "</div>") +
+          '<div class="tiempo fila-h"><span class="rotulo crece">Descanso entre series</span>' + App.selectorTiempo(M.descansoDe(Object.assign({}, e, { nombre }), st.descansos), "edDescanso", d + ' data-f="ed' + i + '"', nom) + "</div>" +
           '<div class="botones"><button class="btn peq" data-a="edMover" data-d="-1"' + d + ' data-f="es' + i + '" aria-label="Subir ' + nom + '"' + (i === 0 ? " disabled" : "") + ">" + I.arriba + '</button><button class="btn peq" data-a="edMover" data-d="1"' + d + ' data-f="eb' + i + '" aria-label="Bajar ' + nom + '"' + (i === ejs.length - 1 ? " disabled" : "") + ">" + I.abajo +
           '</button><button class="btn peq" data-a="edQuitar"' + d + ' aria-label="Quitar ' + nom + '">' + I.quitar + "Quitar</button></div></li>";
       }).join("") + "</ol>";
@@ -111,12 +112,39 @@
       return h;
     }
   };
+  /* aquí cambiar el nombre es poner otro ejercicio en ese hueco; si resulta que es el mismo con otro nombre, se le puede pasar el historial */
   App.entradas.edNombre = (el, fin) => {
     if (!fin) return;
-    const e = editable()[Number(el.dataset.k)], t = el.value.trim();
-    if (e && t) e.nombre = t;
+    const st = S(), k = Number(el.dataset.k), t = el.value.replace(/\s+/g, " ").trim();
+    const ahora = (st.edits[claveEd()] ? st.edits[claveEd()].ejercicios : original().ejercicios)[k];
+    if (!ahora || !t) { App.pintar({ quieto: true }); return; }
+    const crudo = ahora.nombre, visto = M.nombreDe(st.alias, crudo);
+    if (t === visto) return;
+    if (M.clave(t) === M.clave(visto)) M.renombrar(st, visto, t, PLAN);
+    else { const e = editable()[k]; e.nombre = t; delete e.base; }
     App.guardar();
     App.pintar({ quieto: true });
+    if (M.clave(t) !== M.clave(visto) && M.historial(st.sesiones, visto).length && !M.historial(st.sesiones, t).length) {
+      App.aviso("¿«" + t + "» es «" + visto + "» con otro nombre? Pásale su historial.", { rotulo: "Es el mismo ejercicio", ms: 15000, hacer: () => {
+        const e2 = editable()[k];
+        if (e2 && M.clave(e2.nombre) === M.clave(t)) e2.nombre = crudo;
+        M.renombrar(S(), visto, t, PLAN);
+        App.guardar();
+        App.pintar({ quieto: true });
+        App.aviso("Historial pasado a «" + t + "»");
+      } });
+    }
+  };
+  /* el descanso es del ejercicio, no del día: vale en todos los días donde aparezca */
+  App.acciones.edDescanso = (el) => {
+    const st = S(), k = Number(el.dataset.k), ejs = st.edits[claveEd()] ? st.edits[claveEd()].ejercicios : original().ejercicios, e = ejs[k];
+    if (!e) return;
+    const nombre = M.nombreDe(st.alias, e.nombre);
+    st.descansos[M.clave(nombre)] = App.pasoTiempo(M.descansoDe(Object.assign({}, e, { nombre }), st.descansos), Number(el.dataset.d));
+    App.guardar();
+    App.pintar({ quieto: true });
+    const f = $('[data-f="ed' + k + '"][data-d="' + el.dataset.d + '"]:not([disabled])') || $('[data-f="ed' + k + '"]:not([disabled])');
+    if (f) f.focus({ preventScroll: true });
   };
   App.entradas.edNum = (el, fin) => {
     if (!fin) return;
@@ -136,7 +164,7 @@
     const f = $('[data-f="' + (Number(el.dataset.d) < 0 ? "es" : "eb") + j + '"]');
     if (f) f.focus({ preventScroll: true });
   };
-  App.acciones.edQuitar = (el) => { const i = Number(el.dataset.k), nombre = (S().edits[claveEd()] ? S().edits[claveEd()].ejercicios : original().ejercicios)[i].nombre; App.conDeshacer("«" + nombre + "» quitado de este día", () => { editable().splice(i, 1); }); };
+  App.acciones.edQuitar = (el) => { const i = Number(el.dataset.k), nombre = M.nombreDe(S().alias, (S().edits[claveEd()] ? S().edits[claveEd()].ejercicios : original().ejercicios)[i].nombre); App.conDeshacer("«" + nombre + "» quitado de este día", () => { editable().splice(i, 1); }); };
   App.acciones.edFijo = (el) => { const e = editable()[Number(el.dataset.k)]; ["prog", "tope", "calib"].forEach((k) => delete e[k]); App.guardar(); App.pintar({ quieto: true }); };
   App.acciones.edNuevo = () => {
     const ejs = editable();
@@ -169,8 +197,8 @@
       const nombres = new Map();
       ses.forEach((s) => s.ejercicios.forEach((e) => { if (M.setsValidos(e).length) nombres.set(M.clave(e.nombre), e.nombre); }));
       const delPlan = new Set();
-      PLAN.rutinas.forEach((r) => Object.keys(r.dias).forEach((d) => r.dias[d].ejercicios.forEach((e) => delPlan.add(M.clave(e.nombre)))));
-      Object.keys(st.edits).forEach((k) => (st.edits[k].ejercicios || []).forEach((e) => delPlan.add(M.clave(e.nombre))));
+      PLAN.rutinas.forEach((r) => Object.keys(r.dias).forEach((d) => r.dias[d].ejercicios.forEach((e) => delPlan.add(M.clave(M.nombreDe(st.alias, e.nombre))))));
+      Object.keys(st.edits).forEach((k) => (st.edits[k].ejercicios || []).forEach((e) => delPlan.add(M.clave(M.nombreDe(st.alias, e.nombre)))));
       const filas = Array.from(nombres, (par) => { const hi = M.historial(ses, par[1]); return { k: par[0], nombre: par[1], h: hi, u: hi[hi.length - 1] }; }).filter((x) => x.u).sort((a, b) => (a.u.fecha < b.u.fecha ? 1 : a.u.fecha > b.u.fecha ? -1 : a.nombre.localeCompare(b.nombre, "es")));
       const fila = (x) => '<li><a class="fila" href="#/e/' + encodeURIComponent(x.k) + '"><div class="crece"><strong>' + esc(x.nombre) + "</strong><small>" + esc(App.resumenSets(x.u.sets)) + ", " + (M.diasEntre(x.u.fecha, hoy) > 60 ? "el " + App.fecha(x.u.fecha) : App.hace(M.diasEntre(x.u.fecha, hoy))) + "</small></div>" +
         (x.h.length > 1 && x.u.best > 0 ? G.chispa(x.h.slice(-12).map((y) => y.best)) : "") + "</a></li>";
@@ -316,7 +344,8 @@
       h += '<section class="bloque"><h2>Durante el entreno</h2><div>' + sw("descanso", true, "Temporizador de descanso al marcar una serie") + sw("vibrar", true, "Vibrar al terminar el descanso") + sw("sonido", false, "Sonido al terminar el descanso") + sw("pantalla", true, "Mantener la pantalla encendida") + "</div></section>";
 
       h += '<section class="bloque"><h2>Plan</h2><p>' + esc(PLAN.titulo) + ". Ciclo " + st.ciclo + ", semana " + st.sem + " de " + PLAN.semanasTotal + '.</p><div class="botones"><button class="btn" data-a="cicloNuevo">Empezar un ciclo nuevo</button>' +
-        (Object.keys(st.edits).length ? '<button class="btn" data-a="planOriginal">Restaurar el plan original</button>' : "") + "</div></section>";
+        (Object.keys(st.edits).length || Object.keys(st.descansos).length ? '<button class="btn" data-a="planOriginal">Restaurar el plan original</button>' : "") + "</div>" +
+        (Object.keys(st.edits).length || Object.keys(st.descansos).length ? '<p class="peq-txt">Restaurar deshace tus cambios de ejercicios, series y descansos. Los nombres que hayas cambiado se quedan como están.</p>' : "") + "</section>";
 
       h += '<section class="bloque"><h2>Tus datos</h2><p class="peq-txt">' + App.plural(st.sesiones.length, "entreno", "entrenos") + ", " + App.plural(st.peso.length, "registro de peso", "registros de peso") + " y " + App.plural(st.medidas.length, "de medidas", "de medidas") +
         '. Nada sale de este móvil si no exportas una copia.</p><div class="botones"><button class="btn" data-a="borrarTodo">Borrar todos los datos</button></div></section>';
@@ -381,7 +410,7 @@
     App.guardar();
     App.ir("#/hoy");
   });
-  App.acciones.planOriginal = () => App.conDeshacer("Plan restaurado", () => { App.S.edits = {}; });
+  App.acciones.planOriginal = () => App.conDeshacer("Plan restaurado", () => { App.S.edits = {}; App.S.descansos = {}; });
   App.acciones.borrarTodo = () => App.confirmar("Borrar todos los datos", "Se borran de este móvil todos tus entrenos, pesos, medidas y ajustes. Si no tienes una copia exportada, no se pueden recuperar.", "Sí, borrar todo", () => {
     try { localStorage.removeItem(App.CLAVE); } catch (e) { /* nada que borrar */ }
     App.S = M.estadoInicial(PLAN, App.hoy());

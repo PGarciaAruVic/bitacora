@@ -525,6 +525,130 @@ test("el temporizador de descanso arranca al marcar una serie y se puede saltar"
   await ctx.close();
 });
 
+test("Andrea: el nombre y el descanso de un ejercicio se cambian desde la sesión y valen para todo el plan", async () => {
+  const { ctx, page, errores } = await abrir("andrea");
+  await dia(page, "d3").getByRole("button", { name: "Empezar" }).click();
+  await page.getByRole("heading", { level: 1, name: "Cuádriceps y glúteo" }).waitFor();
+  await page.clock.pauseAt(new Date("2026-12-23T10:05:00"));
+  await ej(page, "Hip thrust 2ble").getByRole("button", { name: "Hip thrust 2ble", exact: true }).click();
+  const dlg = page.getByRole("dialog");
+  await dlg.getByRole("heading", { name: "Editar ejercicio" }).waitFor();
+  assert.equal(await dlg.getByLabel("Nombre", { exact: true }).inputValue(), "Hip thrust 2ble");
+  assert.equal(await dlg.locator(".tiempo-v").innerText(), "2:00");
+  await dlg.getByLabel("Nombre", { exact: true }).fill("Hip thrust a una pierna");
+  await dlg.getByRole("button", { name: "Añadir 15 segundos de descanso" }).click();
+  await dlg.getByRole("button", { name: "Añadir 15 segundos de descanso" }).click();
+  assert.equal(await dlg.locator(".tiempo-v").innerText(), "2:30");
+  await dlg.getByRole("button", { name: "Guardar" }).click();
+  const nuevo = ej(page, "Hip thrust a una pierna");
+  await nuevo.waitFor();
+  assert.equal(await ej(page, "Hip thrust 2ble").count(), 0);
+  assert.match(await nuevo.locator(".ficha").innerText(), /Descanso\s*2:30/);
+  await nuevo.getByLabel("Kilos, serie 1").fill("60");
+  await nuevo.getByLabel("Repeticiones, serie 1").fill("10");
+  await nuevo.getByRole("button", { name: "Serie 1 hecha" }).click();
+  await page.locator("#descanso").getByText("2:30").waitFor();
+  const S = await guardado(page, "andrea");
+  assert.deepEqual(S.alias, { "hip thrust 2ble": "Hip thrust a una pierna" });
+  assert.deepEqual(S.descansos, { "hip thrust a una pierna": 150 });
+  assert.deepEqual(S.edits, {});
+  await page.getByRole("button", { name: "Terminar entreno" }).click();
+  await page.getByRole("button", { name: "Hecho" }).click();
+  await ir(page, "Plan");
+  await page.locator(".plan-dia").nth(2).waitFor();
+  assert.match(await page.locator(".plan-dia").nth(2).innerText(), /Hip thrust a una pierna/);
+  await page.getByRole("radio", { name: "3 días" }).check();
+  assert.doesNotMatch(await page.locator("#vista").innerText(), /Hip thrust 2ble/);
+  /* la semana siguiente, el ejercicio sale con su nombre nuevo y con lo apuntado como referencia */
+  await ir(page, "Hoy");
+  await page.getByRole("button", { name: "Semana siguiente" }).click();
+  await dia(page, "d3").getByRole("button", { name: "Empezar" }).click();
+  assert.match(await ej(page, "Hip thrust a una pierna").locator(".ej-ultima").innerText(), /60 × 10/);
+  assert.match(await ej(page, "Hip thrust a una pierna").locator(".ficha").innerText(), /Descanso\s*2:30/);
+  assert.deepEqual(errores, []);
+  await ctx.close();
+});
+
+test("un descanso puesto a cero deja el ejercicio sin temporizador", async () => {
+  const { ctx, page } = await abrir("andrea");
+  await dia(page, "d1").getByRole("button", { name: "Empezar" }).click();
+  const abd = ej(page, "Abducción en máquina");
+  await abd.getByRole("button", { name: "Descanso: 1:00. Cambiar" }).click();
+  const dlg = page.getByRole("dialog");
+  for (let i = 0; i < 4; i++) await dlg.getByRole("button", { name: "Quitar 15 segundos de descanso" }).click();
+  assert.equal(await dlg.locator(".tiempo-v").innerText(), "Sin descanso");
+  assert.equal(await dlg.getByRole("button", { name: "Quitar 15 segundos de descanso" }).isDisabled(), true);
+  await dlg.getByRole("button", { name: "Guardar" }).click();
+  assert.match(await abd.locator(".ficha").innerText(), /Descanso\s*No/);
+  await abd.getByRole("button", { name: "Serie 1 hecha" }).click();
+  assert.equal(await page.locator("#descanso").isHidden(), true);
+  assert.deepEqual((await guardado(page, "andrea")).descansos, { "abduccion en maquina": 0 });
+  await ctx.close();
+});
+
+test("Editar día: el descanso de cada ejercicio se ajusta y pasa a la sesión", async () => {
+  const { ctx, page } = await abrir("andrea");
+  await ir(page, "Plan");
+  await page.getByRole("link", { name: "Editar día 1" }).click();
+  const fila = page.locator(".editor-ej").first();
+  assert.equal(await fila.locator(".tiempo-v").innerText(), "2:30");
+  await fila.getByRole("button", { name: "Quitar 15 segundos de descanso de Hip thrust con barra" }).click();
+  assert.equal(await page.locator(".editor-ej").first().locator(".tiempo-v").innerText(), "2:15");
+  assert.deepEqual((await guardado(page, "andrea")).edits, {});
+  await ir(page, "Hoy");
+  await dia(page, "d1").getByRole("button", { name: "Empezar" }).click();
+  assert.match(await ej(page, "Hip thrust con barra").locator(".ficha").innerText(), /Descanso\s*2:15/);
+  await page.getByRole("link", { name: "Volver" }).click();
+  await ir(page, "Más");
+  await page.getByRole("button", { name: "Restaurar el plan original" }).click();
+  assert.deepEqual((await guardado(page, "andrea")).descansos, {});
+  await ctx.close();
+});
+
+test("Editar día: al cambiar un nombre se puede pasar el historial al nombre nuevo", async () => {
+  const sesion = { id: "s-a", fecha: "2026-12-21", ini: 1, fin: 2, ciclo: 1, sem: 1, dia: "d2", titulo: "Tren superior", nota: "",
+    ejercicios: [{ id: "jal", nombre: "Jalón al pecho", nota: "", series: [{ kg: 30, reps: 10, rir: 3, ok: true }] }] };
+  const { ctx, page } = await abrir("andrea", { estado: { ...SEMILLA, partida: {}, sesiones: [sesion] } });
+  await ir(page, "Plan");
+  await page.getByRole("link", { name: "Editar día 2" }).click();
+  await page.getByLabel("Ejercicio 1", { exact: true }).fill("Tirón alto");
+  await page.getByLabel("Ejercicio 1", { exact: true }).blur();
+  await page.locator("#aviso").getByRole("button", { name: "Es el mismo ejercicio" }).click();
+  const S = await guardado(page, "andrea");
+  assert.equal(S.sesiones[0].ejercicios[0].nombre, "Tirón alto");
+  assert.equal(S.alias["jalon al pecho"], "Tirón alto");
+  await ir(page, "Progreso");
+  await page.getByRole("heading", { level: 1, name: "Progreso" }).waitFor();
+  assert.match(await page.locator("#vista").innerText(), /Tirón alto/);
+  assert.doesNotMatch(await page.locator("#vista").innerText(), /Jalón al pecho/);
+  /* sigue contando para el dorsal aunque el nombre nuevo no lo diga */
+  await ir(page, "Plan");
+  await page.getByRole("heading", { name: /Series por músculo/ }).waitFor();
+  assert.match(await page.locator(".vol").innerText(), /Dorsal\s+6 /);
+  await ctx.close();
+});
+
+test("los datos guardados con la versión anterior de la app siguen ahí tras actualizar", async () => {
+  const viejo = { app: "entreno", perfil: "andrea", v: 1, ciclo: 1, sem: 2, variantes: { "1:2": "3d" }, edits: {}, partida: { "jalon al pecho": { kg: 30 } }, ajustes: { tema: "oscuro", acento: "azul" },
+    peso: [{ id: "p1", fecha: "2026-12-20", kg: 60 }], medidas: [{ id: "m1", fecha: "2026-12-20", v: { cintura: 70 } }],
+    sesiones: [{ id: "s-a", fecha: "2026-12-21", ini: 1, fin: 2, ciclo: 1, sem: 2, dia: "t1", titulo: "Glúteo y femoral", nota: "",
+      ejercicios: [{ id: "ht", nombre: "Hip thrust con barra", nota: "", descanso: 150, series: [{ kg: 90, reps: 8, rir: 3, ok: true }] }] }] };
+  const { ctx, page, errores } = await abrir("andrea", { estado: viejo });
+  await page.getByRole("heading", { level: 1, name: "Semana 2 de 12" }).waitFor();
+  assert.equal(await page.getByRole("radio", { name: "3 días" }).isChecked(), true);
+  assert.equal(await page.locator('[data-estado="hecho"]').count(), 1);
+  await ir(page, "Cuerpo");
+  assert.match(await page.locator(".peso-ultimo").innerText(), /60/);
+  await ir(page, "Progreso");
+  await page.getByRole("link", { name: /Hip thrust con barra/ }).first().click();
+  assert.match(await page.locator("#vista").innerText(), /90 × 8/);
+  const S = await guardado(page, "andrea");
+  assert.equal(S.sesiones.length, 1);
+  assert.deepEqual([S.peso.length, S.medidas.length, S.sem, S.ajustes.tema], [1, 1, 2, "oscuro"]);
+  assert.deepEqual(errores, []);
+  await ctx.close();
+});
+
 test("la portada enlaza las dos apps", async () => {
   const ctx = await navegador.newContext({ viewport: { width: 390, height: 844 } });
   const page = await ctx.newPage();

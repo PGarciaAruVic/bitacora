@@ -705,3 +705,124 @@ test("al cargar o importar, unos kilos o unas repeticiones a cero cuentan como n
   assert.deepEqual([ss[1].kg, ss[1].reps, ss[1].rir], ["", 12, 0]);
   assert.deepEqual([ss[2].kg, ss[2].reps, ss[2].rir], ["", "", ""]);
 });
+
+/* ---------- nombres y descansos que cambia cada persona ---------- */
+test("descansoDe da prioridad al descanso que la persona ha fijado para ese ejercicio", () => {
+  const abd = { nombre: "Abducción en máquina", lo: 15, hi: 20, descanso: 60 };
+  assert.equal(M.descansoDe(abd, { "abduccion en maquina": 90 }), 90);
+  assert.equal(M.descansoDe(abd, { "otro ejercicio": 90 }), 60);
+  assert.equal(M.descansoDe(abd, {}), 60);
+});
+
+test("un descanso fijado en 0 significa sin temporizador y no vuelve al del plan", () => {
+  assert.equal(M.descansoDe({ nombre: "Curl", lo: 10, hi: 15, descanso: 60 }, { curl: 0 }), 0);
+});
+
+test("renombrar un ejercicio se lleva su historial: la siguiente sesión sale con el nombre nuevo y propone desde lo registrado", () => {
+  const S = estado({ sem: 4, sesiones: [ses("a", "2026-12-20", 3, "d1", [ej("Hip thrust con barra", [[110, 8], [110, 8], [110, 8]])])], partida: { "hip thrust con barra": { kg: 90 } }, descansos: { "hip thrust con barra": 180 } });
+  M.renombrar(S, "Hip thrust con barra", "Empuje de cadera");
+  assert.equal(S.sesiones[0].ejercicios[0].nombre, "Empuje de cadera");
+  assert.deepEqual(S.partida, { "empuje de cadera": { kg: 90 } });
+  assert.deepEqual(S.descansos, { "empuje de cadera": 180 });
+  const s = M.nuevaSesion(planA, S, "d1", { hoy: "2026-12-27", ahora: 1000, id: "s2" }), e = s.ejercicios[0];
+  assert.equal(e.nombre, "Empuje de cadera");
+  assert.equal(e.motivo, "sube");
+  assert.equal(e.series[0].p.kg, 115);
+  assert.equal(e.descanso, 180);
+});
+
+test("el nombre nuevo vale en todos los días del plan donde aparece el ejercicio, sin copiar el día", () => {
+  const S = estado();
+  M.renombrar(S, "Hip thrust con barra", "Empuje de cadera");
+  assert.equal(M.diaPlan(planA, S.edits, 1, "d1", S.alias).ejercicios[0].nombre, "Empuje de cadera");
+  assert.equal(M.diaPlan(planA, S.edits, 1, "t1", S.alias).ejercicios[0].nombre, "Empuje de cadera");
+  assert.equal(M.diaPlan(planA, S.edits, 1, "d1", S.alias).editado, false);
+  assert.deepEqual(S.edits, {});
+  assert.equal(M.diaPlan(planA, S.edits, 1, "d1", S.alias).ejercicios[1].nombre, "Elevaciones laterales");
+});
+
+test("renombrar dos veces seguidas deja el último nombre, y volver al original lo restaura", () => {
+  const S = estado({ sesiones: [ses("a", "2026-12-20", 1, "d1", [ej("Hip thrust con barra", [[110, 8]])])] });
+  M.renombrar(S, "Hip thrust con barra", "Empuje de cadera");
+  M.renombrar(S, "Empuje de cadera", "Hip thrust pesado");
+  assert.equal(M.diaPlan(planA, S.edits, 1, "d1", S.alias).ejercicios[0].nombre, "Hip thrust pesado");
+  assert.equal(S.sesiones[0].ejercicios[0].nombre, "Hip thrust pesado");
+  M.renombrar(S, "Hip thrust pesado", "Hip thrust con barra");
+  assert.equal(M.diaPlan(planA, S.edits, 1, "d1", S.alias).ejercicios[0].nombre, "Hip thrust con barra");
+  assert.equal(M.historial(S.sesiones, "Hip thrust con barra").length, 1);
+});
+
+test("renombrar también cambia el nombre en los días ya editados y solo toca ese ejercicio", () => {
+  const S = estado({ edits: { "0:d2": { ejercicios: [{ ...JAL }, { ...HT }] } }, sesiones: [ses("a", "2026-12-20", 1, "d2", [ej("Jalón al pecho", [[30, 10]]), ej("Hack squat", [[15, 9]])])] });
+  M.renombrar(S, "Jalón al pecho", "Jalón neutro");
+  assert.deepEqual(S.edits["0:d2"].ejercicios.map((e) => e.nombre), ["Jalón neutro", "Hip thrust con barra"]);
+  assert.deepEqual(S.sesiones[0].ejercicios.map((e) => e.nombre), ["Jalón neutro", "Hack squat"]);
+});
+
+test("un ejercicio renombrado sigue contando para los mismos músculos", () => {
+  const S = estado({ edits: { "0:d2": { ejercicios: [{ ...JAL }] } } });
+  const antes = M.volumenSemana(planA, S.edits, 3, "4d", { alias: S.alias });
+  M.renombrar(S, "Hip thrust con barra", "El de la barra");
+  M.renombrar(S, "Jalón al pecho", "Tirón alto");
+  assert.deepEqual(M.volumenSemana(planA, S.edits, 3, "4d", { alias: S.alias }), antes);
+  assert.ok(antes.gluteo > 0 && antes.dorsal > 0);
+});
+
+test("renombrar no hace nada con un nombre vacío o igual al que ya tenía", () => {
+  const S = estado({ sesiones: [ses("a", "2026-12-20", 1, "d1", [ej("Hack squat", [[15, 9]])])] }), antes = JSON.stringify(S);
+  assert.equal(M.renombrar(S, "Hack squat", "   "), false);
+  assert.equal(M.renombrar(S, "Hack squat", "Hack squat"), false);
+  assert.equal(JSON.stringify(S), antes);
+});
+
+test("corregir solo mayúsculas o tildes de un nombre también se guarda", () => {
+  const S = estado({ sesiones: [ses("a", "2026-12-20", 1, "d1", [ej("Hack squat", [[15, 9]])])] });
+  assert.equal(M.renombrar(S, "Hack squat", "Hack Squat"), true);
+  assert.equal(S.sesiones[0].ejercicios[0].nombre, "Hack Squat");
+  assert.equal(M.diaPlan(planA, S.edits, 1, "d1", S.alias).ejercicios[2].nombre, "Hack Squat");
+});
+
+test("la estimación a partir de otro ejercicio sigue al ejercicio de referencia aunque se haya renombrado", () => {
+  const ancho = planB.rutinas[0].dias.d1.ejercicios[1];
+  const S = { ...estado(), sesiones: [ses("a", "2026-12-08", 1, "d1", [ej("Jalón al pecho Agarre Neutro", [[60, 10, 2]])])] };
+  M.renombrar(S, "Jalón al pecho Agarre Neutro", "Jalón neutro");
+  const p = M.prescribir(planB, 2, ancho, ctx(S.sesiones, "2026-12-15", { alias: S.alias }));
+  assert.equal(p.motivo, "estimado");
+  assert.equal(p.refNombre, "Jalón neutro");
+});
+
+test("normalizar añade los nombres y descansos propios a los datos guardados con una versión anterior", () => {
+  const S = M.normalizar({ perfil: "prueba", sesiones: [{ id: "a", fecha: "2026-12-20" }] }, planA);
+  assert.deepEqual([S.alias, S.descansos], [{}, {}]);
+  assert.equal(S.sesiones.length, 1);
+});
+
+test("la copia de seguridad lleva los nombres y descansos cambiados y los restaura en un móvil vacío", () => {
+  const S1 = conDatosA();
+  S1.descansos = { "jalon al pecho": 90 };
+  M.renombrar(S1, "Hip thrust con barra", "Empuje de cadera");
+  const r = M.importar(M.estadoInicial(planA, "2026-12-24"), copiaDe(S1), planA);
+  assert.deepEqual(r.estado.alias, S1.alias);
+  assert.deepEqual(r.estado.descansos, { "jalon al pecho": 90 });
+  assert.equal(M.diaPlan(planA, r.estado.edits, 1, "d1", r.estado.alias).ejercicios[0].nombre, "Empuje de cadera");
+});
+
+test("en un móvil con registros, importar una copia aplica sus nombres nuevos también a lo que ya había", () => {
+  const local = estado({ sem: 5, descansos: { "jalon al pecho": 120 }, sesiones: [ses("x", "2026-12-22", 5, "d1", [ej("Hip thrust con barra", [[100, 8]])])] });
+  const S1 = conDatosA();
+  S1.descansos = { "jalon al pecho": 90, "hack squat": 200 };
+  M.renombrar(S1, "Hip thrust con barra", "Empuje de cadera");
+  const r = M.importar(local, copiaDe(S1), planA);
+  assert.equal(M.historial(r.estado.sesiones, "Empuje de cadera").length, 2);
+  assert.equal(M.diaPlan(planA, r.estado.edits, 5, "d1", r.estado.alias).ejercicios[0].nombre, "Empuje de cadera");
+  assert.deepEqual(r.estado.descansos, { "jalon al pecho": 120, "hack squat": 200 });
+});
+
+test("renombrar un ejercicio que no es del plan cambia sus entrenos y no afecta a un ejercicio nuevo con el nombre antiguo", () => {
+  const S = estado({ sesiones: [ses("a", "2026-12-20", 1, null, [ej("Curl araña", [[10, 12]])])] });
+  assert.equal(M.renombrar(S, "Curl araña", "Curl predicador", planA), true);
+  assert.equal(S.sesiones[0].ejercicios[0].nombre, "Curl predicador");
+  assert.deepEqual(S.alias, {});
+  S.edits["0:d2"] = { ejercicios: [{ id: "n", nombre: "Curl araña", series: 3, lo: 8, hi: 12 }] };
+  assert.equal(M.diaPlan(planA, S.edits, 1, "d2", S.alias).ejercicios[0].nombre, "Curl araña");
+});

@@ -51,7 +51,7 @@
     mas: svg('<path d="M12 5v14M5 12h14"/>'), menos: svg('<path d="M5 12h14"/>'), puntos: svg('<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>', ' fill="currentColor"'),
     arriba: svg('<path d="M12 19V5M6 11l6-6 6 6"/>'), abajo: svg('<path d="M12 5v14M6 13l6 6 6-6"/>'), quitar: svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),
     nota: svg('<path d="M5 4h14v12l-4 4H5z"/><path d="M9 9h6M9 13h4"/>'), cambiar: svg('<path d="M4 8h13l-3-3M20 16H7l3 3"/>'), historial: svg('<path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/>'),
-    saltar: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
+    saltar: svg('<path d="M6 6l12 12M18 6L6 18"/>'), lapiz: svg('<path d="M4 20l1-4.5L16.5 4l3.5 3.5L8.5 19z"/><path d="M14 6.5l3.5 3.5"/>'),
     tHoy: svg('<path d="M2 12h20"/><rect x="5" y="6" width="3" height="12" rx="1"/><rect x="16" y="6" width="3" height="12" rx="1"/><path d="M9.5 9v6M14.5 9v6"/>', ' stroke-width="1.8"'),
     tPlan: svg('<rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 9.5h16M9.5 9.5V20M14.5 9.5V20M4 14.7h16"/>', ' stroke-width="1.8"'),
     tProg: svg('<path d="M4 20V4M4 20h16"/><path d="M7.5 15.5l3.5-4.5 3 2.5 4.5-7"/>', ' stroke-width="1.8"'),
