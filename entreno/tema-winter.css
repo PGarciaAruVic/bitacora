@@ -27,9 +27,11 @@
 }
 
 /* ---------- letra ---------- */
-:root[data-estilo="winter"] h1 { font: 400 36px/1 var(--titulo); letter-spacing: 0.01em; text-transform: uppercase; }
-:root[data-estilo="winter"] h2 { font: 400 22px/1.12 var(--titulo); letter-spacing: 0.015em; text-transform: uppercase; }
-:root[data-estilo="winter"] :is(.btn, .seg label, .tabs a, .volver, #descanso button, #aviso button) { font-family: var(--cond); font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; }
+:root[data-estilo="winter"] h1 { font: 400 36px/1.16 var(--titulo); letter-spacing: 0.01em; text-transform: uppercase; }
+:root[data-estilo="winter"] h2 { font: 400 22px/1.18 var(--titulo); letter-spacing: 0.015em; text-transform: uppercase; }
+:root[data-estilo="winter"] :is(.btn, .seg label, .tabs a, .volver) { font-family: var(--cond); font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; }
+/* aparte: dentro del :is() de arriba, los #id le darían más peso que a .btn.plano */
+:root[data-estilo="winter"] :is(#descanso, #aviso) button { font-family: var(--cond); font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; }
 :root[data-estilo="winter"] .btn { font-size: 17px; }
 :root[data-estilo="winter"] .btn.peq { font-size: 16px; }
 :root[data-estilo="winter"] .btn.plano { text-transform: none; letter-spacing: 0; font-family: var(--texto); font-size: 15px; }
@@ -45,14 +47,22 @@
 :root[data-estilo="winter"] .nota-sem { border-left-color: var(--acento-tinta); }
 :root[data-estilo="winter"] .dlg { border-radius: 0; border-top: 2px solid var(--acento-tinta); }
 :root[data-estilo="winter"] .celda { background: color-mix(in srgb, var(--tinta) 4%, transparent); }
-:root[data-estilo="winter"] .discos i { box-shadow: inset 0 0 0 40px var(--c); border-radius: 2px; }
+:root[data-estilo="winter"] .discos i { box-shadow: inset 0 0 0 1.5px var(--borde), inset 0 0 0 40px var(--c); border-radius: 2px; }
 :root[data-estilo="winter"] .discos label { border-radius: 2px; }
+:root[data-estilo="winter"] .ej-pie { gap: 0; }
+:root[data-estilo="winter"] .ej-pie .btn { letter-spacing: 0.02em; padding: 0 5px; }
+/* el color del acento, acercado al del texto del reloj para que la línea se distinga de su fondo */
+:root[data-estilo="winter"] #descanso .reloj-avance { background: color-mix(in srgb, var(--acento) 55%, var(--sobre-acero)); }
+:root[data-estilo="winter"][data-acento="acero"] #descanso .reloj-avance { background: currentColor; }
+@media (max-width: 374px) { :root[data-estilo="winter"] #descanso .reloj-r { visibility: hidden; } }
 
 /* ---------- portada: foto fría a sangre, título encima ---------- */
 :root[data-estilo="winter"] .portada { position: relative; isolation: isolate; overflow: hidden; margin: calc(-18px - env(safe-area-inset-top)) -16px 0; padding: calc(18px + env(safe-area-inset-top)) 16px 16px; min-height: 184px; justify-content: flex-end; background: var(--noche); color: var(--nieve); --tinta: var(--nieve); --tinta2: var(--nieve2); --hoja: rgba(10, 13, 18, 0.55); --borde: rgba(232, 238, 245, 0.5); --acento-tinta: var(--hielo); }
 :root[data-estilo="winter"] .portada.alta { min-height: 318px; }
 :root[data-estilo="winter"] .portada-foto { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
 :root[data-estilo="winter"] .portada::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(10, 13, 18, 0.34) 0%, rgba(10, 13, 18, 0.08) 30%, rgba(10, 13, 18, 0.62) 66%, var(--noche) 100%); }
+/* con «Volver» encima, el cielo de arriba se oscurece para que se lea sobre cualquier foto */
+:root[data-estilo="winter"] .portada:has(.volver)::after { background: linear-gradient(180deg, rgba(10, 13, 18, 0.82) 0%, rgba(10, 13, 18, 0.62) 48px, rgba(10, 13, 18, 0.12) 92px, rgba(10, 13, 18, 0.62) 72%, var(--noche) 100%); }
 :root[data-estilo="winter"] .portada .portada-txt { gap: 8px; }
 :root[data-estilo="winter"] .portada.alta .portada-txt { flex: 1; justify-content: flex-end; }
 :root[data-estilo="winter"] .portada .sub { color: var(--nieve2); }
@@ -61,16 +71,17 @@
 :root[data-estilo="winter"] .portada.alta h1 { font-size: clamp(26px, 15.15vw - 21px, 44px); }
 :root[data-estilo="winter"] .saludo { font: 600 13px/1 var(--cond); text-transform: uppercase; letter-spacing: 0.34em; color: var(--hielo); }
 :root[data-estilo="winter"] .portada .ico.marco { border-radius: 2px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+:root[data-estilo="winter"] .portada .toca { margin-top: 6px; background: var(--hielo); border-color: var(--hielo); color: var(--noche); }
 /* la nieve: dos capas de copos que caen despacio, solo en la portada grande */
 :root[data-estilo="winter"] .portada.alta::before { content: ""; position: absolute; inset: -220px 0 0; z-index: -1; opacity: 0.6; pointer-events: none;
   background-image: radial-gradient(1.6px 1.6px at 24px 30px, #fff 50%, transparent 52%), radial-gradient(1.2px 1.2px at 96px 110px, rgba(255, 255, 255, 0.8) 50%, transparent 52%), radial-gradient(2px 2px at 150px 64px, rgba(255, 255, 255, 0.9) 50%, transparent 52%), radial-gradient(1.2px 1.2px at 58px 170px, rgba(255, 255, 255, 0.7) 50%, transparent 52%);
   background-size: 180px 220px; animation: nevar 14s linear infinite; }
-@keyframes nevar { to { transform: translate3d(24px, 220px, 0); } }
+@keyframes nevar { to { transform: translate3d(0, 220px, 0); } }
 @media (prefers-reduced-motion: reduce) { :root[data-estilo="winter"] .portada.alta::before { animation: none; } }
 
-/* el arco: las semanas del plan, una marca por semana sobre el cielo de la portada.
+/* el arco: las semanas del plan, una marca por semana sobre el cielo de la portada. Es solo un dibujo y pasa por encima de las flechas: no recoge toques.
    Las pasadas van llenas, la actual brilla y las de descarga quedan huecas. Si el plan no tiene doce semanas, se queda en regla recta. */
-:root[data-estilo="winter"] .carril { display: flex; gap: 3px; margin-top: 2px; }
+:root[data-estilo="winter"] .carril { display: flex; gap: 3px; margin-top: 2px; pointer-events: none; }
 :root[data-estilo="winter"] .carril i { flex: 1; height: 5px; background: rgba(232, 238, 245, 0.24); }
 :root[data-estilo="winter"] .carril i.pasada { background: var(--nieve); }
 :root[data-estilo="winter"] .carril i.actual { background: var(--hielo); box-shadow: 0 0 12px var(--hielo); }

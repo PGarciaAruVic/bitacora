@@ -111,10 +111,10 @@
   }
 
   /* ---------- propuesta ---------- */
-  /* salto de peso habitual si el plan no lo dice: 2,5 kg en peso libre, 5 kg en máquinas y poleas */
+  /* salto de peso habitual si el plan no lo dice: 2,5 kg en peso libre, 5 kg en máquinas y poleas. Si se ha cambiado el nombre, lo dice el de siempre */
   function incDe(ej) {
     if (num(ej.inc) > 0) return num(ej.inc);
-    return /mancuern|martillo|inclinado|lateral|barra|smith|sentadilla|press|peso muerto|prensa|hack/.test(clave(ej.nombre)) ? 2.5 : 5;
+    return /mancuern|martillo|inclinado|lateral|barra|smith|sentadilla|press|peso muerto|prensa|hack/.test(clave(ej.base || ej.nombre)) ? 2.5 : 5;
   }
 
   /* peso de referencia de una sesión: el más repetido y, si empatan, el más alto */
@@ -273,12 +273,17 @@
   }
 
   /* ---------- plan, sesión y semana ---------- */
-  /* alias: los nombres cambiados se aplican al vuelo; «base» guarda el de siempre, que es el que dice qué músculos trabaja */
+  /* ejercicios de un día. Un día editado va tal cual: sus nombres ya son los de la persona. En los del plan se ponen al vuelo los
+     nombres cambiados y «base» guarda el de siempre, que es el que dice qué músculos trabaja y de cuánto en cuánto sube */
+  function ejerciciosDia(plan, edits, rIdx, diaId, alias) {
+    const ed = (edits || {})[rIdx + ":" + diaId], r = (plan.rutinas || [])[rIdx], d = r && r.dias[diaId];
+    if (ed && Array.isArray(ed.ejercicios)) return ed.ejercicios;
+    return ((d && d.ejercicios) || []).map((e) => { const a = nombreDe(alias, e.nombre); return a === e.nombre ? e : Object.assign({}, e, { nombre: a, base: e.nombre }); });
+  }
   function diaPlan(plan, edits, sem, diaId, alias) {
     const rIdx = rutinaIdx(plan, sem), r = (plan.rutinas || [])[rIdx] || { dias: {} }, d = r.dias[diaId] || { titulo: diaId, ejercicios: [] };
-    const ed = (edits || {})[rIdx + ":" + diaId], ejs = ed && Array.isArray(ed.ejercicios) ? ed.ejercicios : d.ejercicios || [];
-    return { id: diaId, rIdx, titulo: d.titulo, foco: d.foco || "", grupo: d.grupo || "", opcional: !!d.opcional, editado: !!ed,
-      ejercicios: !alias ? ejs : ejs.map((e) => { const a = nombreDe(alias, e.nombre); return a === e.nombre ? e : Object.assign({}, e, { nombre: a, base: e.base || e.nombre }); }) };
+    return { id: diaId, rIdx, titulo: d.titulo, foco: d.foco || "", grupo: d.grupo || "", opcional: !!d.opcional, editado: !!(edits || {})[rIdx + ":" + diaId],
+      ejercicios: ejerciciosDia(plan, edits, rIdx, diaId, alias) };
   }
   function varianteDe(plan, S, sem) {
     const vs = plan.variantes || [], id = (S.variantes || {})[S.ciclo + ":" + sem] || (S.ajustes || {}).variante;
@@ -421,7 +426,7 @@
     if (!x.id) x.id = "imp-" + (x.fecha || "sin-fecha") + "-" + i;
     /* cero kilos o cero repeticiones es «sin apuntar» (así llegan de otras apps); un RIR de 0 sí es un dato */
     const serieOk = (v) => Object.assign({}, v, { kg: num(v.kg) > 0 ? num(v.kg) : "", reps: num(v.reps) > 0 ? num(v.reps) : "" });
-    x.ejercicios = Array.isArray(x.ejercicios) ? x.ejercicios.filter(esObj).map((e) => Object.assign({}, e, { series: Array.isArray(e.series) ? e.series.filter(esObj).map(serieOk) : [] })) : [];
+    x.ejercicios = Array.isArray(x.ejercicios) ? x.ejercicios.filter(esObj).map((e) => Object.assign({}, e, { nombre: typeof e.nombre === "string" && e.nombre.trim() ? e.nombre : "Ejercicio", series: Array.isArray(e.series) ? e.series.filter(esObj).map(serieOk) : [] })) : [];
     return x;
   }
   function normalizar(S, plan) {
@@ -432,6 +437,8 @@
     o.sem = Math.max(1, Math.min(plan.semanasTotal || 99, Math.round(num(o.sem)) || 1));
     ["sesiones", "peso", "medidas"].forEach((k) => { o[k] = Array.isArray(o[k]) ? o[k].filter(esObj) : []; });
     ["variantes", "edits", "partida", "ajustes", "alias", "descansos"].forEach((k) => { o[k] = esObj(o[k]) ? o[k] : {}; });
+    /* un nombre sin letras ni números no sirve para reconocer un ejercicio */
+    Object.keys(o.alias).forEach((k) => { if (typeof o.alias[k] !== "string" || !clave(o.alias[k])) { o.alias = Object.assign({}, o.alias); delete o.alias[k]; } });
     o.sesiones = o.sesiones.map(sesionOk);
     return o;
   }
@@ -441,40 +448,60 @@
   const copiar = (x) => JSON.parse(JSON.stringify(x));
 
   /* ---------- nombres propios ---------- */
+  /* ¿es del plan? Cuenta también el ejercicio que solo sirve de referencia para calcular los kilos de otro */
   function enElPlan(plan, k) {
-    return (plan.rutinas || []).some((r) => Object.keys(r.dias || {}).some((d) => (r.dias[d].ejercicios || []).some((e) => clave(e.nombre) === k)));
+    return (plan.rutinas || []).some((r) => Object.keys(r.dias || {}).some((d) => (r.dias[d].ejercicios || []).some((e) => clave(e.nombre) === k || (e.calib && clave(e.calib.ref) === k))));
   }
-  /* Cambia el nombre de un ejercicio en todas partes (plan, días editados, entrenos ya apuntados, pesos de partida y descansos),
-     para que su historial le siga. Si el nombre nuevo ya existía, los dos historiales pasan a ser uno. Devuelve si ha cambiado algo. */
+  /* pasa de una vez por «f» (nombre → nombre) todos los nombres guardados: entrenos, días editados, pesos de partida y descansos */
+  function traducir(S, f) {
+    (S.sesiones || []).forEach((s) => (s.ejercicios || []).forEach((e) => { e.nombre = f(e.nombre); }));
+    Object.keys(S.edits || {}).forEach((d) => ((S.edits[d] || {}).ejercicios || []).forEach((e) => {
+      const n = f(e.nombre);
+      if (n === e.nombre) return;
+      /* si el nombre de antes no decía qué músculos trabaja, manda el nuevo */
+      if (!e.base && musculos(e.nombre).prim.length) e.base = e.nombre;
+      e.nombre = n;
+      if (clave(e.base) === clave(n)) delete e.base;
+    }));
+    ["partida", "descansos"].forEach((c) => {
+      const o = S[c], q = {};
+      if (!esObj(o)) return;
+      const pares = Object.keys(o).map((k) => [k, clave(f(k))]);
+      pares.filter((p) => p[0] === p[1]).concat(pares.filter((p) => p[0] !== p[1])).forEach((p) => { if (!(p[1] in q)) q[p[1]] = o[p[0]]; });
+      S[c] = q;
+    });
+  }
+  /* Cambia el nombre de un ejercicio en todas partes para que su historial le siga. Si el nombre nuevo ya existía, los dos
+     historiales pasan a ser uno. Devuelve si ha cambiado algo. */
   function renombrar(S, viejo, nuevo, plan) {
-    const v = String(viejo || ""), n = String(nuevo || "").replace(/\s+/g, " ").trim(), kV = clave(v), kN = clave(n);
-    if (!kV || !kN || n === v) return false;
+    const v = String(viejo || ""), n = String(nuevo || "").replace(/\s+/g, " ").trim(), kV = clave(v);
+    if (!kV || !clave(n) || n === v) return false;
     if (!esObj(S.alias)) S.alias = {};
     Object.keys(S.alias).forEach((k) => { if (clave(S.alias[k]) === kV) S.alias[k] = n; });
-    if (!plan || enElPlan(plan, kV)) S.alias[kV] = n;
-    (S.sesiones || []).forEach((s) => (s.ejercicios || []).forEach((e) => { if (clave(e.nombre) === kV) e.nombre = n; }));
-    Object.keys(S.edits || {}).forEach((d) => ((S.edits[d] || {}).ejercicios || []).forEach((e) => {
-      if (clave(e.nombre) !== kV) return;
-      if (!e.base) e.base = e.nombre;
-      e.nombre = n;
-      if (clave(e.base) === kN) delete e.base;
-    }));
-    if (kV !== kN) ["partida", "descansos"].forEach((c) => {
-      const o = S[c];
-      if (!esObj(o) || !(kV in o)) return;
-      if (!(kN in o)) o[kN] = o[kV];
-      delete o[kV];
-    });
+    /* si ese ejercicio del plan ya se llama de otra forma, este es otro, apuntado a mano con su nombre antiguo */
+    if (!(kV in S.alias) && (!plan || enElPlan(plan, kV))) S.alias[kV] = n;
+    traducir(S, (x) => (clave(x) === kV ? n : x));
     return true;
   }
   function exportar(S, ahora) { return Object.assign(copiar(S), { app: "entreno", v: 1, exportado: ahora }); }
 
-  /* añade a S lo que traiga la copia; en un móvil vacío restaura también la semana, la variante y los cambios del plan */
+  /* Añade a S lo que traiga la copia; en un móvil vacío restaura también la semana, la variante, los ajustes y los cambios del plan.
+     Lo que ya se haya cambiado en este móvil se queda como está. */
   function importar(S, datos, plan) {
     if (!esObj(datos) || datos.app !== "entreno") throw new Error("formato");
     if (datos.perfil && datos.perfil !== S.perfil) throw new Error("perfil");
-    const out = normalizar(copiar(S), plan), D = normalizar(copiar(datos), plan), res = { sesiones: 0, peso: 0, medidas: 0, partida: 0 };
+    const out = normalizar(copiar(S), plan), D = normalizar(copiar(datos), plan), res = { sesiones: 0, peso: 0, medidas: 0, partida: 0, nombres: 0, descansos: 0, dias: 0 };
     const vacioLocal = !out.sesiones.length && !out.peso.length && !out.medidas.length;
+    /* antes de juntar nada, los dos lados pasan a los mismos nombres: los que solo trae la copia se adoptan y, si chocan, mandan los de aquí */
+    const nombres = Object.assign({}, D.alias, out.alias);
+    const conNombres = (alias) => (x) => {
+      const k = clave(x), suya = Object.keys(alias).find((a) => clave(alias[a]) === k) || (k in alias ? "" : k);
+      return nombres[suya] || x;
+    };
+    res.nombres = Object.keys(D.alias).filter((k) => !(k in out.alias)).length;
+    traducir(D, conNombres(D.alias));
+    traducir(out, conNombres(out.alias));
+    out.alias = nombres;
     const une = (campo, id) => {
       const vistos = new Set(out[campo].map(id));
       D[campo].forEach((x) => { const k = id(x); if (!vistos.has(k)) { vistos.add(k); out[campo].push(x); res[campo]++; } });
@@ -482,20 +509,15 @@
     une("sesiones", (s) => s.id);
     une("peso", (x) => x.id || x.fecha + "|" + x.kg);
     une("medidas", (x) => x.id || x.fecha + "|" + JSON.stringify(x.v));
-    Object.keys(D.partida).forEach((k) => { if (!(k in out.partida)) { out.partida[k] = D.partida[k]; res.partida++; } });
+    const completa = (campo, cuenta) => Object.keys(D[campo]).forEach((k) => { if (!(k in out[campo])) { out[campo][k] = D[campo][k]; if (cuenta) res[cuenta]++; } });
+    completa("partida", "partida");
+    completa("descansos", "descansos");
     if (vacioLocal) {
       if (datos.sem != null) out.sem = D.sem;
       if (datos.ciclo != null) out.ciclo = D.ciclo;
-      ["variantes", "edits", "ajustes", "alias", "descansos"].forEach((k) => { if (esObj(datos[k])) out[k] = D[k]; });
-    } else {
-      /* nombres cambiados: los de este móvil mandan; los que solo trae la copia se aplican también a lo que ya había */
-      Object.keys(D.alias).forEach((k) => {
-        const suyo = D.alias[k], mio = out.alias[k];
-        if (typeof suyo !== "string" || !suyo.trim()) return;
-        if (mio && clave(mio) !== clave(suyo)) renombrar(out, suyo, mio, plan);
-        else if (!mio) renombrar(out, k, suyo, plan);
-      });
-      Object.keys(D.descansos).forEach((k) => { if (!(k in out.descansos)) out.descansos[k] = D.descansos[k]; });
+      completa("variantes");
+      completa("edits", "dias");
+      completa("ajustes");
     }
     const orden = (a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : (a.ini || 0) - (b.ini || 0));
     out.sesiones.sort(orden);
@@ -506,7 +528,7 @@
 
 
   return { num, clave, nombreDe, renombrar, e1rm, rirNum, parseProg, seriesSemana, diasEntre, sumaDias, fechaDe, fmtKg, setsValidos, resumenSets, historial, incDe, prescribir, rutinaIdx, bloqueDe,
-    objetivoTxt, motivoTxt, descansoDe, diaPlan, varianteDe, diasSemana, ejercicioSesion, nuevaSesion, estadoSemana, semanaCompleta,
+    objetivoTxt, motivoTxt, descansoDe, ejerciciosDia, diaPlan, varianteDe, diasSemana, ejercicioSesion, nuevaSesion, estadoSemana, semanaCompleta,
     MUSCULOS, musculos, volumen, volumenSemana, marcas, lunesDe, racha, semanas, semanaCalendario,
     estadoInicial, normalizar, exportar, importar };
 });

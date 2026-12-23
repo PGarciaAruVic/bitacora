@@ -1,6 +1,6 @@
 /* Service worker de la app de entreno de Andrea: la app queda guardada en el móvil y abre sin conexión.
    VERSION cambia con cada publicación (node entreno/tests/sellar.js); al cambiar, el móvil descarga la app nueva. */
-const VERSION = "9ec9b7714277";
+const VERSION = "d98568463a23";
 const PREFIJO = "entreno-andrea-";
 const CACHE = PREFIJO + VERSION;
 const ARCHIVOS = [
@@ -9,7 +9,7 @@ const ARCHIVOS = [
   "../fonts/barlow-latin-400-normal.woff2", "../fonts/barlow-latin-500-normal.woff2", "../fonts/barlow-latin-600-normal.woff2",
   "../fonts/barlow-condensed-latin-500-normal.woff2", "../fonts/barlow-condensed-latin-600-normal.woff2", "../fonts/barlow-condensed-latin-700-normal.woff2",
   "../fonts/dm-serif-display-latin-400-normal.woff2", "../fonts/dm-serif-display-latin-400-italic.woff2", "../fonts/nunito-latin-500-normal.woff2", "../fonts/nunito-latin-600-normal.woff2", "../fonts/nunito-latin-700-normal.woff2", "../fonts/nunito-latin-800-normal.woff2",
-  "../img/pastel/cg.jpg", "../img/pastel/fin.jpg", "../img/pastel/gf.jpg", "../img/pastel/gf2.jpg", "../img/pastel/libre.jpg", "../img/pastel/portada.jpg", "../img/pastel/ts.jpg"
+  "../img/pastel/cg.jpg", "../img/pastel/fin.jpg", "../img/pastel/gf.jpg", "../img/pastel/gf2.jpg", "../img/pastel/libre.jpg", "../img/pastel/plan.jpg", "../img/pastel/portada.jpg", "../img/pastel/ts.jpg"
 ];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARCHIVOS.map((u) => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));

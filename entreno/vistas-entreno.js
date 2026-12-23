@@ -18,8 +18,18 @@
     const b = (d, rot, ico, fuera) => '<button type="button" class="ico marco" data-a="' + accion + '" data-d="' + d + '"' + (attrs || "") + ' aria-label="' + rot + " 15 segundos de descanso" + (de ? " de " + de : "") + '"' + (fuera ? " disabled" : "") + ">" + ico + "</button>";
     return '<div class="tiempo-c">' + b(-15, "Quitar", I.menos, seg <= 0) + '<output class="tiempo-v">' + tiempoTxt(seg) + "</output>" + b(15, "Añadir", I.mas, seg >= LIM_DESC) + "</div>";
   }
+  /* nombre de ejercicio escrito en un formulario. Sin letras ni números no se podría reconocer en el historial: se avisa en el propio campo */
+  const limpio = (t) => String(t || "").replace(/\s+/g, " ").trim();
+  function nombreEscrito(form) {
+    const c = form.elements.nombre, t = limpio(c.value);
+    if (M.clave(t)) return t;
+    c.setCustomValidity("Escribe un nombre con alguna letra o algún número.");
+    c.reportValidity();
+    return "";
+  }
+  App.entradas.nombreEj = (el) => el.setCustomValidity("");
   const pasoTiempo = (seg, d) => Math.max(0, Math.min(LIM_DESC, Math.round((M.num(seg) + d) / 15) * 15));
-  Object.assign(App, { tiempoTxt, selectorTiempo, pasoTiempo });
+  Object.assign(App, { tiempoTxt, selectorTiempo, pasoTiempo, limpio });
 
   /* ---------- piezas comunes ---------- */
   /* cabecera de pantalla: con la foto del estilo detrás si la hay (decorativa, sin texto alternativo) */
@@ -85,10 +95,13 @@
       const completa = M.semanaCompleta(PLAN, st, sem), varId = M.varianteDe(PLAN, st, sem), vari = PLAN.variantes.find((v) => v.id === varId) || {};
       const hoy = App.hoy();
       const saludo = App.temaEstilo().saludo;
+      /* el día que toca: el que está a medias o el primero sin hacer. En los estilos con portada su botón va también arriba, para que se vea al abrir */
+      const sig = est.find((d) => d.estado === "curso") || est.find((d) => d.estado === "pendiente" && !d.opcional) || est.find((d) => d.estado === "pendiente");
+      const toca = completa || !sig || !App.foto("portada") ? "" : '<button class="btn pri ancho toca" data-a="' + (sig.estado === "curso" ? 'abrir" data-id="' + sig.sid + '">Seguir con' : 'empezar" data-id="' + sig.dia + '">Empezar') + " el día " + (est.indexOf(sig) + 1) + "</button>";
       let h = portada("portada", (saludo ? '<p class="saludo">' + esc(saludo(PLAN)) + "</p>" : "") + '<div class="paso"><h1 class="crece">Semana ' + sem + " de " + tot + "</h1>" +
         '<button class="ico marco" data-a="semana" data-d="-1" data-f="sem-ant" aria-label="Semana anterior"' + (sem <= 1 ? " disabled" : "") + ">" + I.izq + "</button>" +
         '<button class="ico marco" data-a="semana" data-d="1" data-f="sem-sig" aria-label="Semana siguiente"' + (sem >= tot ? " disabled" : "") + ">" + I.der + "</button></div>" +
-        '<div class="carril" data-n="' + PLAN.semanas.length + '" aria-hidden="true">' + PLAN.semanas.map((x, k) => '<i class="' + (k + 1 < sem ? "pasada" : k + 1 === sem ? "actual" : "") + (x.descarga ? " descarga" : "") + '"></i>').join("") + "</div>", "alta");
+        '<div class="carril" data-n="' + PLAN.semanas.length + '" aria-hidden="true">' + PLAN.semanas.map((x, k) => '<i class="' + (k + 1 < sem ? "pasada" : k + 1 === sem ? "actual" : "") + (x.descarga ? " descarga" : "") + '"></i>').join("") + "</div>" + toca, "alta");
       h += '<dl class="ficha">' + (b ? "<div><dt>Bloque</dt><dd>" + bi + ", " + esc(b.nombre) + "</dd></div>" : "") +
         (w.rir != null && w.rir !== "" ? "<div><dt>Esfuerzo</dt><dd>RIR " + esc(w.rir) + "</dd></div>" : "") + (w.descarga ? "<div><dt>Semana de</dt><dd>Descarga</dd></div>" : "") + "</dl>";
       h += '<div class="bloque">' + barraSemana(sem, null) + '<div class="pie-barra"><p class="peq-txt">' + (completa ? "Semana completa" : hechas + " de " + req.length + " sesiones") + "</p></div></div>";
@@ -116,7 +129,6 @@
         h += '<div class="fila-h"><span class="crece rotulo" id="rot-var">Esta semana entreno</span><fieldset class="seg" aria-labelledby="rot-var">' + PLAN.variantes.map((v) =>
           "<label>" + esc(v.nombre) + '<input type="radio" name="variante" data-i="variante" data-f="var-' + v.id + '" value="' + v.id + '"' + (v.id === varId ? " checked" : "") + "></label>").join("") + "</fieldset></div>";
       }
-      const sig = est.find((d) => d.estado === "curso") || est.find((d) => d.estado === "pendiente" && !d.opcional) || est.find((d) => d.estado === "pendiente");
       h += '<ol class="dias">' + est.map((d, k) => {
         const dp = M.diaPlan(PLAN, st.edits, sem, d.dia, st.alias), series = dp.ejercicios.reduce((a, e) => a + nSeries(e, sem), 0), pri = sig && sig.dia === d.dia ? " pri" : "";
         const boton = d.estado === "hecho" ? '<button class="btn peq" data-a="abrir" data-id="' + d.sid + '">Ver</button>'
@@ -360,10 +372,10 @@
   App.acciones.editarEj = (el) => {
     const s = actual(), i = Number(el.dataset.ej), e = s && s.ejercicios[i];
     if (!e) return;
-    const seg = e.descanso != null ? e.descanso : M.descansoDe(e, S().descansos);
+    const seg = e.descanso != null ? e.descanso : M.descansoDe(e, S().descansos), porDescanso = el.classList.contains("dato-btn");
     App.dialogo('<form class="dlg-c" data-envio="editaEj" data-ej="' + i + '"><h2>Editar ejercicio</h2>' +
-      '<label class="campo"><span>Nombre</span><input class="entrada" name="nombre" autocomplete="off" autocapitalize="sentences" required value="' + esc(e.nombre) + '"></label>' +
-      '<div class="tiempo" role="group" aria-labelledby="rot-desc"><span class="rotulo" id="rot-desc">Descanso entre series</span>' + selectorTiempo(seg, "tiempo") + '<input type="hidden" name="descanso" value="' + seg + '"></div>' +
+      '<label class="campo"><span>Nombre</span><input class="entrada" name="nombre" data-i="nombreEj" autocomplete="off" autocapitalize="sentences" required value="' + esc(e.nombre) + '"></label>' +
+      '<div class="tiempo" role="group" aria-labelledby="rot-desc"><span class="rotulo" id="rot-desc">Descanso entre series</span>' + selectorTiempo(seg, "tiempo", porDescanso ? " autofocus" : "") + '<input type="hidden" name="descanso" value="' + seg + '"></div>' +
       '<p class="peq-txt">Los cambios valen para este ejercicio en todo el plan, y su historial se queda con él. Si hoy vas a hacer otro ejercicio distinto, usa «Cambiar por otro ejercicio» en el menú de los tres puntos.</p>' +
       '<div class="botones"><button class="btn pri" type="submit">Guardar</button><button class="btn" type="button" data-a="cerrarDlg">Cancelar</button></div></form>');
   };
@@ -377,11 +389,13 @@
   App.envios.editaEj = (form, datos) => {
     const s = actual(), i = Number(form.dataset.ej), e = s && s.ejercicios[i];
     if (!e) return;
-    const nombre = String(datos.get("nombre") || "").replace(/\s+/g, " ").trim() || e.nombre, seg = pasoTiempo(datos.get("descanso"), 0);
-    const antes = e.descanso != null ? e.descanso : M.descansoDe(e, S().descansos);
+    const escrito = nombreEscrito(form), seg = pasoTiempo(datos.get("descanso"), 0);
+    if (!escrito) return;
+    const antes = e.descanso != null ? e.descanso : M.descansoDe(e, S().descansos), kN = M.clave(escrito);
+    const otro = kN !== M.clave(e.nombre) ? nombres().find((x) => M.clave(x) === kN) : null, nombre = otro || escrito;
     App.cerrarDialogo();
     if (nombre === e.nombre && seg === antes) return;
-    App.conDeshacer(nombre !== e.nombre ? "Ahora se llama «" + nombre + "»" : seg > 0 ? "Descanso de " + mmss(seg) : "Sin temporizador de descanso", () => {
+    const cambia = () => App.conDeshacer(nombre !== e.nombre ? "Ahora se llama «" + nombre + "»" : seg > 0 ? "Descanso de " + mmss(seg) : "Sin temporizador de descanso", () => {
       const st = S(), ses = sesion(s.id);
       if (nombre !== ses.ejercicios[i].nombre) M.renombrar(st, ses.ejercicios[i].nombre, nombre, PLAN);
       ses.ejercicios[i].nombre = nombre;
@@ -391,6 +405,8 @@
         ses.ejercicios.forEach((x) => { if (M.clave(x.nombre) === k) x.descanso = seg; });
       }
     });
+    if (otro) App.confirmar("Ya tienes «" + otro + "»", "Si sigues, los dos pasan a ser el mismo ejercicio en el plan y en el historial, y después no se pueden separar.", "Juntarlos", cambia);
+    else cambia();
   };
   App.acciones.omitir = (el) => {
     const s = actual(), i = Number(el.dataset.ej), e = s.ejercicios[i];
@@ -420,17 +436,17 @@
   function nombres() {
     const m = new Map(), pon = (t) => { const k = M.clave(t); if (k && !m.has(k)) m.set(k, t); };
     PLAN.rutinas.forEach((r) => Object.keys(r.dias).forEach((d) => r.dias[d].ejercicios.forEach((e) => pon(M.nombreDe(S().alias, e.nombre)))));
-    Object.keys(S().edits).forEach((k) => (S().edits[k].ejercicios || []).forEach((e) => pon(M.nombreDe(S().alias, e.nombre))));
+    Object.keys(S().edits).forEach((k) => (S().edits[k].ejercicios || []).forEach((e) => pon(e.nombre)));
     S().sesiones.forEach((s) => s.ejercicios.forEach((e) => pon(e.nombre)));
     return Array.from(m.values()).sort((a, b) => a.localeCompare(b, "es"));
   }
   App.nombres = nombres;
   const opciones = () => '<datalist id="lista-ej">' + nombres().map((t) => '<option value="' + esc(t) + '">').join("") + "</datalist>";
+  /* ejercicio del plan que se llama así ahora o, si no hay ninguno, el que se llamaba así de origen */
   function enPlan(nombre) {
-    const k = M.clave(nombre);
-    let hallado = null;
-    PLAN.rutinas.forEach((r) => Object.keys(r.dias).forEach((d) => r.dias[d].ejercicios.forEach((e) => { if (!hallado && (M.clave(e.nombre) === k || M.clave(M.nombreDe(S().alias, e.nombre)) === k)) hallado = e; })));
-    return hallado;
+    const k = M.clave(nombre), todos = [].concat.apply([], PLAN.rutinas.map((r) => [].concat.apply([], Object.keys(r.dias).map((d) => r.dias[d].ejercicios))));
+    const e = todos.find((x) => M.clave(M.nombreDe(S().alias, x.nombre)) === k) || todos.find((x) => M.clave(x.nombre) === k);
+    return e ? Object.assign({}, e, M.clave(e.nombre) !== k ? { base: e.nombre } : null) : null;
   }
   /* ejercicio suelto para un entreno: hereda del plan el salto de peso, la unidad y el descanso si existe con ese nombre */
   function ejercicioSuelto(s, nombre, series, lo, hi, extra) {
@@ -444,14 +460,14 @@
   }
 
   App.acciones.nuevoEj = () => {
-    App.dialogo('<form class="dlg-c" data-envio="nuevoEj"><h2>Añadir ejercicio</h2><label class="campo"><span>Ejercicio</span><input class="entrada" name="nombre" list="lista-ej" autocomplete="off" autocapitalize="sentences" required autofocus></label>' + opciones() +
+    App.dialogo('<form class="dlg-c" data-envio="nuevoEj"><h2>Añadir ejercicio</h2><label class="campo"><span>Ejercicio</span><input class="entrada" name="nombre" data-i="nombreEj" list="lista-ej" autocomplete="off" autocapitalize="sentences" required autofocus></label>' + opciones() +
       '<div class="editor-fila"><label class="campo"><span>Series</span><input class="entrada cifra" name="series" inputmode="numeric" value="3"></label><label class="campo"><span>Reps desde</span><input class="entrada cifra" name="lo" inputmode="numeric" value="8"></label>' +
       '<label class="campo"><span>Reps hasta</span><input class="entrada cifra" name="hi" inputmode="numeric" value="12"></label></div><p class="peq-txt">Si ya lo has hecho otras veces, la app propone los kilos a partir de tu historial.</p>' +
       '<div class="botones"><button class="btn pri" type="submit">Añadir</button><button class="btn" type="button" data-a="cerrarDlg">Cancelar</button></div></form>');
   };
   App.envios.nuevoEj = (form, datos) => {
-    const s = actual(), nombre = String(datos.get("nombre") || "").trim();
-    if (!s || !nombre) return;
+    const s = actual(), nombre = s && nombreEscrito(form);
+    if (!nombre) return;
     const series = Math.max(1, Math.min(12, App.leer(datos.get("series"), true) || 3)), lo = Math.max(1, App.leer(datos.get("lo"), true) || 8), hi = Math.max(lo, App.leer(datos.get("hi"), true) || lo);
     s.ejercicios.push(ejercicioSuelto(s, nombre, series, lo, hi, { extra: true }));
     App.guardar();
@@ -464,12 +480,12 @@
   App.acciones.cambiarEj = (el) => {
     const s = actual(), i = Number(el.dataset.ej), e = s.ejercicios[i];
     App.dialogo('<form class="dlg-c" data-envio="cambiaEj" data-ej="' + i + '"><h2>Cambiar ejercicio</h2><p class="peq-txt">Solo para este entreno. Para cambiarlo en el plan, usa «Editar día» en la pestaña «Plan».</p>' +
-      '<label class="campo"><span>Ejercicio nuevo</span><input class="entrada" name="nombre" list="lista-ej" autocomplete="off" required autofocus value="' + esc(e.nombre) + '"></label>' + opciones() +
+      '<label class="campo"><span>Ejercicio nuevo</span><input class="entrada" name="nombre" data-i="nombreEj" list="lista-ej" autocomplete="off" required autofocus value="' + esc(e.nombre) + '"></label>' + opciones() +
       '<div class="botones"><button class="btn pri" type="submit">Cambiar</button><button class="btn" type="button" data-a="cerrarDlg">Cancelar</button></div></form>');
   };
   App.envios.cambiaEj = (form, datos) => {
-    const s = actual(), i = Number(form.dataset.ej), e = s && s.ejercicios[i], nombre = String(datos.get("nombre") || "").trim();
-    if (!e || !nombre) return;
+    const s = actual(), i = Number(form.dataset.ej), e = s && s.ejercicios[i], nombre = e && nombreEscrito(form);
+    if (!nombre) return;
     const conDatos = e.series.some((x) => x.ok || M.num(x.kg) > 0 || M.num(x.reps) > 0);
     if (conDatos) e.nombre = nombre;
     else s.ejercicios[i] = Object.assign(ejercicioSuelto(s, nombre, e.series.length, e.lo || 8, e.hi || 12, e.extra ? { extra: true } : null), { nota: e.nota || "", cambiado: true });

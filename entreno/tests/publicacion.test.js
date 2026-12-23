@@ -28,7 +28,7 @@ for (const perfil of PERFILES) {
       const fotos = TEMAS[e].fotos;
       if (!fotos) return;
       Object.values(fotos).forEach((f) => assert.ok(guardados.has("../img/" + f), `falta ../img/${f} en la lista de ${perfil}/sw.js`));
-      ["portada", "fin", "libre"].forEach((k) => assert.ok(fotos[k], `${e} sin foto de ${k}`));
+      ["portada", "fin", "libre", "plan"].forEach((k) => assert.ok(fotos[k], `${e} sin foto de ${k}`));
       plan.rutinas.forEach((r) => Object.values(r.dias).forEach((d) => assert.ok(fotos[d.grupo], `${e} sin foto para los días «${d.grupo}»`)));
     });
   });
@@ -54,6 +54,12 @@ for (const perfil of PERFILES) {
     assert.match(html, /<meta name="robots" content="noindex,nofollow">/);
   });
 }
+
+test("cada app tiene su propia identidad, para poder instalar las dos en el mismo móvil", () => {
+  /* el «id» del manifiesto se resuelve contra el dominio, no contra la carpeta de la app */
+  const ids = ["andrea", "pablo"].map((p) => new URL(JSON.parse(leer(p, "manifest.webmanifest")).id, "https://ejemplo.org").pathname);
+  assert.deepEqual(ids, ["/bitacora/entreno/andrea/", "/bitacora/entreno/pablo/"]);
+});
 
 test("cada foto publicada tiene su autor, su origen y su licencia en img/CREDITOS.md, y ninguna pesa de más", () => {
   const creditos = leer("img", "CREDITOS.md");

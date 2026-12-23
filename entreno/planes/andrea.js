@@ -55,7 +55,7 @@ window.PLAN = {
       ] },
       d3: { titulo: "Cuádriceps y glúteo", foco: "Hack profundo, hip thrust ligero y prensa", grupo: "cg", ejercicios: [
         { id: "hack", nombre: "Hack squat", series: 3, lo: 6, hi: 10, inc: 2.5, unidad: "por lado", descanso: 150, prio: true, nota: "Baja todo lo que puedas sin despegar la cadera del respaldo: la sentadilla profunda trabaja el glúteo tanto como el hip thrust. Mismo peso en todas las series." },
-        { id: "ht2", nombre: "Hip thrust 2ble", series: 3, lo: 8, hi: 12, inc: 5, descanso: 120, nota: "Tu variante de siempre, más ligera que la del día pesado y con 1 segundo de pausa arriba. Si le das otro nombre, cámbialo en «Editar día»." },
+        { id: "ht2", nombre: "Hip thrust 2ble", series: 3, lo: 8, hi: 12, inc: 5, descanso: 120, nota: "Tu variante de siempre, más ligera que la del día pesado y con 1 segundo de pausa arriba. Si la llamas de otra forma, toca el nombre y cámbialo." },
         { id: "prensa", nombre: "Prensa 45º", series: 2, lo: 8, hi: 12, inc: 10, descanso: 120, nota: "Pies a media altura y recorrido completo sin despegar la zona lumbar." },
         { id: "extc", nombre: "Extensión de cuádriceps", series: 3, lo: 10, hi: 15, inc: 5, descanso: 75, nota: "Aguanta 1 segundo arriba y baja lento." },
         { id: "abd", nombre: "Abducción en máquina", series: 2, lo: 15, hi: 20, inc: 5, descanso: 60 },

@@ -3,7 +3,7 @@
  "short_name": "Entreno",
  "description": "Tu programa por bloques, con registro de kilos, repeticiones, RIR, peso y medidas.",
  "lang": "es",
- "id": "./",
+ "id": "/bitacora/entreno/pablo/",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

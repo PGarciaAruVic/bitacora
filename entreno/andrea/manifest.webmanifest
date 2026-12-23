@@ -3,7 +3,7 @@
  "short_name": "Entreno",
  "description": "Tu tabla de glúteo y pierna en 4 o 3 días, con registro de kilos, repeticiones, RIR, peso y medidas.",
  "lang": "es",
- "id": "./",
+ "id": "/bitacora/entreno/andrea/",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

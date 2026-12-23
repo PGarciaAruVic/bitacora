@@ -36,7 +36,7 @@ const SEMILLA = { app: "entreno", perfil: "andrea", v: 1, sesiones: [], peso: []
 
 /* abre una app en un móvil nuevo (sin datos), con la fecha fija en el miércoles 23 de diciembre de 2026 */
 async function abrir(perfil, opts = {}) {
-  const ctx = await navegador.newContext({ viewport: { width: opts.ancho || 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, locale: "es-ES", timezoneId: "Europe/Madrid", acceptDownloads: true, colorScheme: opts.oscuro ? "dark" : "light" });
+  const ctx = await navegador.newContext({ viewport: { width: opts.ancho || 390, height: opts.alto || 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, locale: "es-ES", timezoneId: "Europe/Madrid", acceptDownloads: true, colorScheme: opts.oscuro ? "dark" : "light" });
   const page = await ctx.newPage();
   page.setDefaultTimeout(5000);
   const errores = [];
@@ -49,7 +49,12 @@ async function abrir(perfil, opts = {}) {
   await page.getByRole("heading", { level: 1 }).first().waitFor();
   return { ctx, page, errores };
 }
-const ir = async (page, nombre) => { await page.getByRole("navigation", { name: "Secciones" }).getByRole("link", { name: nombre, exact: true }).click(); };
+/* cambia de pestaña y espera a que esté pintada */
+const ir = async (page, nombre) => {
+  const a = page.getByRole("navigation", { name: "Secciones" }).getByRole("link", { name: nombre, exact: true });
+  await a.click();
+  await page.locator('.tabs a[aria-current="page"]', { hasText: nombre }).waitFor();
+};
 const dia = (page, id) => page.locator(`[data-dia="${id}"]`);
 const ej = (page, nombre) => page.locator("section.ej").filter({ has: page.getByRole("heading", { name: nombre, exact: true }) });
 async function pegarCopia(page, datos) {
@@ -282,6 +287,53 @@ test("Pablo: la app abre con el estilo winter arc en oscuro, con foto en la port
   assert.deepEqual(await fotos(page), [true, true, true, true, true, true]);
   assert.equal(await page.evaluate(() => document.fonts.ready.then(() => document.fonts.check('400 30px "Anton"'))), true);
   assert.deepEqual(errores, []);
+  await ctx.close();
+});
+
+test("Plan, Progreso y Cuerpo abren también con una foto de su estilo, y en el clásico siguen sin ella", async () => {
+  for (const [perfil, estilo] of [["andrea", "pastel"], ["pablo", "winter"], ["andrea", "clasico"]]) {
+    const { ctx, page, errores } = await abrir(perfil, { estado: { app: "entreno", perfil, v: 1, sesiones: [], ajustes: { estilo } } });
+    for (const [t, f] of [["Plan", "plan"], ["Progreso", "fin"], ["Cuerpo", "libre"]]) {
+      await ir(page, t);
+      const textos = t === "Progreso" ? 0 : 1;
+      if (estilo === "clasico") { assert.equal(await page.locator("#vista img").count(), 0); assert.equal(await page.locator(".cab .sub").count(), textos); continue; }
+      /* el texto largo va debajo de la foto, no encima */
+      assert.deepEqual([await page.locator(".portada .sub").count(), await page.locator(".portada + .sub").count()], [0, textos], t);
+      assert.match(await page.locator(".portada img").getAttribute("src"), new RegExp(`img/${estilo}/${f}\\.`));
+      assert.deepEqual(await fotos(page), [true], t);
+    }
+    assert.deepEqual(errores, []);
+    await ctx.close();
+  }
+});
+
+test("winter: «Volver» se lee encima de la foto de cualquier día", async () => {
+  const { ctx, page } = await abrir("pablo");
+  const dias = await page.locator(".dia").count();
+  for (let i = 0; i <= dias; i++) {
+    if (i < dias) await page.locator(".dia").nth(i).getByRole("button", { name: "Empezar" }).click();
+    else await page.getByRole("button", { name: "Entreno libre" }).click();
+    await page.locator(".portada .volver").waitFor();
+    assert.deepEqual(await fotos(page), [true]);
+    /* se fotografía el fondo sin el texto y se mira la zona más clara (el 5 % más claro) */
+    const volver = page.locator(".portada .volver"), caja = await volver.boundingBox();
+    const color = await volver.evaluate((el) => { const c = getComputedStyle(el).color; el.style.visibility = "hidden"; return c; });
+    const captura = (await page.screenshot({ clip: caja })).toString("base64");
+    const contraste = await page.evaluate(async ([png, color]) => {
+      const im = new Image(); im.src = "data:image/png;base64," + png; await im.decode();
+      const c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
+      const x = c.getContext("2d"); x.drawImage(im, 0, 0);
+      const canal = (v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4), luz = (r, g, b) => 0.2126 * canal(r) + 0.7152 * canal(g) + 0.0722 * canal(b);
+      const d = x.getImageData(0, 0, c.width, c.height).data, l = [];
+      for (let k = 0; k < d.length; k += 4) l.push(luz(d[k], d[k + 1], d[k + 2]));
+      l.sort((a, b) => a - b);
+      return (luz(...color.match(/\d+/g).map(Number)) + 0.05) / (l[Math.floor(l.length * 0.95)] + 0.05);
+    }, [captura, color]);
+    assert.ok(contraste >= 4.5, `${await page.locator("h1").innerText()}: ${contraste.toFixed(1)}`);
+    await volver.evaluate((el) => { el.style.visibility = ""; });
+    await volver.click();
+    await page.getByRole("heading", { level: 1, name: /^Semana/ }).waitFor();
+  }
   await ctx.close();
 });
 
@@ -751,7 +803,7 @@ test("Editar día: al cambiar un nombre se puede pasar el historial al nombre nu
   await page.getByRole("link", { name: "Editar día 2" }).click();
   await page.getByLabel("Ejercicio 1", { exact: true }).fill("Tirón alto");
   await page.getByLabel("Ejercicio 1", { exact: true }).blur();
-  await page.locator("#aviso").getByRole("button", { name: "Es el mismo ejercicio" }).click();
+  await page.locator(".editor-ej").first().getByRole("button", { name: "Es el mismo ejercicio" }).click();
   const S = await guardado(page, "andrea");
   assert.equal(S.sesiones[0].ejercicios[0].nombre, "Tirón alto");
   assert.equal(S.alias["jalon al pecho"], "Tirón alto");
@@ -763,6 +815,373 @@ test("Editar día: al cambiar un nombre se puede pasar el historial al nombre nu
   await ir(page, "Plan");
   await page.getByRole("heading", { name: /Series por músculo/ }).waitFor();
   assert.match(await page.locator(".vol").innerText(), /Dorsal\s+6 /);
+  await ctx.close();
+});
+
+test("Editar día: un nombre nuevo pregunta si es el mismo ejercicio, también antes del primer entreno, y entonces vale en todo el plan", async () => {
+  const { ctx, page } = await abrir("andrea", { estado: SEMILLA });
+  await ir(page, "Plan");
+  await page.getByRole("link", { name: "Editar día 1" }).click();
+  const campo = page.getByLabel("Ejercicio 1", { exact: true }), fila = page.locator(".editor-ej").first();
+  await campo.fill("Empuje de cadera");
+  await campo.blur();
+  await fila.getByText("¿Es el mismo ejercicio que «Hip thrust con barra» con otro nombre?").waitFor();
+  /* no es un aviso que se va solo: la pregunta espera */
+  await page.clock.runFor(60000);
+  await fila.getByRole("button", { name: "Es el mismo ejercicio" }).click();
+  assert.equal(await fila.getByRole("button", { name: "Es el mismo ejercicio" }).count(), 0);
+  let S = await guardado(page, "andrea");
+  assert.deepEqual(S.alias, { "hip thrust con barra": "Empuje de cadera" });
+  assert.equal(S.partida["empuje de cadera"].kg, 90);
+  assert.deepEqual(S.edits, {}, "el día sigue siendo el del plan, solo con otro nombre");
+  await ir(page, "Plan");
+  await page.getByRole("radio", { name: "3 días" }).check();
+  assert.doesNotMatch(await page.locator("#vista").innerText(), /Hip thrust con barra/);
+  /* se puede volver al nombre de siempre */
+  await page.getByRole("radio", { name: "4 días" }).check();
+  await page.getByRole("link", { name: "Editar día 1" }).click();
+  await campo.fill("Hip thrust con barra");
+  await campo.blur();
+  await fila.getByRole("button", { name: "Es el mismo ejercicio" }).click();
+  assert.equal(await campo.inputValue(), "Hip thrust con barra");
+  S = await guardado(page, "andrea");
+  assert.equal(S.partida["hip thrust con barra"].kg, 90);
+  await ctx.close();
+});
+
+test("Editar día: si es otro ejercicio, solo cambia ese hueco y no hereda los kilos ni las indicaciones del anterior", async () => {
+  const { ctx, page } = await abrir("andrea", { estado: SEMILLA });
+  await ir(page, "Plan");
+  await page.getByRole("link", { name: "Editar día 1" }).click();
+  const campo = page.getByLabel("Ejercicio 1", { exact: true }), fila = page.locator(".editor-ej").first();
+  await campo.fill("Prensa horizontal");
+  await campo.blur();
+  await fila.getByRole("button", { name: "Es otro ejercicio" }).click();
+  assert.equal(await fila.getByRole("button", { name: "Es otro ejercicio" }).count(), 0);
+  const S = await guardado(page, "andrea");
+  assert.deepEqual(S.alias, {});
+  assert.equal(S.partida["hip thrust con barra"].kg, 90);
+  await ir(page, "Hoy");
+  await dia(page, "d1").getByRole("button", { name: "Empezar" }).click();
+  const nuevo = ej(page, "Prensa horizontal");
+  assert.match(await nuevo.locator(".ej-prop").innerText(), /Primera vez/);
+  assert.equal(await nuevo.getByText("Cómo hacerlo").count(), 0);
+  await page.getByRole("link", { name: "Volver" }).click();
+  await ir(page, "Plan");
+  await page.getByRole("radio", { name: "3 días" }).check();
+  assert.match(await page.locator(".plan-dia").first().innerText(), /Hip thrust con barra/);
+  await ctx.close();
+});
+
+test("Editar día: el descanso puesto a un ejercicio nuevo se queda con él al darle nombre, y restaurar el día lo devuelve todo", async () => {
+  const { ctx, page } = await abrir("andrea");
+  await ir(page, "Plan");
+  await page.getByRole("link", { name: "Editar día 1" }).click();
+  await page.getByRole("heading", { level: 1, name: "Editar día 1" }).waitFor();
+  assert.match(await page.locator("#vista").innerText(), /El descanso es de cada ejercicio y cambia en todos los días donde aparece/);
+  await page.getByRole("button", { name: "Añadir ejercicio" }).click();
+  const ultimo = page.locator(".editor-ej").last();
+  await ultimo.getByRole("button", { name: /Añadir 15 segundos/ }).click();
+  const puesto = await ultimo.locator(".tiempo-v").innerText();
+  await ultimo.getByLabel("Ejercicio 6", { exact: true }).fill("Curl araña");
+  await ultimo.getByLabel("Ejercicio 6", { exact: true }).blur();
+  assert.equal(await ultimo.locator(".tiempo-v").innerText(), puesto);
+  assert.equal(await ultimo.getByRole("button", { name: "Es el mismo ejercicio" }).count(), 0, "a un ejercicio recién añadido no hay que preguntarle nada");
+  assert.deepEqual(Object.keys((await guardado(page, "andrea")).descansos), ["curl arana"]);
+  await page.getByRole("button", { name: "Restaurar la propuesta" }).click();
+  /* un descanso cambiado también cuenta como cambio del día */
+  const primero = page.locator(".editor-ej").first();
+  assert.equal(await page.getByRole("button", { name: "Restaurar la propuesta" }).count(), 0);
+  await primero.getByRole("button", { name: /Quitar 15 segundos/ }).click();
+  assert.equal(await primero.locator(".tiempo-v").innerText(), "2:15");
+  await page.getByRole("button", { name: "Restaurar la propuesta" }).click();
+  assert.equal(await primero.locator(".tiempo-v").innerText(), "2:30");
+  await ctx.close();
+});
+
+test("al dar a un ejercicio el nombre de otro, la app avisa antes de juntar sus historiales", async () => {
+  const { ctx, page } = await abrir("andrea", { estado: SEMILLA });
+  await dia(page, "d1").getByRole("button", { name: "Empezar" }).click();
+  await ej(page, "Hip thrust con barra").getByRole("button", { name: "Hip thrust con barra", exact: true }).click();
+  const dlg = page.getByRole("dialog");
+  await dlg.getByLabel("Nombre", { exact: true }).fill("curl femoral sentado");
+  await dlg.getByRole("button", { name: "Guardar" }).click();
+  await dlg.getByRole("heading", { name: "Ya tienes «Curl femoral sentado»" }).waitFor();
+  await dlg.getByRole("button", { name: "Cancelar" }).click();
+  assert.deepEqual((await guardado(page, "andrea")).alias, {});
+  assert.equal(await ej(page, "Hip thrust con barra").count(), 1);
+  await ej(page, "Hip thrust con barra").getByRole("button", { name: "Hip thrust con barra", exact: true }).click();
+  await dlg.getByLabel("Nombre", { exact: true }).fill("Curl femoral sentado");
+  await dlg.getByRole("button", { name: "Guardar" }).click();
+  await dlg.getByRole("button", { name: "Juntarlos" }).click();
+  assert.equal(await ej(page, "Curl femoral sentado").count(), 2);
+  assert.deepEqual((await guardado(page, "andrea")).alias, { "hip thrust con barra": "Curl femoral sentado" });
+  await ctx.close();
+});
+
+test("un nombre sin letras ni números no se acepta en ningún sitio", async () => {
+  const { ctx, page } = await abrir("andrea");
+  await dia(page, "d1").getByRole("button", { name: "Empezar" }).click();
+  const dlg = page.getByRole("dialog"), valido = (rotulo) => dlg.getByLabel(rotulo, { exact: true }).evaluate((c) => c.validity.valid);
+  await ej(page, "Hip thrust con barra").getByRole("button", { name: "Hip thrust con barra", exact: true }).click();
+  await dlg.getByLabel("Nombre", { exact: true }).fill("💪");
+  await dlg.getByRole("button", { name: "Guardar" }).click();
+  assert.equal(await valido("Nombre"), false);
+  /* al corregirlo se puede guardar */
+  await dlg.getByLabel("Nombre", { exact: true }).fill("Hip thrust 💪");
+  await dlg.getByRole("button", { name: "Guardar" }).click();
+  await ej(page, "Hip thrust 💪").waitFor();
+  await page.getByRole("button", { name: "Añadir ejercicio" }).click();
+  await dlg.getByLabel("Ejercicio", { exact: true }).fill("🔥");
+  await dlg.getByRole("button", { name: "Añadir", exact: true }).click();
+  assert.equal(await valido("Ejercicio"), false);
+  await dlg.getByRole("button", { name: "Cancelar" }).click();
+  await page.getByRole("button", { name: "Opciones de Hip thrust 💪" }).click();
+  await dlg.getByRole("button", { name: "Cambiar por otro ejercicio" }).click();
+  await dlg.getByLabel("Ejercicio nuevo", { exact: true }).fill("...");
+  await dlg.getByRole("button", { name: "Cambiar", exact: true }).click();
+  assert.equal(await valido("Ejercicio nuevo"), false);
+  await dlg.getByRole("button", { name: "Cancelar" }).click();
+  await page.getByRole("link", { name: "Volver" }).click();
+  await ir(page, "Plan");
+  await page.getByRole("link", { name: "Editar día 2" }).click();
+  await page.getByLabel("Ejercicio 1", { exact: true }).fill("💪");
+  await page.getByLabel("Ejercicio 1", { exact: true }).blur();
+  assert.equal(await page.getByLabel("Ejercicio 1", { exact: true }).inputValue(), "Jalón al pecho");
+  await ctx.close();
+});
+
+test("«Deshacer» deja de ofrecerse en cuanto se apunta algo más, para no borrarlo", async () => {
+  const { ctx, page } = await abrir("andrea");
+  await dia(page, "d1").getByRole("button", { name: "Empezar" }).click();
+  const ht = ej(page, "Hip thrust con barra"), aviso = page.locator("#aviso"), dlg = page.getByRole("dialog");
+  const cambiaDescanso = async () => {
+    await ht.getByRole("button", { name: /^Descanso: / }).click();
+    await dlg.getByRole("button", { name: "Añadir 15 segundos de descanso" }).click();
+    await dlg.getByRole("button", { name: "Guardar" }).click();
+    await aviso.getByRole("button", { name: "Deshacer" }).waitFor();
+  };
+  await cambiaDescanso();
+  await ht.getByLabel("Kilos, serie 1").fill("60");
+  assert.equal(await aviso.isHidden(), true);
+  await cambiaDescanso();
+  await ht.getByRole("button", { name: "Añadir serie" }).click();
+  assert.equal(await aviso.isHidden(), true);
+  /* si no se toca nada más, se puede deshacer y lo de antes sigue */
+  await cambiaDescanso();
+  await aviso.getByRole("button", { name: "Deshacer" }).click();
+  assert.match(await ht.locator(".ficha").innerText(), /Descanso\s*3:00/);
+  assert.equal(await ht.getByLabel("Kilos, serie 1").inputValue(), "60");
+  assert.equal(await ht.locator(".serie").count(), 3);
+  await ctx.close();
+});
+
+test("importar una copia que solo trae nombres y descansos dice qué ha entrado", async () => {
+  const { ctx, page } = await abrir("andrea");
+  await pegarCopia(page, { app: "entreno", perfil: "andrea", v: 1, sesiones: [], alias: { "hack squat": "Hack en máquina" }, descansos: { "curl de biceps": 45, "remo gironda": 90 } });
+  await page.getByText("Importado: 1 nombre cambiado y 2 descansos.").waitFor();
+  await ctx.close();
+});
+
+test("al tocar el descanso, el diálogo se abre en el descanso y no saca el teclado del nombre", async () => {
+  const { ctx, page } = await abrir("andrea");
+  await dia(page, "d1").getByRole("button", { name: "Empezar" }).click();
+  const ht = ej(page, "Hip thrust con barra"), dlg = page.getByRole("dialog"), foco = () => page.evaluate(() => document.activeElement.getAttribute("aria-label") || document.activeElement.name || document.activeElement.tagName);
+  await ht.getByRole("button", { name: /^Descanso: / }).click();
+  assert.match(await foco(), /15 segundos de descanso/);
+  await dlg.getByRole("button", { name: "Cancelar" }).click();
+  await ht.getByRole("button", { name: "Hip thrust con barra", exact: true }).click();
+  assert.equal(await foco(), "nombre");
+  await ctx.close();
+});
+
+test("Pablo: las flechas de la portada cambian de semana", async () => {
+  const { ctx, page } = await abrir("pablo");
+  await page.getByRole("heading", { level: 1, name: "Semana 3 de 12" }).waitFor();
+  await page.getByRole("button", { name: "Semana siguiente" }).tap();
+  await page.getByRole("heading", { level: 1, name: "Semana 4 de 12" }).waitFor();
+  await page.getByRole("button", { name: "Semana anterior" }).tap();
+  await page.getByRole("heading", { level: 1, name: "Semana 3 de 12" }).waitFor();
+  await ctx.close();
+});
+
+/* cada control, puesto en medio de la pantalla, tiene que recibir el toque en su centro */
+const TAPADOS = () => {
+  const malos = [];
+  document.querySelectorAll("#vista :is(button, a[href], input, select, textarea, summary), .tabs a").forEach((el) => {
+    if (!el.checkVisibility() || el.disabled) return;
+    el.scrollIntoView({ block: "center" });
+    const r = el.getBoundingClientRect();
+    if (r.width < 4 || r.height < 4) return;
+    const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    if (t && (el.contains(t) || t.contains(el) && t.tagName === "LABEL")) return;
+    malos.push((el.getAttribute("aria-label") || el.textContent || el.name).trim().slice(0, 40) + " ← " + (t ? t.tagName + "." + t.className : "nada"));
+  });
+  return malos;
+};
+for (const [perfil, estilo] of [["andrea", "pastel"], ["andrea", "clasico"], ["pablo", "winter"], ["pablo", "clasico"]]) {
+  test(`${estilo} (${perfil}): nada tapa los botones ni los campos en ninguna pantalla`, async () => {
+    for (const ancho of [320, 390]) {
+      const { ctx, page } = await abrir(perfil, { ancho, estado: { app: "entreno", perfil, v: 1, sem: 3, sesiones: [], ajustes: { estilo } } });
+      const revisa = async (donde) => assert.deepEqual(await page.evaluate(TAPADOS), [], `${donde} a ${ancho} px`);
+      await revisa("Hoy");
+      for (const t of ["Plan", "Cuerpo", "Más"]) { await ir(page, t); await revisa(t); }
+      await ir(page, "Plan");
+      await page.getByRole("link", { name: "Editar día 1" }).click();
+      await page.getByRole("heading", { level: 1, name: "Editar día 1" }).waitFor();
+      await revisa("Editar día");
+      await page.getByRole("link", { name: "Volver" }).click();
+      await ir(page, "Hoy");
+      await page.locator("[data-dia]").first().getByRole("button", { name: "Empezar" }).click();
+      await page.locator("section.ej").first().waitFor();
+      await revisa("la sesión");
+      await page.getByRole("button", { name: "Serie 1 hecha" }).first().click();
+      await page.getByRole("button", { name: "Saltar" }).click();
+      await page.getByRole("button", { name: "Terminar entreno" }).click();
+      await page.getByRole("heading", { name: "Entreno guardado" }).waitFor();
+      await revisa("el final");
+      await page.getByRole("button", { name: "Hecho", exact: true }).click();
+      await ir(page, "Progreso");
+      await revisa("Progreso");
+      await ctx.close();
+    }
+  });
+}
+
+/* ---------- que se vea bien en los móviles corrientes ---------- */
+const CON_FOTO = [["andrea", "pastel"], ["pablo", "winter"]];
+const ESTILOS = CON_FOTO.concat([["andrea", "clasico"], ["pablo", "clasico"]]);
+const conEstilo = (perfil, estilo, mas) => Object.assign({ app: "entreno", perfil, v: 1, sesiones: [], ajustes: { estilo } }, mas);
+
+for (const [perfil, estilo] of CON_FOTO) {
+  test(`${estilo} (${perfil}): al abrir se ve el botón del día que toca, sin deslizar, y lleva a su entreno`, async () => {
+    for (const [ancho, alto] of [[320, 568], [360, 640], [375, 667], [390, 664], [430, 740]]) {
+      const { ctx, page } = await abrir(perfil, { ancho, alto });
+      const b = await page.getByRole("button", { name: "Empezar el día 1", exact: true }).boundingBox(), t = await page.locator(".tabs").boundingBox();
+      assert.ok(b.y + b.height <= t.y, `a ${ancho} × ${alto} acaba en ${b.y + b.height} y las pestañas empiezan en ${t.y}`);
+      await ctx.close();
+    }
+    const { ctx, page } = await abrir(perfil);
+    const titulo = await page.locator("[data-dia] h2").first().innerText();
+    await page.getByRole("button", { name: "Empezar el día 1", exact: true }).click();
+    await page.getByRole("heading", { level: 1, name: new RegExp("^" + titulo + "$", "i") }).waitFor();
+    await page.getByRole("button", { name: "Serie 1 hecha" }).first().click();
+    await page.getByRole("link", { name: "Volver" }).click();
+    await page.getByRole("button", { name: "Seguir con el día 1", exact: true }).click();
+    await page.getByRole("button", { name: "Terminar entreno" }).click();
+    await page.getByRole("button", { name: "Hecho", exact: true }).click();
+    await page.getByRole("button", { name: "Empezar el día 2", exact: true }).waitFor();
+    await ctx.close();
+  });
+}
+test("con la semana completa, la portada no ofrece empezar el día opcional: lo que toca es la semana siguiente", async () => {
+  const { ctx, page } = await abrir("pablo");
+  const obligatorios = await page.evaluate(() => { const A = window.App; return A.M.estadoSemana(A.PLAN, A.S, A.S.sem).filter((d) => !d.opcional).map((d) => d.dia); });
+  await page.evaluate((ids) => {
+    const A = window.App;
+    ids.forEach((d, i) => { const s = A.M.nuevaSesion(A.PLAN, A.S, d, { hoy: A.hoy(), ahora: Date.now() + i, id: "s" + i }); s.fin = Date.now() + i; s.nota = "hecho"; A.S.sesiones.push(s); });
+    A.guardar(); A.pintar();
+  }, obligatorios);
+  await page.getByRole("button", { name: /^Empezar la semana/ }).waitFor();
+  assert.equal(await page.getByRole("button", { name: /el día \d/ }).count(), 0);
+  await ctx.close();
+});
+test("el estilo clásico sigue sin portada: el botón para empezar está solo en la lista", async () => {
+  const { ctx, page } = await abrir("andrea", { estado: conEstilo("andrea", "clasico") });
+  assert.equal(await page.getByRole("button", { name: /el día \d/ }).count(), 0);
+  assert.equal(await dia(page, "d1").getByRole("button", { name: "Empezar" }).count(), 1);
+  await ctx.close();
+});
+
+for (const [perfil, estilo] of ESTILOS) {
+  test(`${estilo} (${perfil}): el título, los botones de cada ejercicio y el rótulo del descanso caben sin partirse`, async () => {
+    for (const ancho of [360, 375, 390, 393, 430]) {
+      const { ctx, page } = await abrir(perfil, { ancho, estado: conEstilo(perfil, estilo, { sem: 1 }) });
+      /* «Semana 12 de 12» en una línea */
+      const altos = await page.evaluate(() => { const A = window.App, r = []; for (let k = 1; k <= 12; k++) { A.S.sem = k; A.pintar(); const h = document.querySelector(".paso h1"); r.push(Math.round(h.offsetHeight / parseFloat(getComputedStyle(h).lineHeight))); } A.S.sem = 1; A.pintar(); return r; });
+      assert.deepEqual(altos, Array(12).fill(1), `líneas del título a ${ancho} px`);
+      await page.locator("[data-dia]").first().getByRole("button", { name: "Empezar" }).click();
+      await page.locator(".ej-pie").first().waitFor();
+      await page.evaluate(() => document.fonts.ready);
+      const filas = await page.evaluate(() => Array.from(document.querySelectorAll(".ej-pie"), (p) => new Set(Array.from(p.children, (b) => Math.round(b.getBoundingClientRect().top))).size));
+      assert.ok(filas.length > 3 && filas.every((f) => f === 1), `filas de botones por ejercicio a ${ancho} px: ${filas}`);
+      await page.getByRole("button", { name: "Serie 1 hecha" }).first().click();
+      const rot = await page.locator("#descanso .reloj-r").evaluate((r) => ({ oculto: getComputedStyle(r).visibility === "hidden", sobra: r.scrollWidth - r.clientWidth }));
+      assert.ok(rot.oculto || rot.sobra <= 0, `el rótulo del descanso se corta ${rot.sobra} px a ${ancho} px`);
+      await ctx.close();
+    }
+  });
+  test(`${estilo} (${perfil}): un nombre largo o con una palabra larguísima no saca nada de la pantalla, y el aviso se lee`, async () => {
+    for (const ancho of [320, 390]) {
+      const { ctx, page } = await abrir(perfil, { ancho, estado: conEstilo(perfil, estilo) });
+      const cabe = async (donde) => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${donde} a ${ancho} px`);
+      await page.locator("[data-dia]").first().getByRole("button", { name: "Empezar" }).click();
+      const primero = page.locator("section.ej").first();
+      for (const nombre of ["Desplazamientos/caminata superhiperextensionadísima", "Jalón al pecho con agarre neutro en la polea alta del fondo"]) {
+        await primero.locator(".ej-nombre").click();
+        await page.getByLabel("Nombre", { exact: true }).fill(nombre);
+        await page.getByRole("dialog").getByRole("button", { name: "Guardar" }).click();
+        const av = await page.locator("#aviso").evaluate((a) => { const c = a.getBoundingClientRect(), t = a.querySelector("span").getBoundingClientRect(), b = a.querySelector("button").getBoundingClientRect(); return { dentro: b.right <= c.right && t.right <= c.right && c.right <= innerWidth, texto: Math.round(t.width) }; });
+        assert.ok(av.dentro, `el aviso se sale a ${ancho} px`);
+        assert.ok(av.texto >= 150, `el texto del aviso queda en una columna de ${av.texto} px a ${ancho} px`);
+        await cabe("la sesión");
+      }
+      await primero.getByLabel("Kilos, serie 1").fill("20");
+      await primero.getByLabel("Repeticiones, serie 1").fill("10");
+      await page.getByRole("button", { name: "Terminar entreno" }).click();
+      await cabe("el final");
+      await page.getByRole("button", { name: "Hecho", exact: true }).click();
+      await ir(page, "Progreso");
+      await cabe("Progreso");
+      await page.getByRole("link", { name: /^Jalón al pecho con agarre neutro en la polea/ }).click();
+      await page.getByRole("heading", { level: 1, name: /^Jalón al pecho/ }).waitFor();
+      await cabe("la página del ejercicio");
+      await ir(page, "Plan");
+      await cabe("Plan");
+      await ctx.close();
+    }
+  });
+}
+
+test("pastel: el corazón de una serie va en línea y se rellena al marcarla", async () => {
+  const { ctx, page } = await abrir("andrea");
+  await dia(page, "d1").getByRole("button", { name: "Empezar" }).click();
+  const b = page.getByRole("button", { name: "Serie 1 hecha" }).first(), trazo = () => b.locator("path").evaluate((p) => { const c = getComputedStyle(p); return { relleno: c.fill, color: c.color }; });
+  assert.equal((await trazo()).relleno, "none");
+  await b.click();
+  const t = await trazo();
+  assert.equal(t.relleno, t.color);
+  await ctx.close();
+});
+
+test("la barra que avanza con el descanso se distingue de su fondo con todos los colores", async () => {
+  for (const [perfil, estilo] of CON_FOTO) {
+    const { ctx, page } = await abrir(perfil, { estado: conEstilo(perfil, estilo) });
+    await page.locator("[data-dia]").first().getByRole("button", { name: "Empezar" }).click();
+    await page.getByRole("button", { name: "Serie 1 hecha" }).first().click();
+    await page.locator("#descanso .reloj-avance").waitFor({ state: "attached" });
+    const malos = await page.evaluate((est) => {
+      const lienzo = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+      const luz = (c) => { lienzo.fillStyle = "#000"; lienzo.fillRect(0, 0, 1, 1); lienzo.fillStyle = c; lienzo.fillRect(0, 0, 1, 1); const [r, g, b] = Array.from(lienzo.getImageData(0, 0, 1, 1).data, (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+      const raiz = document.documentElement, fondo = document.getElementById("descanso"), barra = fondo.querySelector(".reloj-avance"), r = [];
+      window.TEMAS[est].acentos.forEach(([a]) => ["claro", "oscuro"].forEach((t) => {
+        raiz.dataset.acento = a; raiz.dataset.tema = t;
+        const x = luz(getComputedStyle(barra).backgroundColor), y = luz(getComputedStyle(fondo).backgroundColor), c = (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+        if (c < 3) r.push(a + " " + t + " " + c.toFixed(2));
+      }));
+      return r;
+    }, estilo);
+    assert.deepEqual(malos, [], estilo);
+    await ctx.close();
+  }
+});
+
+test("al abrir la app en una pestaña, el título no sale recuadrado", async () => {
+  const { ctx, page } = await abrir("andrea");
+  await page.goto(base + "andrea/#/cuerpo");
+  await page.reload();
+  await page.getByRole("heading", { level: 1 }).first().waitFor();
+  assert.equal(await page.locator("h1").first().evaluate((h) => { h.focus({ focusVisible: true }); return h.matches(":focus-visible") ? getComputedStyle(h).outlineStyle : "sin foco"; }), "none");
   await ctx.close();
 });
 
