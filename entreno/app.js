@@ -301,11 +301,14 @@
     pintar();
     rutaActual = location.hash || "#/hoy";
     if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
-      /* si ya había una versión guardada y llega otra, se avisa: la página abierta sigue con la antigua hasta recargar */
-      let habia = !!navigator.serviceWorker.controller;
+      /* si ya había una versión guardada y llega otra, se avisa: la página abierta sigue con la antigua hasta recargar.
+         Solo cuenta el service worker de esta app: el de Bitácora vive en el mismo dominio y controla la primera visita. */
+      const mio = new URL("./sw.js", location.href).href;
+      const propio = () => { const c = navigator.serviceWorker.controller; return !!c && c.scriptURL === mio; };
+      let habia = propio();
       navigator.serviceWorker.addEventListener("controllerchange", () => {
         if (habia) aviso("Hay una versión nueva de la app.", { rotulo: "Actualizar", hacer: () => { asentar(); location.reload(); }, ms: 20000, fijo: true });
-        habia = true;
+        habia = propio();
       });
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }

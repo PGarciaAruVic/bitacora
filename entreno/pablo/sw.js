@@ -1,6 +1,6 @@
 /* Service worker de la app de entreno de Pablo: la app queda guardada en el móvil y abre sin conexión.
    VERSION cambia con cada publicación (node entreno/tests/sellar.js); al cambiar, el móvil descarga la app nueva. */
-const VERSION = "bbb0b6f586bc";
+const VERSION = "997d19d91a79";
 const PREFIJO = "entreno-pablo-";
 const CACHE = PREFIJO + VERSION;
 const ARCHIVOS = [

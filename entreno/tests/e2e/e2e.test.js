@@ -44,6 +44,7 @@ async function abrir(perfil, opts = {}) {
   page.on("console", (m) => { if (m.type() === "error") errores.push(m.text()); });
   await page.clock.install({ time: new Date(opts.fecha || "2026-12-23T10:00:00") });
   if (opts.estado) await page.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, ["entreno:" + perfil + ":v1", JSON.stringify(opts.estado)]);
+  if (opts.antes) await opts.antes(page);
   await page.goto(base + perfil + "/");
   await page.getByRole("heading", { level: 1 }).first().waitFor();
   return { ctx, page, errores };
@@ -460,6 +461,24 @@ test("cuando se publica una versión nueva, la app abierta avisa y al aceptar ca
     await page.waitForFunction(() => !window.__sinRecargar && !!document.querySelector("h1"));
     assert.deepEqual((await page.evaluate(() => caches.keys())).filter((k) => k.startsWith("entreno-andrea-")), ["entreno-andrea-prueba-2"]);
     assert.equal(await page.getByText(/Hay una versión nueva/).count(), 0);
+  } finally { versionSW = null; await ctx.close(); }
+});
+
+test("con Bitácora ya instalada en el mismo móvil, la primera visita a la app no avisa de una versión nueva y la siguiente publicación sí", async () => {
+  const { ctx, page } = await abrir("andrea", { antes: async (page) => {
+    /* el service worker de Bitácora controla /bitacora/ entero: también la primera carga de las apps de entreno */
+    await page.addInitScript(() => { window.__control0 = navigator.serviceWorker.controller ? navigator.serviceWorker.controller.scriptURL : ""; });
+    await page.goto(base.replace(/entreno\/$/, "robots.txt"));
+    await page.evaluate(() => navigator.serviceWorker.register("/bitacora/sw.js").then(() => navigator.serviceWorker.ready));
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  } });
+  try {
+    assert.match(await page.evaluate(() => window.__control0), /\/bitacora\/sw\.js$/);
+    await page.waitForFunction(() => /\/entreno\/andrea\/sw\.js$/.test((navigator.serviceWorker.controller || {}).scriptURL || ""));
+    assert.equal(await page.getByText(/Hay una versión nueva/).count(), 0);
+    versionSW = "prueba-3";
+    await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r.update()));
+    await page.getByText(/Hay una versión nueva/).waitFor();
   } finally { versionSW = null; await ctx.close(); }
 });
 
