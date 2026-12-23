@@ -17,13 +17,19 @@
   }
   const activarGraficos = () => { graficos.forEach((g) => { const el = document.getElementById(g.id); if (el) G.activar(el, g.pts, 340); }); graficos = []; };
 
+  /* cabecera de una pestaña: en los estilos con foto el texto va debajo, para no taparla */
+  const cabecera = (foto, titulo, texto) => {
+    const h1 = "<h1>" + esc(titulo) + "</h1>", sub = texto ? '<p class="sub">' + esc(texto) + "</p>" : "";
+    return App.foto(foto) ? App.portada(foto, h1) + sub : App.portada(foto, h1 + sub);
+  };
+
   /* ---------- plan ---------- */
   App.vistas.plan = {
     pinta() {
       const st = S(), tot = PLAN.semanasTotal, sem = limite(App.ui.planSem || st.sem, 1, tot), w = PLAN.semanas[sem - 1] || {};
       const varId = App.ui.planVar || M.varianteDe(PLAN, st, st.sem), vari = PLAN.variantes.find((v) => v.id === varId) || PLAN.variantes[0];
       const rIdx = M.rutinaIdx(PLAN, sem), conRir = PLAN.rutinas.some((r) => Object.keys(r.dias).some((d) => r.dias[d].ejercicios.some((e) => Array.isArray(e.prog))));
-      let h = '<header class="cab"><h1>' + esc(PLAN.titulo) + '</h1><p class="sub">' + esc(PLAN.objetivo) + "</p></header>";
+      let h = cabecera("plan", PLAN.titulo, PLAN.objetivo);
 
       h += '<section class="bloque"><h2>Las ' + tot + " semanas</h2>" + PLAN.bloques.map((b, i) => {
         let celdas = "";
@@ -44,7 +50,7 @@
       } else if (vari.reparto) h += '<p class="peq-txt">' + esc(vari.reparto) + "</p>";
 
       vari.dias.forEach((id, k) => {
-        const d = M.diaPlan(PLAN, st.edits, sem, id);
+        const d = M.diaPlan(PLAN, st.edits, sem, id, st.alias);
         h += '<section class="plan-dia"><div class="fila-h"><div class="crece"><h2>Día ' + (k + 1) + ". " + esc(d.titulo) + "</h2>" + (d.foco ? '<p class="peq-txt">' + esc(d.foco) + "</p>" : "") + "</div>" +
           '<a class="btn peq" href="#/dia/' + rIdx + "/" + encodeURIComponent(id) + '">Editar día ' + (k + 1) + "</a></div>" +
           '<table class="tabla"><thead><tr><th>Ejercicio</th><th class="num">Series × reps</th>' + (conRir ? '<th class="num">RIR</th>' : "") + "</tr></thead><tbody>" + d.ejercicios.map((e) => {
@@ -80,43 +86,98 @@
 
   /* ---------- editar un día del plan ---------- */
   const claveEd = () => { const a = App.ruta().a; return a[0] + ":" + a[1]; };
-  const original = () => { const a = App.ruta().a, r = PLAN.rutinas[Number(a[0])]; return r && r.dias[a[1]] ? r.dias[a[1]] : null; };
+  /* ejercicios del día con los nombres de la persona: los suyos si lo ha editado o, si no (o si se piden los del plan), los de la propuesta */
+  const ejsDia = (delPlan) => { const a = App.ruta().a; return M.ejerciciosDia(PLAN, delPlan ? {} : S().edits, Number(a[0]), a[1], S().alias); };
   /* la copia editable del día se crea con el primer cambio */
   function editable() {
     const st = S(), k = claveEd();
-    if (!st.edits[k]) st.edits[k] = { ejercicios: copia(original().ejercicios) };
+    if (!st.edits[k]) st.edits[k] = { ejercicios: copia(ejsDia(true)) };
     return st.edits[k].ejercicios;
   }
+  const canon = (x) => JSON.stringify(x, (k, v) => (v && typeof v === "object" && !Array.isArray(v) ? Object.keys(v).sort().reduce((o, c) => { o[c] = v[c]; return o; }, {}) : v));
+  /* guarda y repinta; un día que vuelve a quedar igual que la propuesta deja de contar como editado, para que siga al plan si este cambia */
+  function guardaEd() {
+    const st = S(), k = claveEd();
+    if (st.edits[k] && canon(st.edits[k].ejercicios) === canon(ejsDia(true))) delete st.edits[k];
+    App.guardar();
+    App.pintar({ quieto: true });
+  }
+  const EJ_NUEVO = "Ejercicio nuevo";
   App.vistas.dia = {
     tab: "plan",
     pinta(rIdx, diaId) {
       const r = PLAN.rutinas[Number(rIdx)], o = r && r.dias[diaId];
       if (!o) return null;
-      const ed = S().edits[rIdx + ":" + diaId], ejs = ed ? ed.ejercicios : o.ejercicios, k = diaEnVariante(diaId);
+      const st = S(), ejs = ejsDia(), k = diaEnVariante(diaId), q = App.ui.pregunta;
       let h = '<header class="cab">' + App.volver("#/plan", ["#/plan"]) + "<h1>Editar día " + (k || "") + '</h1><p class="sub">' + esc(o.titulo) + "</p></header>" +
-        '<p class="peq-txt">Los cambios valen para este día ' + (PLAN.rutinas.length > 1 ? "en las semanas " + r.desde + " a " + r.hasta : "en todas las semanas del plan") + ". Los entrenos que ya has apuntado no cambian.</p>";
+        '<p class="peq-txt">Los cambios valen para este día ' + (PLAN.rutinas.length > 1 ? "en las semanas " + r.desde + " a " + r.hasta : "en todas las semanas del plan") + ". El descanso es de cada ejercicio y cambia en todos los días donde aparece. Los entrenos que ya has apuntado no cambian.</p>";
       h += '<datalist id="lista-ej">' + App.nombres().map((t) => '<option value="' + esc(t) + '">').join("") + '</datalist><ol class="editor">' + ejs.map((e, i) => {
         const nom = esc(e.nombre), d = ' data-k="' + i + '"';
         const campo = (rot, c, aria, v, ph) => '<label class="campo"><span>' + rot + '</span><input class="entrada cifra" data-i="edNum" data-c="' + c + '"' + d + ' aria-label="' + aria + " de " + nom + '" inputmode="' + (c === "inc" ? "decimal" : "numeric") + '" value="' + (v == null ? "" : n(v)) + '"' + (ph ? ' placeholder="' + ph + '"' : "") + "></label>";
         return '<li class="editor-ej"><label class="campo"><span>Ejercicio ' + (i + 1) + '</span><input class="entrada" data-i="edNombre"' + d + ' data-f="en' + i + '" list="lista-ej" autocomplete="off" value="' + nom + '"></label>' +
+          (q && q.k === M.clave(e.nombre)
+            ? '<div class="pregunta"><p>¿Es el mismo ejercicio que «' + esc(q.visto) + '» con otro nombre?</p><p class="peq-txt">Si lo es, conserva su historial y cambia de nombre en todo el plan. Si es otro, solo se cambia en este día.</p>' +
+              '<div class="botones"><button class="btn peq" data-a="edMismo">Es el mismo ejercicio</button><button class="btn peq" data-a="edOtro">Es otro ejercicio</button></div></div>'
+            : "") +
           (Array.isArray(e.prog)
             ? '<p class="peq-txt">Sus series y repeticiones cambian cada semana según el plan (' + esc(e.prog.join(", ").replace(/x/g, " × ").replace(/@/g, " a RPE ")) + ').</p><div class="botones"><button class="btn peq" data-a="edFijo"' + d + ">Usar series y repeticiones fijas</button></div>"
             : '<div class="editor-fila">' + campo("Series", "series", "Series", e.series) + campo("Reps desde", "lo", "Repeticiones mínimas", e.lo) + campo("Reps hasta", "hi", "Repeticiones máximas", e.hi) + "</div>" +
               '<div class="editor-fila">' + campo("Salto de peso (kg)", "inc", "Salto de peso", e.inc, n(M.incDe(e))) + "</div>") +
+          '<div class="tiempo fila-h"><span class="rotulo crece">Descanso entre series</span>' + App.selectorTiempo(M.descansoDe(e, st.descansos), "edDescanso", d + ' data-f="ed' + i + '"', nom) + "</div>" +
           '<div class="botones"><button class="btn peq" data-a="edMover" data-d="-1"' + d + ' data-f="es' + i + '" aria-label="Subir ' + nom + '"' + (i === 0 ? " disabled" : "") + ">" + I.arriba + '</button><button class="btn peq" data-a="edMover" data-d="1"' + d + ' data-f="eb' + i + '" aria-label="Bajar ' + nom + '"' + (i === ejs.length - 1 ? " disabled" : "") + ">" + I.abajo +
           '</button><button class="btn peq" data-a="edQuitar"' + d + ' aria-label="Quitar ' + nom + '">' + I.quitar + "Quitar</button></div></li>";
       }).join("") + "</ol>";
       h += '<button class="btn ancho" data-a="edNuevo">' + I.mas + "Añadir ejercicio</button>";
-      if (ed) h += '<button class="btn ancho" data-a="edRestaurar">Restaurar la propuesta</button>';
+      if (st.edits[claveEd()] || ejs.some((e) => M.clave(e.nombre) in st.descansos)) h += '<button class="btn ancho" data-a="edRestaurar">Restaurar la propuesta</button>';
       return h;
     }
   };
+  /* Aquí cambiar el nombre es poner otro ejercicio en ese hueco. Si el nombre es nuevo, se pregunta si es el mismo ejercicio que se llama
+     de otra forma; mientras no se diga que sí, el historial, los kilos de partida y las indicaciones del anterior no pasan al nuevo. */
   App.entradas.edNombre = (el, fin) => {
     if (!fin) return;
-    const e = editable()[Number(el.dataset.k)], t = el.value.trim();
-    if (e && t) e.nombre = t;
-    App.guardar();
-    App.pintar({ quieto: true });
+    const st = S(), i = Number(el.dataset.k), t = App.limpio(el.value), ahora = ejsDia()[i], kN = M.clave(t);
+    if (!ahora || !kN || t === ahora.nombre) {
+      App.pintar({ quieto: true });
+      if (ahora && t && !kN) App.aviso("El nombre necesita alguna letra o algún número.");
+      return;
+    }
+    const visto = ahora.nombre, kV = M.clave(visto);
+    App.ui.pregunta = null;
+    if (kN === kV) M.renombrar(st, visto, t, PLAN);
+    else {
+      const conocido = App.nombres().some((x) => M.clave(x) === kN), ejs = editable(), e = ejs[i], suyo = {};
+      e.nombre = t;
+      ["base", "nota", "calib", "kg0"].forEach((c) => { if (c in e) { suyo[c] = e[c]; delete e[c]; } });
+      if (visto === EJ_NUEVO) {
+        /* el descanso que se le puso antes de tener nombre se queda con él */
+        if (kV in st.descansos && !(kN in st.descansos)) st.descansos[kN] = st.descansos[kV];
+        if (!ejs.some((x) => M.clave(x.nombre) === kV)) delete st.descansos[kV];
+      } else if (!conocido) App.ui.pregunta = { k: kN, visto, suyo };
+    }
+    guardaEd();
+  };
+  App.acciones.edOtro = () => { App.ui.pregunta = null; App.pintar({ quieto: true }); };
+  App.acciones.edMismo = () => {
+    const q = App.ui.pregunta, e = q && editable().find((x) => M.clave(x.nombre) === q.k);
+    App.ui.pregunta = null;
+    if (e) {
+      const t = e.nombre;
+      Object.assign(e, q.suyo, { nombre: q.visto });
+      M.renombrar(S(), q.visto, t, PLAN);
+      guardaEd();
+      App.aviso("«" + q.visto + "» ahora se llama «" + t + "»");
+    } else App.pintar({ quieto: true });
+  };
+  /* el descanso es del ejercicio, no del día: vale en todos los días donde aparezca */
+  App.acciones.edDescanso = (el) => {
+    const st = S(), i = Number(el.dataset.k), e = ejsDia()[i];
+    if (!e) return;
+    const k = M.clave(e.nombre), seg = App.pasoTiempo(M.descansoDe(e, st.descansos), Number(el.dataset.d));
+    if (seg === M.descansoDe(e)) delete st.descansos[k]; else st.descansos[k] = seg;
+    guardaEd();
+    const f = $('[data-f="ed' + i + '"][data-d="' + el.dataset.d + '"]:not([disabled])') || $('[data-f="ed' + i + '"]:not([disabled])');
+    if (f) f.focus({ preventScroll: true });
   };
   App.entradas.edNum = (el, fin) => {
     if (!fin) return;
@@ -124,36 +185,37 @@
     if (!e) return;
     if (c === "inc") { if (v > 0) e.inc = v; else delete e.inc; }
     else if (v >= 1) { e[c] = Math.min(c === "series" ? 12 : 100, v); if (c === "lo" && e.hi < e.lo) e.hi = e.lo; if (c === "hi" && e.hi < e.lo) e.lo = e.hi; }
-    App.guardar();
-    App.pintar({ quieto: true });
+    guardaEd();
   };
   App.acciones.edMover = (el) => {
     const ejs = editable(), i = Number(el.dataset.k), j = i + Number(el.dataset.d);
     if (j < 0 || j >= ejs.length) return;
     ejs.splice(j, 0, ejs.splice(i, 1)[0]);
-    App.guardar();
-    App.pintar({ quieto: true });
+    guardaEd();
     const f = $('[data-f="' + (Number(el.dataset.d) < 0 ? "es" : "eb") + j + '"]');
     if (f) f.focus({ preventScroll: true });
   };
-  App.acciones.edQuitar = (el) => { const i = Number(el.dataset.k), nombre = (S().edits[claveEd()] ? S().edits[claveEd()].ejercicios : original().ejercicios)[i].nombre; App.conDeshacer("«" + nombre + "» quitado de este día", () => { editable().splice(i, 1); }); };
-  App.acciones.edFijo = (el) => { const e = editable()[Number(el.dataset.k)]; ["prog", "tope", "calib"].forEach((k) => delete e[k]); App.guardar(); App.pintar({ quieto: true }); };
+  App.acciones.edQuitar = (el) => { const i = Number(el.dataset.k); App.conDeshacer("«" + ejsDia()[i].nombre + "» quitado de este día", () => { editable().splice(i, 1); }); };
+  App.acciones.edFijo = (el) => { const e = editable()[Number(el.dataset.k)]; ["prog", "tope", "calib"].forEach((k) => delete e[k]); guardaEd(); };
   App.acciones.edNuevo = () => {
     const ejs = editable();
-    ejs.push({ id: App.uid("e"), nombre: "Ejercicio nuevo", series: 3, lo: 8, hi: 12 });
-    App.guardar();
-    App.pintar({ quieto: true });
+    ejs.push({ id: App.uid("e"), nombre: EJ_NUEVO, series: 3, lo: 8, hi: 12 });
+    guardaEd();
     const f = $('[data-f="en' + (ejs.length - 1) + '"]');
     if (f) { f.focus(); f.select(); }
   };
-  App.acciones.edRestaurar = () => App.conDeshacer("Día restaurado a la propuesta inicial", () => { delete S().edits[claveEd()]; });
+  App.acciones.edRestaurar = () => App.conDeshacer("Día restaurado a la propuesta inicial", () => {
+    App.ui.pregunta = null;
+    delete S().edits[claveEd()];
+    ejsDia(true).forEach((e) => { delete S().descansos[M.clave(e.nombre)]; });
+  });
 
   /* ---------- progreso ---------- */
   const contable = (s) => !!s.fin || App.tieneAlgo(s);
   App.vistas.progreso = {
     pinta() {
       const st = S(), hoy = App.hoy(), ses = st.sesiones.filter(contable).sort(porFecha);
-      let h = '<header class="cab"><h1>Progreso</h1></header>';
+      let h = cabecera("fin", "Progreso");
       if (!ses.length) return h + '<p>Aquí verás tu constancia, tus marcas y la evolución de cada ejercicio en cuanto apuntes el primer entreno.</p><div class="botones"><a class="btn pri" href="#/hoy">Ir a la semana</a></div>';
       const racha = M.racha(ses, hoy), mes = ses.filter((s) => M.diasEntre(s.fecha, hoy) < 30 && M.diasEntre(s.fecha, hoy) >= 0).length;
       h += '<div class="cifras"><div><b>' + racha + "</b><span>" + (racha === 1 ? "semana seguida" : "semanas seguidas") + "</span></div><div><b>" + mes + "</b><span>" + (mes === 1 ? "entreno" : "entrenos") + " en los últimos 30 días</span></div><div><b>" + ses.length +
@@ -169,7 +231,7 @@
       const nombres = new Map();
       ses.forEach((s) => s.ejercicios.forEach((e) => { if (M.setsValidos(e).length) nombres.set(M.clave(e.nombre), e.nombre); }));
       const delPlan = new Set();
-      PLAN.rutinas.forEach((r) => Object.keys(r.dias).forEach((d) => r.dias[d].ejercicios.forEach((e) => delPlan.add(M.clave(e.nombre)))));
+      PLAN.rutinas.forEach((r) => Object.keys(r.dias).forEach((d) => r.dias[d].ejercicios.forEach((e) => delPlan.add(M.clave(M.nombreDe(st.alias, e.nombre))))));
       Object.keys(st.edits).forEach((k) => (st.edits[k].ejercicios || []).forEach((e) => delPlan.add(M.clave(e.nombre))));
       const filas = Array.from(nombres, (par) => { const hi = M.historial(ses, par[1]); return { k: par[0], nombre: par[1], h: hi, u: hi[hi.length - 1] }; }).filter((x) => x.u).sort((a, b) => (a.u.fecha < b.u.fecha ? 1 : a.u.fecha > b.u.fecha ? -1 : a.nombre.localeCompare(b.nombre, "es")));
       const fila = (x) => '<li><a class="fila" href="#/e/' + encodeURIComponent(x.k) + '"><div class="crece"><strong>' + esc(x.nombre) + "</strong><small>" + esc(App.resumenSets(x.u.sets)) + ", " + (M.diasEntre(x.u.fecha, hoy) > 60 ? "el " + App.fecha(x.u.fecha) : App.hace(M.diasEntre(x.u.fecha, hoy))) + "</small></div>" +
@@ -228,7 +290,7 @@
   App.vistas.cuerpo = {
     pinta() {
       const st = S(), hoy = App.hoy(), P = st.peso.slice().sort(porFecha), u = P[P.length - 1], Md = st.medidas.slice().sort(porFecha);
-      let h = '<header class="cab"><h1>Cuerpo</h1><p class="sub">Apunta el peso y las medidas cuando te acuerdes. No hace falta que sea cada día ni cada semana.</p></header>';
+      let h = cabecera("libre", "Cuerpo", "Apunta el peso y las medidas cuando te acuerdes. No hace falta que sea cada día ni cada semana.");
       h += '<section class="bloque"><h2>Peso</h2>';
       if (u) {
         const ant = P[P.length - 2], pri = P[0];
@@ -291,11 +353,11 @@
   App.acciones.medTodo = () => { App.ui.medTodo = true; App.pintar({ quieto: true }); };
 
   /* ---------- más: copias, instalación y ajustes ---------- */
-  const ACENTOS = [["rojo", "Rojo", "#C22F28"], ["azul", "Azul", "#1F5FBF"], ["amarillo", "Amarillo", "#E3B009"], ["verde", "Verde", "#1B7341"]];
   const puedeCompartir = () => { try { return !!navigator.canShare && navigator.canShare({ files: [new File(["{}"], "copia.json", { type: "application/json" })] }); } catch (e) { return false; } };
   App.vistas.mas = {
     pinta() {
-      const st = S(), est = App.ui.estadoCopia, tema = App.ajuste("tema", "auto"), acento = App.ajuste("acento", PLAN.acento || "rojo"), ult = App.ajuste("copia", "");
+      const st = S(), est = App.ui.estadoCopia, tema = App.temaElegido(), acento = App.acento(), estilo = App.estilo(), T = App.temaEstilo(), ult = App.ajuste("copia", "");
+      const seg = (rot, nombre, opciones, actual) => '<fieldset class="seg" aria-label="' + rot + '">' + opciones.map((o) => "<label>" + esc(o[1]) + '<input type="radio" name="' + nombre + '" data-i="' + nombre + '" value="' + o[0] + '"' + (actual === o[0] ? " checked" : "") + "></label>").join("") + "</fieldset>";
       const sw = (k, def, rot) => '<label class="interruptor"><span>' + rot + '</span><input type="checkbox" role="switch" data-i="interruptor" data-k="' + k + '"' + (App.ajuste(k, def) ? " checked" : "") + "></label>";
       let h = '<header class="cab"><h1>Más</h1></header>';
       h += '<section class="bloque"><h2>Copia de seguridad</h2><p>Tus datos se guardan solo en este móvil. Si borras los datos del navegador o cambias de móvil, la copia es lo único que los recupera.</p>' +
@@ -310,13 +372,16 @@
           '<ol class="pasos"><li>En iPhone, abre esta página en Safari, toca «Compartir» y elige «Añadir a pantalla de inicio».</li><li>En Android, abre el menú de Chrome y elige «Instalar aplicación» o «Añadir a pantalla de inicio».</li>' +
           "<li>Instálala antes de empezar a apuntar: en iPhone, la app instalada guarda sus datos aparte de Safari.</li></ol>") + "</section>";
 
-      h += '<section class="bloque"><h2>Aspecto</h2><fieldset class="seg" aria-label="Tema">' + [["auto", "Automático"], ["claro", "Claro"], ["oscuro", "Oscuro"]].map((t) => "<label>" + t[1] + '<input type="radio" name="tema" data-i="tema" value="' + t[0] + '"' + (tema === t[0] ? " checked" : "") + "></label>").join("") + "</fieldset>" +
-        '<p class="rotulo" id="rot-disco">Color de los discos</p><fieldset class="discos" aria-labelledby="rot-disco">' + ACENTOS.map((a) => '<label><i style="--c:' + a[2] + '"></i><input type="radio" name="acento" data-i="acento" value="' + a[0] + '" aria-label="' + a[1] + '"' + (acento === a[0] ? " checked" : "") + "></label>").join("") + "</fieldset></section>";
+      const estilos = App.estilos().map((e) => [e, App.TEMAS[e].nombre]);
+      h += '<section class="bloque"><h2>Aspecto</h2>' + (estilos.length > 1 ? '<p class="rotulo">Estilo</p>' + seg("Estilo", "estilo", estilos, estilo) : "") +
+        '<p class="rotulo">Claro u oscuro</p>' + seg("Tema", "tema", [["auto", "Automático"], ["claro", "Claro"], ["oscuro", "Oscuro"]], tema) +
+        '<p class="rotulo" id="rot-disco">' + esc(T.color) + '</p><fieldset class="discos" aria-labelledby="rot-disco">' + T.acentos.map((a) => '<label><i style="--c:' + a[2] + '"></i><input type="radio" name="acento" data-i="acento" value="' + a[0] + '" aria-label="' + a[1] + '"' + (acento === a[0] ? " checked" : "") + "></label>").join("") + "</fieldset>" + creditosFotos(T) + "</section>";
 
       h += '<section class="bloque"><h2>Durante el entreno</h2><div>' + sw("descanso", true, "Temporizador de descanso al marcar una serie") + sw("vibrar", true, "Vibrar al terminar el descanso") + sw("sonido", false, "Sonido al terminar el descanso") + sw("pantalla", true, "Mantener la pantalla encendida") + "</div></section>";
 
       h += '<section class="bloque"><h2>Plan</h2><p>' + esc(PLAN.titulo) + ". Ciclo " + st.ciclo + ", semana " + st.sem + " de " + PLAN.semanasTotal + '.</p><div class="botones"><button class="btn" data-a="cicloNuevo">Empezar un ciclo nuevo</button>' +
-        (Object.keys(st.edits).length ? '<button class="btn" data-a="planOriginal">Restaurar el plan original</button>' : "") + "</div></section>";
+        (Object.keys(st.edits).length || Object.keys(st.descansos).length ? '<button class="btn" data-a="planOriginal">Restaurar el plan original</button>' : "") + "</div>" +
+        (Object.keys(st.edits).length || Object.keys(st.descansos).length ? '<p class="peq-txt">Restaurar deshace tus cambios de ejercicios, series y descansos. Los nombres que hayas cambiado se quedan como están.</p>' : "") + "</section>";
 
       h += '<section class="bloque"><h2>Tus datos</h2><p class="peq-txt">' + App.plural(st.sesiones.length, "entreno", "entrenos") + ", " + App.plural(st.peso.length, "registro de peso", "registros de peso") + " y " + App.plural(st.medidas.length, "de medidas", "de medidas") +
         '. Nada sale de este móvil si no exportas una copia.</p><div class="botones"><button class="btn" data-a="borrarTodo">Borrar todos los datos</button></div></section>';
@@ -360,6 +425,9 @@
       if (c.peso) partes.push(App.plural(c.peso, "peso", "pesos"));
       if (c.medidas) partes.push(App.plural(c.medidas, "registro de medidas", "registros de medidas"));
       if (c.partida) partes.push(App.plural(c.partida, "peso de partida", "pesos de partida"));
+      if (c.nombres) partes.push(App.plural(c.nombres, "nombre cambiado", "nombres cambiados"));
+      if (c.descansos) partes.push(App.plural(c.descansos, "descanso", "descansos"));
+      if (c.dias) partes.push(App.plural(c.dias, "día del plan editado", "días del plan editados"));
       estado(partes.length ? "Importado: " + App.enLista(partes) + "." : "La copia no traía nada nuevo.");
     } catch (e) {
       estado(e && e.message === "perfil" ? "Esta copia es de otra persona y no se ha importado." : "Eso no es una copia de esta app y no se ha importado.", true);
@@ -372,8 +440,38 @@
     (f.text ? f.text() : new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = mal; r.readAsText(f); })).then(importar).catch(() => estado("No se ha podido leer el archivo.", true));
   };
   App.acciones.instalar = () => { const ev = App.ui.instalar; if (!ev) return; ev.prompt(); (ev.userChoice || Promise.resolve()).then(() => { App.ui.instalar = null; App.pintar({ quieto: true }); }); };
+  /* autor y origen de las fotos del estilo: la licencia CC BY pide citarlos donde se usan */
+  function creditosFotos(T) {
+    const vistas = new Set(), filas = Object.keys(T.fotos || {}).filter((k) => !vistas.has(T.fotos[k]) && vistas.add(T.fotos[k]) && (T.creditos || {})[k]).map((k) => {
+      const c = T.creditos[k], autor = c[3] ? '<a href="' + esc(c[3]) + '" target="_blank" rel="noopener noreferrer">' + esc(c[1]) + "</a>" : esc(c[1]);
+      return '<li><a href="' + esc(c[2]) + '" target="_blank" rel="noopener noreferrer">«' + esc(c[0]) + "»</a>, de " + autor + "</li>";
+    });
+    if (!filas.length) return "";
+    return '<details class="ej-guia creditos"><summary>Fotos de este estilo</summary><ul>' + filas.join("") + "</ul>" +
+      '<p>Fotos con licencia <a href="https://creativecommons.org/licenses/by/2.0/deed.es" target="_blank" rel="noopener noreferrer">CC BY 2.0</a>, recortadas y viradas de color para la app.</p></details>';
+  }
+
   App.entradas.tema = (el, fin) => { if (fin && el.checked) { App.aj().tema = el.value; App.guardar(); App.aplicarAspecto(); } };
-  App.entradas.acento = (el, fin) => { if (fin && el.checked) { App.aj().acento = el.value; App.guardar(); App.aplicarAspecto(); } };
+  App.entradas.acento = (el, fin) => {
+    if (!fin || !el.checked) return;
+    const a = App.aj(), e = App.estilo();
+    a.acentos = Object.assign({}, a.acentos, { [e]: el.value });
+    if (e === "clasico") a.acento = el.value;
+    App.guardar();
+    App.aplicarAspecto();
+  };
+  App.entradas.estilo = (el, fin) => {
+    if (!fin || !el.checked) return;
+    const a = App.aj();
+    /* al cambiar de estilo se guarda el color del clásico que venía de antes, para no perderlo */
+    if (App.estilo() === "clasico" && !(a.acentos || {}).clasico) a.acentos = Object.assign({}, a.acentos, { clasico: App.acento() });
+    a.estilo = el.value;
+    App.guardar();
+    App.aplicarAspecto();
+    App.pintar({ quieto: true });
+    const f = $('input[name="estilo"]:checked');
+    if (f) f.focus({ preventScroll: true });
+  };
   App.entradas.interruptor = (el, fin) => { if (fin) { App.aj()[el.dataset.k] = el.checked; App.guardar(); } };
   App.acciones.cicloNuevo = () => App.confirmar("Empezar un ciclo nuevo", "Vuelves a la semana 1 del plan y conservas todo tu historial: la app sigue proponiendo los kilos a partir de lo que ya has apuntado.", "Empezar el ciclo " + (S().ciclo + 1), () => {
     const st = S();
@@ -381,7 +479,7 @@
     App.guardar();
     App.ir("#/hoy");
   });
-  App.acciones.planOriginal = () => App.conDeshacer("Plan restaurado", () => { App.S.edits = {}; });
+  App.acciones.planOriginal = () => App.conDeshacer("Plan restaurado", () => { App.S.edits = {}; App.S.descansos = {}; });
   App.acciones.borrarTodo = () => App.confirmar("Borrar todos los datos", "Se borran de este móvil todos tus entrenos, pesos, medidas y ajustes. Si no tienes una copia exportada, no se pueden recuperar.", "Sí, borrar todo", () => {
     try { localStorage.removeItem(App.CLAVE); } catch (e) { /* nada que borrar */ }
     App.S = M.estadoInicial(PLAN, App.hoy());

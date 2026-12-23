@@ -2,7 +2,7 @@
    Las pantallas están en vistas-entreno.js y vistas-resto.js. Los datos viven solo en este dispositivo (localStorage). */
 (function () {
   "use strict";
-  const M = window.Motor, G = window.Graficos, PLAN = window.PLAN;
+  const M = window.Motor, G = window.Graficos, PLAN = window.PLAN, TEMAS = window.TEMAS;
   const CLAVE = "entreno:" + PLAN.perfil + ":v1";
   const App = (window.App = { M, G, PLAN, CLAVE, vistas: {}, acciones: {}, entradas: {}, envios: {}, ui: {} });
 
@@ -45,18 +45,18 @@
   const hace = (dias) => (dias <= 0 ? "hoy" : dias === 1 ? "ayer" : "hace " + dias + " días");
   const diaNum = (f) => Math.round(fechaUTC(f).getTime() / 86400000);
 
-  const svg = (d, extra) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + (extra || "") + ">" + d + "</svg>";
+  const svg = (d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>";
   const I = {
-    izq: svg('<path d="M15 5l-7 7 7 7"/>'), der: svg('<path d="M9 5l7 7-7 7"/>'), ok: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', ' stroke-width="2.6"'),
-    mas: svg('<path d="M12 5v14M5 12h14"/>'), menos: svg('<path d="M5 12h14"/>'), puntos: svg('<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>', ' fill="currentColor"'),
+    izq: svg('<path d="M15 5l-7 7 7 7"/>'), der: svg('<path d="M9 5l7 7-7 7"/>'), ok: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+    mas: svg('<path d="M12 5v14M5 12h14"/>'), menos: svg('<path d="M5 12h14"/>'), puntos: svg('<g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="19" cy="12" r="2.1"/></g>'),
     arriba: svg('<path d="M12 19V5M6 11l6-6 6 6"/>'), abajo: svg('<path d="M12 5v14M6 13l6 6 6-6"/>'), quitar: svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),
     nota: svg('<path d="M5 4h14v12l-4 4H5z"/><path d="M9 9h6M9 13h4"/>'), cambiar: svg('<path d="M4 8h13l-3-3M20 16H7l3 3"/>'), historial: svg('<path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/>'),
-    saltar: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
-    tHoy: svg('<path d="M2 12h20"/><rect x="5" y="6" width="3" height="12" rx="1"/><rect x="16" y="6" width="3" height="12" rx="1"/><path d="M9.5 9v6M14.5 9v6"/>', ' stroke-width="1.8"'),
-    tPlan: svg('<rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 9.5h16M9.5 9.5V20M14.5 9.5V20M4 14.7h16"/>', ' stroke-width="1.8"'),
-    tProg: svg('<path d="M4 20V4M4 20h16"/><path d="M7.5 15.5l3.5-4.5 3 2.5 4.5-7"/>', ' stroke-width="1.8"'),
-    tCuerpo: svg('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9a5.6 5.6 0 0 1 8 0"/><path d="M12 9l1.6 2.6"/>', ' stroke-width="1.8"'),
-    tMas: svg('<path d="M4 7h10M18 7h2M4 12h3M11 12h9M4 17h12M20 17h0"/><circle cx="16" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="18" cy="17" r="2"/>', ' stroke-width="1.8"')
+    saltar: svg('<path d="M6 6l12 12M18 6L6 18"/>'), corazon: svg('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'), lapiz: svg('<path d="M4 20l1-4.5L16.5 4l3.5 3.5L8.5 19z"/><path d="M14 6.5l3.5 3.5"/>'),
+    tHoy: svg('<path d="M2 12h20"/><rect x="5" y="6" width="3" height="12" rx="1"/><rect x="16" y="6" width="3" height="12" rx="1"/><path d="M9.5 9v6M14.5 9v6"/>'),
+    tPlan: svg('<rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 9.5h16M9.5 9.5V20M14.5 9.5V20M4 14.7h16"/>'),
+    tProg: svg('<path d="M4 20V4M4 20h16"/><path d="M7.5 15.5l3.5-4.5 3 2.5 4.5-7"/>'),
+    tCuerpo: svg('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9a5.6 5.6 0 0 1 8 0"/><path d="M12 9l1.6 2.6"/>'),
+    tMas: svg('<path d="M4 7h10M18 7h2M4 12h3M11 12h9M4 17h12M20 17h0"/><circle cx="16" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="18" cy="17" r="2"/>')
   };
 
   /* ---------- estado y guardado ---------- */
@@ -68,25 +68,42 @@
     } catch (e) { /* datos ilegibles: se empieza de cero sin tocar lo guardado hasta el primer cambio */ }
     return null;
   }
-  function guardar() {
+  /* «Deshacer» devuelve los datos a como estaban antes del cambio: si después se apunta algo más, se retira para no llevárselo por delante */
+  const olvidaDeshacer = () => { if (deshacible) quitarAviso(); };
+  function guardar() { olvidaDeshacer(); return escribir(); }
+  function escribir() {
     clearTimeout(tGuardar);
     pendiente = false;
     try { localStorage.setItem(CLAVE, JSON.stringify(S)); return true; }
     catch (e) { aviso("No se ha podido guardar en este móvil. Exporta una copia desde «Más» para no perder nada."); return false; }
   }
-  function guardarLuego() { pendiente = true; clearTimeout(tGuardar); tGuardar = setTimeout(guardar, 400); }
-  const asentar = () => { if (pendiente) guardar(); };
+  function guardarLuego() { olvidaDeshacer(); pendiente = true; clearTimeout(tGuardar); tGuardar = setTimeout(escribir, 400); }
+  const asentar = () => { if (pendiente) escribir(); };
   const aj = () => S.ajustes;
   const ajuste = (k, def) => (aj()[k] === undefined ? def : aj()[k]);
 
   /* ---------- aspecto ---------- */
   const oscuroSistema = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : { matches: false };
+  /* estilos que ofrece esta app; el primero es el que trae puesto */
+  const estilos = () => (PLAN.estilos || []).filter((e) => TEMAS[e]).concat(TEMAS.clasico && (PLAN.estilos || []).indexOf("clasico") < 0 ? ["clasico"] : []);
+  function estilo() { const e = ajuste("estilo", ""), l = estilos(); return l.indexOf(e) >= 0 ? e : l[0]; }
+  const temaEstilo = () => TEMAS[estilo()];
+  /* claro, oscuro o automático: lo que se haya elegido o, si no, lo que pide el estilo */
+  const temaElegido = () => ajuste("tema", temaEstilo().tema || "auto");
+  /* cada estilo recuerda su color; en el clásico vale también el que se eligió antes de que hubiera estilos */
+  function acento() {
+    const e = estilo(), ids = temaEstilo().acentos.map((a) => a[0]), v = (ajuste("acentos", {}) || {})[e] || (e === "clasico" ? ajuste("acento", PLAN.acento) : "");
+    return ids.indexOf(v) >= 0 ? v : ids[0];
+  }
+  /* foto del estilo para la portada, el final o un tipo de día; "" si el estilo no lleva fotos */
+  function foto(k) { const f = temaEstilo().fotos || null; return f && (f[k] || f.portada) ? "../img/" + (f[k] || f.portada) : ""; }
   function aplicarAspecto() {
-    const t = ajuste("tema", "auto"), tema = t === "auto" ? (oscuroSistema.matches ? "oscuro" : "claro") : t, raiz = document.documentElement;
+    const t = temaElegido(), tema = t === "auto" ? (oscuroSistema.matches ? "oscuro" : "claro") : t, raiz = document.documentElement;
+    raiz.dataset.estilo = estilo();
     raiz.dataset.tema = tema;
-    raiz.dataset.acento = ajuste("acento", PLAN.acento || "rojo");
-    const m = $('meta[name="theme-color"]');
-    if (m) m.content = tema === "oscuro" ? "#14181C" : "#E9ECEE";
+    raiz.dataset.acento = acento();
+    const m = $('meta[name="theme-color"]'), fondo = getComputedStyle(raiz).getPropertyValue("--pagina").trim();
+    if (m && fondo) m.content = fondo;
   }
   if (oscuroSistema.addEventListener) oscuroSistema.addEventListener("change", () => { if (S) aplicarAspecto(); });
 
@@ -102,7 +119,7 @@
   function limpiarBorradores(salvo) {
     const antes = S.sesiones.length;
     S.sesiones = S.sesiones.filter((s) => s.fin || s.id === salvo || App.tieneAlgo(s));
-    if (S.sesiones.length !== antes) guardar();
+    if (S.sesiones.length !== antes) escribir();
   }
   /* quieto: se repinta la misma pantalla sin mover el scroll ni el foco de sitio */
   function pintar(o) {
@@ -131,6 +148,7 @@
   window.addEventListener("hashchange", () => {
     asentar();
     App.cerrarDialogo();
+    App.ui.pregunta = null;
     if (rutaAviso != null && rutaAviso !== location.hash) quitarAviso();
     rutaAnterior = rutaActual;
     rutaActual = location.hash;
@@ -171,7 +189,7 @@
   document.addEventListener("visibilitychange", () => { if (document.hidden) asentar(); else App.pantalla(App.ui.despierta); });
   window.addEventListener("storage", (ev) => {
     if (ev.key !== CLAVE || !ev.newValue) return;
-    try { S = App.S = M.normalizar(JSON.parse(ev.newValue), PLAN); aplicarAspecto(); pintar({ quieto: true }); } catch (e) { /* se queda con lo que hay en pantalla */ }
+    try { S = App.S = M.normalizar(JSON.parse(ev.newValue), PLAN); olvidaDeshacer(); aplicarAspecto(); pintar({ quieto: true }); } catch (e) { /* se queda con lo que hay en pantalla */ }
   });
 
   /* ---------- diálogo (hoja inferior) ---------- */
@@ -179,7 +197,7 @@
     const d = $("#dlg");
     d.innerHTML = html;
     if (!d.open) d.showModal();
-    const f = $("[autofocus]", d);
+    const f = $("[autofocus]:not([disabled])", d);
     if (f) { f.focus(); if (f.select) f.select(); }
   }
   function cerrarDialogo() { const d = $("#dlg"); if (d && d.open) d.close(); }
@@ -192,8 +210,8 @@
   App.acciones.confirmado = () => { const f = App.ui.alConfirmar; App.ui.alConfirmar = null; cerrarDialogo(); if (f) f(); };
 
   /* ---------- avisos con «Deshacer» ---------- */
-  let tAviso = null, alDeshacer = null, rutaAviso = "";
-  function quitarAviso() { clearTimeout(tAviso); alDeshacer = null; const el = $("#aviso"); if (el) el.hidden = true; }
+  let tAviso = null, alDeshacer = null, deshacible = false, rutaAviso = "";
+  function quitarAviso() { clearTimeout(tAviso); alDeshacer = null; deshacible = false; const el = $("#aviso"); if (el) el.hidden = true; }
   /* aviso breve abajo. accion: una función (botón «Deshacer») o { rotulo, hacer, ms } para otro botón */
   function aviso(texto, accion) {
     const el = $("#aviso");
@@ -205,6 +223,7 @@
     sp.textContent = texto;
     el.appendChild(sp);
     alDeshacer = a ? a.hacer : null;
+    deshacible = typeof accion === "function";
     if (a) { const b = document.createElement("button"); b.type = "button"; b.dataset.a = "deshacer"; b.textContent = a.rotulo; el.appendChild(b); }
     el.hidden = false;
     clearTimeout(tAviso);
@@ -319,6 +338,7 @@
   document.addEventListener("toggle", (ev) => { const d = ev.target; if (d && d.dataset && d.dataset.pliegue) abiertos[d.dataset.pliegue] = d.open; }, true);
   App.abierto = (k) => !!abiertos[k];
 
+  Object.assign(App, { TEMAS, estilos, estilo, temaEstilo, temaElegido, acento, foto });
   Object.assign(App, { esc, $, $$, hoy, uid, n, plural, enLista, mayus, leer, fecha, hace, diaNum, I, guardar, guardarLuego, asentar, aj, ajuste, aplicarAspecto, ruta, ir, pintar, volver,
     dialogo, cerrarDialogo, confirmar, aviso, conDeshacer, descansar, finDescanso, pantalla, arrancar });
   Object.defineProperty(App, "S", { get: () => S, set: (v) => { S = v; } });

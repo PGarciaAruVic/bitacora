@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-estilo="pastel" data-tema="claro" data-acento="rosa">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Entreno de Andrea</title>
-<meta name="theme-color" content="#E9ECEE">
+<meta name="theme-color" content="#FFF3F6">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Entreno">
@@ -13,15 +13,18 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-<link rel="preload" href="../fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/dm-serif-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../app.css">
+<link rel="stylesheet" href="../tema-pastel.css">
 <script>
-/* tema y color de acento antes de pintar, para que no parpadee al abrir */
+/* estilo, tema y color antes de pintar, para que no parpadee al abrir (las mismas reglas que en app.js) */
 try {
-  var a = (JSON.parse(localStorage.getItem("entreno:andrea:v1") || "{}").ajustes) || {}, t = a.tema || "auto", r = document.documentElement;
+  var a = (JSON.parse(localStorage.getItem("entreno:andrea:v1") || "{}").ajustes) || {}, D = { pastel: ["claro", "rosa"], clasico: ["auto", "rojo"] };
+  var e = D[a.estilo] ? a.estilo : "pastel", t = a.tema || D[e][0], r = document.documentElement;
+  r.dataset.estilo = e;
   r.dataset.tema = t === "auto" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro") : t;
-  r.dataset.acento = a.acento || "rojo";
-} catch (e) {}
+  r.dataset.acento = (a.acentos && a.acentos[e]) || (e === "clasico" && a.acento) || D[e][1];
+} catch (x) {}
 </script>
 </head>
 <body>
@@ -29,6 +32,7 @@ try {
 <noscript><p style="padding:16px">Esta app necesita JavaScript para funcionar.</p></noscript>
 <script src="../motor.js"></script>
 <script src="../graficos.js"></script>
+<script src="../temas.js"></script>
 <script src="../planes/andrea.js"></script>
 <script src="../app.js"></script>
 <script src="../vistas-entreno.js"></script>

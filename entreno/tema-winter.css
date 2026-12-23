@@ -1,0 +1,112 @@
+/* Apps de entreno · estilo «Winter arc».
+   Negro azulado, hielo y fotos frías a sangre; títulos en Anton, en mayúsculas, y cifras condensadas.
+   Todo recto y sin adornos: lo único que se mueve es la nieve de la portada. */
+
+@font-face { font-family: "Anton"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/anton-latin-400-normal.woff2") format("woff2"); }
+
+/* ---------- colores ---------- */
+:root[data-estilo="winter"] {
+  color-scheme: light;
+  --pagina: #EDF1F5; --hoja: #F9FBFD; --tinta: #0C141D; --tinta2: #4B5867; --borde: #75818E; --regla: #CCD5DE;
+  --acero: #0C141D; --sobre-acero: #EDF1F5; --velo: rgba(12, 20, 29, 0.55);
+  --acento: #1D5B93; --sobre-acento: #FFFFFF; --acento-tinta: #1D5B93;
+  --titulo: "Anton", "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
+  --raya: var(--tinta); --r1: 2px; --r2: 2px;
+  /* la portada y las fotos de los días son siempre de noche, también con el tema claro */
+  --noche: #0A0D12; --nieve: #E8EEF5; --nieve2: #A9B6C4; --hielo: #8CC4F2;
+}
+:root[data-estilo="winter"][data-acento="aurora"] { --acento: #0E6B57; --acento-tinta: #0E6B57; --hielo: #6FDDBF; }
+:root[data-estilo="winter"][data-acento="brasa"] { --acento: #B0440E; --acento-tinta: #B0440E; --hielo: #FF8F52; }
+:root[data-estilo="winter"][data-acento="acero"] { --acento: #0C141D; --acento-tinta: #0C141D; --hielo: #E6ECF2; }
+:root[data-estilo="winter"][data-tema="oscuro"] {
+  color-scheme: dark;
+  --pagina: #0A0D12; --hoja: #111821; --tinta: #E8EEF5; --tinta2: #94A1B1; --borde: #5F6B7A; --regla: #222B37;
+  --acero: #DCE5EE; --sobre-acero: #0A0D12; --velo: rgba(0, 0, 0, 0.7);
+  --acento: var(--hielo); --sobre-acento: #0A0D12; --acento-tinta: var(--hielo);
+  --raya: #3A4654;
+}
+
+/* ---------- letra ---------- */
+:root[data-estilo="winter"] h1 { font: 400 36px/1.16 var(--titulo); letter-spacing: 0.01em; text-transform: uppercase; }
+:root[data-estilo="winter"] h2 { font: 400 22px/1.18 var(--titulo); letter-spacing: 0.015em; text-transform: uppercase; }
+:root[data-estilo="winter"] :is(.btn, .seg label, .tabs a, .volver) { font-family: var(--cond); font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; }
+/* aparte: dentro del :is() de arriba, los #id le darían más peso que a .btn.plano */
+:root[data-estilo="winter"] :is(#descanso, #aviso) button { font-family: var(--cond); font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; }
+:root[data-estilo="winter"] .btn { font-size: 17px; }
+:root[data-estilo="winter"] .btn.peq { font-size: 16px; }
+:root[data-estilo="winter"] .btn.plano { text-transform: none; letter-spacing: 0; font-family: var(--texto); font-size: 15px; }
+:root[data-estilo="winter"] .tabs a { font-size: 12.5px; }
+:root[data-estilo="winter"] :is(.cifras b, .peso-ultimo b) { font-family: var(--titulo); font-weight: 400; }
+:root[data-estilo="winter"] .cifras b { font-size: 34px; }
+
+/* ---------- controles ---------- */
+:root[data-estilo="winter"] .tabs { border-top-color: var(--regla); }
+:root[data-estilo="winter"] .seg label:has(input:checked) { background: var(--acento); color: var(--sobre-acento); }
+:root[data-estilo="winter"] .hoja, :root[data-estilo="winter"] .cuaderno { border-color: var(--regla); }
+:root[data-estilo="winter"] .aviso-bloque { border-color: var(--regla); border-left: 3px solid var(--acento-tinta); }
+:root[data-estilo="winter"] .nota-sem { border-left-color: var(--acento-tinta); }
+:root[data-estilo="winter"] .dlg { border-radius: 0; border-top: 2px solid var(--acento-tinta); }
+:root[data-estilo="winter"] .celda { background: color-mix(in srgb, var(--tinta) 4%, transparent); }
+:root[data-estilo="winter"] .discos i { box-shadow: inset 0 0 0 1.5px var(--borde), inset 0 0 0 40px var(--c); border-radius: 2px; }
+:root[data-estilo="winter"] .discos label { border-radius: 2px; }
+:root[data-estilo="winter"] .ej-pie { gap: 0; }
+:root[data-estilo="winter"] .ej-pie .btn { letter-spacing: 0.02em; padding: 0 5px; }
+/* el color del acento, acercado al del texto del reloj para que la línea se distinga de su fondo */
+:root[data-estilo="winter"] #descanso .reloj-avance { background: color-mix(in srgb, var(--acento) 55%, var(--sobre-acero)); }
+:root[data-estilo="winter"][data-acento="acero"] #descanso .reloj-avance { background: currentColor; }
+@media (max-width: 374px) { :root[data-estilo="winter"] #descanso .reloj-r { visibility: hidden; } }
+
+/* ---------- portada: foto fría a sangre, título encima ---------- */
+:root[data-estilo="winter"] .portada { position: relative; isolation: isolate; overflow: hidden; margin: calc(-18px - env(safe-area-inset-top)) -16px 0; padding: calc(18px + env(safe-area-inset-top)) 16px 16px; min-height: 184px; justify-content: flex-end; background: var(--noche); color: var(--nieve); --tinta: var(--nieve); --tinta2: var(--nieve2); --hoja: rgba(10, 13, 18, 0.55); --borde: rgba(232, 238, 245, 0.5); --acento-tinta: var(--hielo); }
+:root[data-estilo="winter"] .portada.alta { min-height: 318px; }
+:root[data-estilo="winter"] .portada-foto { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+:root[data-estilo="winter"] .portada::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(10, 13, 18, 0.34) 0%, rgba(10, 13, 18, 0.08) 30%, rgba(10, 13, 18, 0.62) 66%, var(--noche) 100%); }
+/* con «Volver» encima, el cielo de arriba se oscurece para que se lea sobre cualquier foto */
+:root[data-estilo="winter"] .portada:has(.volver)::after { background: linear-gradient(180deg, rgba(10, 13, 18, 0.82) 0%, rgba(10, 13, 18, 0.62) 48px, rgba(10, 13, 18, 0.12) 92px, rgba(10, 13, 18, 0.62) 72%, var(--noche) 100%); }
+:root[data-estilo="winter"] .portada .portada-txt { gap: 8px; }
+:root[data-estilo="winter"] .portada.alta .portada-txt { flex: 1; justify-content: flex-end; }
+:root[data-estilo="winter"] .portada .sub { color: var(--nieve2); }
+:root[data-estilo="winter"] .portada .volver { position: absolute; top: calc(10px + env(safe-area-inset-top)); left: 16px; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7); }
+:root[data-estilo="winter"] .portada h1 { font-size: 40px; text-shadow: 0 1px 18px rgba(0, 0, 0, 0.55); }
+:root[data-estilo="winter"] .portada.alta h1 { font-size: clamp(26px, 15.15vw - 21px, 44px); }
+:root[data-estilo="winter"] .saludo { font: 600 13px/1 var(--cond); text-transform: uppercase; letter-spacing: 0.34em; color: var(--hielo); }
+:root[data-estilo="winter"] .portada .ico.marco { border-radius: 2px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+:root[data-estilo="winter"] .portada .toca { margin-top: 6px; background: var(--hielo); border-color: var(--hielo); color: var(--noche); }
+/* la nieve: dos capas de copos que caen despacio, solo en la portada grande */
+:root[data-estilo="winter"] .portada.alta::before { content: ""; position: absolute; inset: -220px 0 0; z-index: -1; opacity: 0.6; pointer-events: none;
+  background-image: radial-gradient(1.6px 1.6px at 24px 30px, #fff 50%, transparent 52%), radial-gradient(1.2px 1.2px at 96px 110px, rgba(255, 255, 255, 0.8) 50%, transparent 52%), radial-gradient(2px 2px at 150px 64px, rgba(255, 255, 255, 0.9) 50%, transparent 52%), radial-gradient(1.2px 1.2px at 58px 170px, rgba(255, 255, 255, 0.7) 50%, transparent 52%);
+  background-size: 180px 220px; animation: nevar 14s linear infinite; }
+@keyframes nevar { to { transform: translate3d(0, 220px, 0); } }
+@media (prefers-reduced-motion: reduce) { :root[data-estilo="winter"] .portada.alta::before { animation: none; } }
+
+/* el arco: las semanas del plan, una marca por semana sobre el cielo de la portada. Es solo un dibujo y pasa por encima de las flechas: no recoge toques.
+   Las pasadas van llenas, la actual brilla y las de descarga quedan huecas. Si el plan no tiene doce semanas, se queda en regla recta. */
+:root[data-estilo="winter"] .carril { display: flex; gap: 3px; margin-top: 2px; pointer-events: none; }
+:root[data-estilo="winter"] .carril i { flex: 1; height: 5px; background: rgba(232, 238, 245, 0.24); }
+:root[data-estilo="winter"] .carril i.pasada { background: var(--nieve); }
+:root[data-estilo="winter"] .carril i.actual { background: var(--hielo); box-shadow: 0 0 12px var(--hielo); }
+:root[data-estilo="winter"] .portada.alta .carril[data-n="12"] { order: -1; display: block; position: relative; height: 58px; margin: 30px 0 auto; --R: min(156vw - 69px, 880px); --paso: 3.4deg; }
+:root[data-estilo="winter"] .portada.alta .carril[data-n="12"]::before { content: ""; position: absolute; left: 50%; top: 8px; width: calc(var(--R) * 2 - 16px); height: calc(var(--R) * 2 - 16px); margin-left: calc(8px - var(--R)); border-radius: 50%; border: 1px solid transparent; border-top-color: rgba(232, 238, 245, 0.55); -webkit-mask-image: linear-gradient(90deg, transparent calc(50% - 50vw), #000 calc(50% - 50vw + 70px), #000 calc(50% + 50vw - 70px), transparent calc(50% + 50vw)); mask-image: linear-gradient(90deg, transparent calc(50% - 50vw), #000 calc(50% - 50vw + 70px), #000 calc(50% + 50vw - 70px), transparent calc(50% + 50vw)); }
+:root[data-estilo="winter"] .portada.alta .carril[data-n="12"] i { position: absolute; flex: none; left: 50%; top: 0; width: 2px; height: 16px; margin-left: -1px; background: rgba(232, 238, 245, 0.62); box-shadow: none; transform-origin: 50% var(--R); transform: rotate(calc((var(--k) - 5.5) * var(--paso))); }
+:root[data-estilo="winter"] .portada.alta .carril[data-n="12"] i.pasada { background: var(--nieve); }
+:root[data-estilo="winter"] .portada.alta .carril[data-n="12"] i.descarga { background: none; outline: 1px solid rgba(232, 238, 245, 0.6); outline-offset: -1px; width: 4px; margin-left: -2px; }
+:root[data-estilo="winter"] .portada.alta .carril[data-n="12"] i.actual { top: -8px; width: 4px; height: 24px; margin-left: -2px; background: var(--hielo); outline: 0; transform-origin: 50% calc(var(--R) + 8px); box-shadow: 0 0 14px 1px var(--hielo); }
+:root[data-estilo="winter"] .portada.alta .carril[data-n="12"] i.actual::after { content: ""; position: absolute; left: 50%; top: -15px; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: var(--nieve); box-shadow: 0 0 16px 3px var(--hielo); }
+:root[data-estilo="winter"] .carril i:nth-child(1) { --k: 0; } :root[data-estilo="winter"] .carril i:nth-child(2) { --k: 1; } :root[data-estilo="winter"] .carril i:nth-child(3) { --k: 2; } :root[data-estilo="winter"] .carril i:nth-child(4) { --k: 3; }
+:root[data-estilo="winter"] .carril i:nth-child(5) { --k: 4; } :root[data-estilo="winter"] .carril i:nth-child(6) { --k: 5; } :root[data-estilo="winter"] .carril i:nth-child(7) { --k: 6; } :root[data-estilo="winter"] .carril i:nth-child(8) { --k: 7; }
+:root[data-estilo="winter"] .carril i:nth-child(9) { --k: 8; } :root[data-estilo="winter"] .carril i:nth-child(10) { --k: 9; } :root[data-estilo="winter"] .carril i:nth-child(11) { --k: 10; } :root[data-estilo="winter"] .carril i:nth-child(12) { --k: 11; }
+@media (min-width: 620px) { :root[data-estilo="winter"] .portada { margin-left: -24px; margin-right: -24px; padding-left: 24px; padding-right: 24px; } }
+
+/* ---------- hoy: cada día sobre su foto ---------- */
+:root[data-estilo="winter"] .dias { border-top: 0; display: flex; flex-direction: column; gap: 8px; }
+:root[data-estilo="winter"] .dia.con-foto { position: relative; isolation: isolate; overflow: hidden; grid-template-columns: 40px 1fr auto; min-height: 112px; padding: 14px 12px 14px 14px; border: 1px solid var(--regla); border-radius: 2px; background: var(--noche); color: var(--nieve); --tinta: var(--nieve); --tinta2: #C3CEDA; --hoja: rgba(10, 13, 18, 0.6); --borde: rgba(232, 238, 245, 0.6); --acento-tinta: var(--hielo); }
+:root[data-estilo="winter"] .dia-foto { position: absolute; inset: 0 0 0 auto; z-index: -2; width: 72%; height: 100%; object-fit: cover; }
+:root[data-estilo="winter"] .dia.con-foto::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, var(--noche) 0%, var(--noche) 28%, rgba(10, 13, 18, 0.78) 52%, rgba(10, 13, 18, 0.3) 100%); }
+:root[data-estilo="winter"] .dia-n { font: 400 40px/0.95 var(--titulo); color: var(--hielo); }
+:root[data-estilo="winter"] .dia-txt h2 { font: 400 22px/1.1 var(--titulo); }
+:root[data-estilo="winter"] .dia-txt { text-shadow: 0 1px 8px rgba(10, 13, 18, 0.8); }
+:root[data-estilo="winter"] .dia[data-estado="hecho"] .dia-foto { opacity: 0.4; }
+:root[data-estilo="winter"] .dia[data-estado="hecho"] .dia-n { color: var(--nieve2); }
+:root[data-estilo="winter"] .dia .btn { backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+:root[data-estilo="winter"] .dia .btn.pri { background: var(--hielo); border-color: var(--hielo); color: var(--noche); }
+:root[data-estilo="winter"] .dia .etq { border-color: rgba(232, 238, 245, 0.5); border-radius: 2px; text-transform: uppercase; letter-spacing: 0.08em; font: 600 12px/1.5 var(--cond); }

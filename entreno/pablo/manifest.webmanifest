@@ -3,13 +3,13 @@
  "short_name": "Entreno",
  "description": "Tu programa por bloques, con registro de kilos, repeticiones, RIR, peso y medidas.",
  "lang": "es",
- "id": "./",
+ "id": "/bitacora/entreno/pablo/",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "orientation": "portrait",
- "background_color": "#E9ECEE",
- "theme_color": "#E9ECEE",
+ "background_color": "#0A0D12",
+ "theme_color": "#0A0D12",
  "icons": [
   {
    "src": "icons/icon-192.png",
