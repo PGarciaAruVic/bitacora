@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Entreno de Andrea</title>
+<meta name="theme-color" content="#E9ECEE">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Entreno">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="preload" href="../fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app.css">
+<script>
+/* tema y color de acento antes de pintar, para que no parpadee al abrir */
+try {
+  var a = (JSON.parse(localStorage.getItem("entreno:andrea:v1") || "{}").ajustes) || {}, t = a.tema || "auto", r = document.documentElement;
+  r.dataset.tema = t === "auto" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro") : t;
+  r.dataset.acento = a.acento || "rojo";
+} catch (e) {}
+</script>
+</head>
+<body>
+<div id="app"><main id="vista"><p>Cargando…</p></main></div>
+<noscript><p style="padding:16px">Esta app necesita JavaScript para funcionar.</p></noscript>
+<script src="../motor.js"></script>
+<script src="../graficos.js"></script>
+<script src="../planes/andrea.js"></script>
+<script src="../app.js"></script>
+<script src="../vistas-entreno.js"></script>
+<script src="../vistas-resto.js"></script>
+<script>App.arrancar();</script>
+</body>
+</html>
