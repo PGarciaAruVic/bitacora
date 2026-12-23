@@ -30,7 +30,25 @@ for (const perfil of PERFILES) {
       Object.values(fotos).forEach((f) => assert.ok(guardados.has("../img/" + f), `falta ../img/${f} en la lista de ${perfil}/sw.js`));
       ["portada", "fin", "libre", "plan"].forEach((k) => assert.ok(fotos[k], `${e} sin foto de ${k}`));
       plan.rutinas.forEach((r) => Object.values(r.dias).forEach((d) => assert.ok(fotos[d.grupo], `${e} sin foto para los días «${d.grupo}»`)));
+      /* si la portada es un collage, sus fotos son distintas entre sí y ninguna se repite en la lista de días, que va en la misma pantalla */
+      const collage = TEMAS[e].collage || [], dias = [].concat(...plan.rutinas.map((r) => Object.values(r.dias).map((d) => d.grupo)));
+      collage.forEach((k) => { assert.ok(fotos[k], `${e}: el collage pide una foto que no existe, ${k}`); assert.ok(!dias.includes(k), `${e}: ${k} saldría dos veces en la pantalla de inicio`); });
+      assert.equal(new Set(collage.map((k) => fotos[k])).size, collage.length, `${e}: el collage repite una foto`);
     });
+  });
+
+  test(`${perfil}: la página y el manifiesto arrancan con el estilo, el tema y el color que trae puestos la app`, () => {
+    const plan = planDe(perfil), html = leer(perfil, "index.html"), m = JSON.parse(leer(perfil, "manifest.webmanifest")), e = plan.estilos[0], T = TEMAS[e];
+    const raiz = Object.fromEntries(Array.from(html.match(/<html[^>]*>/)[0].matchAll(/data-(\w+)="([^"]+)"/g), (x) => [x[1], x[2]]));
+    assert.deepEqual(raiz, { estilo: e, tema: T.tema, acento: T.acentos[0][0] });
+    /* lo que se aplica antes de pintar tiene que ser lo mismo que aplica app.js después */
+    const D = new Function("return " + html.match(/D = (\{.*?\});/)[1])();
+    assert.deepEqual(D, Object.fromEntries(plan.estilos.map((x) => [x, [TEMAS[x].tema, x === "clasico" ? plan.acento : TEMAS[x].acentos[0][0]]])));
+    assert.ok(html.includes(`D[a.estilo] ? a.estilo : "${e}"`));
+    plan.estilos.filter((x) => x !== "clasico").forEach((x) => assert.ok(html.includes(`href="../tema-${x}.css"`), "falta la hoja de " + x));
+    const css = leer(`tema-${e}.css`), regla = css.split("}").find((r) => r.includes(`:root[data-estilo="${e}"]` + (T.tema === "oscuro" ? '[data-tema="oscuro"] {' : " {")) && r.includes("--pagina:"));
+    const fondo = regla.match(/--pagina: (#[0-9A-F]{6});/)[1];
+    assert.deepEqual([html.match(/name="theme-color" content="([^"]+)"/)[1], m.background_color, m.theme_color], [fondo, fondo, fondo]);
   });
 
   test(`${perfil}: todos los archivos de la lista existen`, () => {
@@ -68,7 +86,7 @@ test("cada foto publicada tiene su autor, su origen y su licencia en img/CREDITO
     assert.ok(fs.statSync(path.join(RAIZ, "img", f)).size < 160 * 1024, f + " pesa más de 160 KB");
   }));
   const enDisco = fs.readdirSync(path.join(RAIZ, "img"), { recursive: true }).filter((f) => /\.(jpe?g|webp|png)$/.test(f)).map((f) => f.split(path.sep).join("/")).sort();
-  const usadas = Array.from(new Set([].concat(...Object.values(TEMAS).map((t) => Object.values(t.fotos || {}))))).concat(["portada-pastel.jpg", "portada-winter.jpg"].filter((f) => enDisco.includes(f))).sort();
+  const usadas = Array.from(new Set([].concat(...Object.values(TEMAS).map((t) => Object.values(t.fotos || {}))))).sort();
   assert.deepEqual(enDisco, usadas, "hay fotos sin usar o sin archivo");
 });
 
@@ -87,7 +105,7 @@ test("cada foto lleva en la app su título, su autor y el enlace a la página or
 
 test("cada tipografía incluida tiene su aviso de copyright junto a la licencia", () => {
   const licencia = leer("fonts", "OFL.txt");
-  const nombres = { anton: "Anton", barlow: "Barlow", "barlow-condensed": "Barlow Condensed", "dm-serif-display": "DM Serif Display", nunito: "Nunito" };
+  const nombres = { archivo: "Archivo", barlow: "Barlow", "barlow-condensed": "Barlow Condensed", "cormorant-garamond": "Cormorant Garamond", "dm-serif-display": "DM Serif Display", nunito: "Nunito", saira: "Saira" };
   const familias = new Set(fs.readdirSync(path.join(RAIZ, "fonts")).filter((f) => f.endsWith(".woff2")).map((f) => f.replace(/-latin-.*$/, "")));
   familias.forEach((f) => {
     assert.ok(nombres[f], "tipografía sin nombre en la prueba: " + f);
@@ -95,16 +113,31 @@ test("cada tipografía incluida tiene su aviso de copyright junto a la licencia"
     assert.ok(linea, "fonts/OFL.txt no nombra a " + nombres[f]);
   });
   assert.match(licencia, /SIL OPEN FONT LICENSE Version 1\.1/);
+  /* y ninguna se queda en la carpeta sin que la pida alguna hoja de estilos */
+  const hojas = fs.readdirSync(RAIZ).filter((f) => f.endsWith(".css")).map((f) => leer(f)).join("\n");
+  fs.readdirSync(path.join(RAIZ, "fonts")).filter((f) => f.endsWith(".woff2")).forEach((f) => assert.ok(hojas.includes("fonts/" + f), "tipografía sin usar: " + f));
 });
 
 test("la foto de portada pastel enlaza a la web de su autor, que es lo que pide en Flickr", () => {
   assert.equal(TEMAS.pastel.creditos.portada[1], "Jonathan Rolande");
   assert.equal(TEMAS.pastel.creditos.portada[3], "http://jonathanrolande.co.uk/");
-  assert.match(leer("index.html"), /<a href="http:\/\/jonathanrolande\.co\.uk\/"[^>]*>Jonathan Rolande<\/a>/);
+});
+
+test("la portada con las dos apps nombra al autor de cada foto que enseña y enlaza a su página", () => {
+  const html = leer("index.html"), usadas = Array.from(html.matchAll(/<img src="\.\/img\/([^"]+)"/g), (m) => m[1]);
+  assert.ok(usadas.length >= 2);
+  usadas.forEach((f) => {
+    const [t, clave] = Object.entries(TEMAS).map(([, t]) => [t, Object.keys(t.fotos || {}).find((k) => t.fotos[k] === f)]).find((x) => x[1]) || [];
+    assert.ok(t, "foto que no es de ningún estilo: " + f);
+    const [titulo, autor, url, web] = t.creditos[clave];
+    assert.ok(html.includes(`<a href="${url}" target="_blank" rel="noopener noreferrer">${titulo}</a>`) && html.includes(autor), "sin crédito en la portada: " + f);
+    if (web) assert.ok(html.includes(`<a href="${web}"`), "falta la web de " + autor);
+  });
+  assert.match(html, /creativecommons\.org\/licenses\/by\/2\.0\//);
 });
 
 test("la hoja de estilos y el código no cargan nada de fuera", () => {
-  ["app.css", "tema-pastel.css", "tema-winter.css", "temas.js", "app.js", "vistas-entreno.js", "vistas-resto.js", "graficos.js", "motor.js"].forEach((f) => {
+  ["app.css", "tema-pastel.css", "tema-disciplina.css", "tema-winter.css", "temas.js", "app.js", "vistas-entreno.js", "vistas-resto.js", "graficos.js", "motor.js"].forEach((f) => {
     assert.doesNotMatch(leer(f), /@import|url\("?https?:|fetch\(|XMLHttpRequest|sendBeacon/, f);
   });
 });

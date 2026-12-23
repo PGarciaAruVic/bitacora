@@ -1,30 +1,38 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-tema="oscuro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Apps de entreno</title>
-<meta name="theme-color" content="#E9ECEE">
+<meta name="theme-color" content="#14181C">
 <link rel="icon" href="./andrea/icons/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./app.css">
-<link rel="stylesheet" href="./tema-pastel.css">
+<link rel="stylesheet" href="./tema-disciplina.css">
 <link rel="stylesheet" href="./tema-winter.css">
 <style>
 /* cada enlace enseña ya el estilo de su app; las hojas de estilo de cada tema solo aportan aquí sus tipografías */
 .puertas { display: grid; gap: 14px; margin-top: 6px; }
-.puerta { position: relative; isolation: isolate; overflow: hidden; display: grid; align-content: end; gap: 6px; min-height: 204px; padding: 18px; text-decoration: none; }
+.puerta { position: relative; isolation: isolate; overflow: hidden; display: grid; align-content: end; justify-items: center; min-height: 296px; padding: 18px; text-align: center; text-decoration: none; }
 .puerta span { display: block; }
-.puerta .abrir { width: fit-content; margin-top: 12px; padding: 9px 20px; }
-.p-pastel { grid-template-columns: 1fr 128px; align-items: center; column-gap: 14px; padding: 16px; border-radius: 28px; background: #FFF3F6; color: #3A2233; font: 500 15.5px/1.4 "Nunito", ui-rounded, system-ui, sans-serif; box-shadow: 0 10px 26px -14px rgba(58, 34, 51, 0.45); }
-.p-pastel img { width: 120px; height: 160px; object-fit: cover; object-position: 50% 60%; border-radius: 999px 999px 20px 20px; box-shadow: 0 0 0 5px #FFF3F6, 0 0 0 6.5px #F6A6C1; justify-self: end; }
-.p-pastel strong { display: block; margin-bottom: 6px; font: 400 31px/1.04 "DM Serif Display", Georgia, serif; }
-.p-pastel .abrir { border-radius: 999px; background: #F6A6C1; font-weight: 700; box-shadow: 0 3px 0 #D66D95; }
-.p-winter { background: #0A0D12; color: #E8EEF5; font: 500 16px/1.4 var(--texto); }
-.p-winter img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
-.p-winter::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(10, 13, 18, 0.12) 0%, rgba(10, 13, 18, 0.5) 45%, rgba(10, 13, 18, 0.94) 100%); }
-.p-winter strong { display: block; margin-bottom: 4px; font: 400 34px/1 "Anton", "Barlow Condensed", Impact, sans-serif; letter-spacing: 0.01em; text-transform: uppercase; }
-.p-winter .abrir { border-radius: 2px; background: #8CC4F2; color: #0A0D12; font: 600 17px/1.3 var(--cond); letter-spacing: 0.07em; text-transform: uppercase; }
+.puerta strong { display: block; margin-bottom: 6px; }
+.puerta .abrir { width: fit-content; margin: 14px auto 0; padding: 11px 28px; }
+.puerta .fondo { position: absolute; inset: 0; z-index: -1; }
+.puerta .fondo::after { content: ""; position: absolute; inset: 0; }
+.puerta img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+.p-disciplina { background: #151311; color: #F5F0E8; font: 400 15.5px/1.4 "Archivo", "Helvetica Neue", Arial, sans-serif; }
+.p-disciplina img { width: 50%; }
+.p-disciplina img:nth-child(1) { height: 46%; } .p-disciplina img:nth-child(2) { left: 50%; height: 57%; }
+.p-disciplina img:nth-child(3) { top: 46%; height: 54%; } .p-disciplina img:nth-child(4) { left: 50%; top: 57%; height: 43%; }
+.p-disciplina .fondo::after { background: linear-gradient(180deg, rgba(21, 19, 17, 0.05) 20%, rgba(21, 19, 17, 0.72) 56%, rgba(21, 19, 17, 0.94) 100%); }
+.p-disciplina strong { font: 800 26px/1.08 "Archivo", "Helvetica Neue", Arial, sans-serif; letter-spacing: 0.01em; text-transform: uppercase; }
+.p-disciplina .abrir { background: #DCCFBC; color: #151311; font-weight: 600; }
+.p-winter { min-height: 420px; border-radius: 10px; background: #14254A; color: #F4F8FE; font: 400 16px/1.4 var(--texto); }
+.p-winter img { height: 84%; object-position: 50% 12%; }
+.p-winter .fondo::after { background: linear-gradient(180deg, rgba(20, 37, 74, 0) 46%, rgba(20, 37, 74, 0.86) 72%, #14254A 84%); }
+.p-winter svg { display: block; width: 84px; margin: 0 auto 10px; }
+.p-winter strong { font: 600 24px/1.12 "Saira", "Avenir Next", system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; }
+.p-winter .abrir { border-radius: 8px; background: #F2F6FC; color: #14254A; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -34,13 +42,13 @@
     <p class="sub">Una app para cada persona. Ábrela en el móvil de quien la vaya a usar e instálala en la pantalla de inicio.</p>
   </header>
   <nav class="puertas" aria-label="Elige tu app">
-    <a class="puerta p-pastel" href="./andrea/">
+    <a class="puerta p-disciplina" href="./andrea/">
+      <span class="fondo"><img src="./img/disciplina/portada.jpg" alt="" width="722" height="612"><img src="./img/disciplina/mancuernas.jpg" alt="" width="760" height="603"><img src="./img/disciplina/cafe.jpg" alt="" width="717" height="576"><img src="./img/disciplina/sala.jpg" alt="" width="635" height="691"></span>
       <span><strong>Entreno de Andrea</strong>Glúteo y pierna, 12 semanas, en 4 o en 3 días<span class="abrir">Abrir</span></span>
-      <img src="./img/pastel/portada.jpg" alt="" width="1020" height="680">
     </a>
     <a class="puerta p-winter" href="./pablo/">
-      <img src="./img/winter/portada.jpg" alt="" width="1020" height="680">
-      <span><strong>Entreno de Pablo</strong>Definición y fuerza, 12 semanas por bloques<span class="abrir">Abrir</span></span>
+      <span class="fondo"><img src="./img/winter/portada.jpg" alt="" width="768" height="1024"></span>
+      <span><svg aria-hidden="true" viewBox="0 0 120 58" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 42h31L54 9l9 14 6-8 17 27h31"/><path d="M45.5 23l6.5 5.5 5-5 5 4.5" stroke-width="2.6"/><path d="M15.5 29v26M24.5 34v16M104.5 29v26M95.5 34v16" stroke-width="5.5"/></svg><strong>Entreno de Pablo</strong>Definición y fuerza, 12 semanas por bloques<span class="abrir">Abrir</span></span>
     </a>
   </nav>
   <section class="bloque">
@@ -52,7 +60,7 @@
     </ol>
   </section>
   <p class="peq-txt">Los datos de cada app se guardan solo en el móvil donde se usa. La copia de seguridad se hace desde la pestaña «Más», y ahí se puede cambiar también el estilo.</p>
-  <p class="peq-txt">Fotos: «<a href="https://www.flickr.com/photos/jonathanrolande/16687985374" target="_blank" rel="noopener noreferrer">Fitness Equipment Weights 3kg</a>», de <a href="http://jonathanrolande.co.uk/" target="_blank" rel="noopener noreferrer">Jonathan Rolande</a>, y «<a href="https://www.flickr.com/photos/rjshade/13554962825" target="_blank" rel="noopener noreferrer">Tunnel View, Yosemite, on a snowy morning</a>», de Robbie Shade, con licencia <a href="https://creativecommons.org/licenses/by/2.0/deed.es" target="_blank" rel="noopener noreferrer">CC BY 2.0</a>, recortadas y viradas de color. El resto de créditos está en cada app.</p>
+  <p class="peq-txt">Fotos: «<a href="https://www.flickr.com/photos/guitavares/3929606859" target="_blank" rel="noopener noreferrer">Comfyness</a>», de Guilherme Tavares; «<a href="https://www.flickr.com/photos/christopheradams/8192810093" target="_blank" rel="noopener noreferrer">Weights</a>», de Christopher Adams; «<a href="https://www.flickr.com/photos/spcummings/2798604222" target="_blank" rel="noopener noreferrer">Early morning tea</a>», de Stephen Cummings; «<a href="https://www.flickr.com/photos/goksanozman/9105693515" target="_blank" rel="noopener noreferrer">20130414_-17</a>», de Goksan Ozman, y «<a href="https://www.flickr.com/photos/aiace/380428393/" target="_blank" rel="noopener noreferrer">20070204_glatten-5</a>», de Franco Pecchio, con licencia <a href="https://creativecommons.org/licenses/by/2.0/deed.es" target="_blank" rel="noopener noreferrer">CC BY 2.0</a>, recortadas y viradas de color. El resto de créditos está en cada app.</p>
 </main></div>
 </body>
 </html>

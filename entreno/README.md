@@ -10,7 +10,7 @@ además del peso y las medidas corporales.
 | `planes/` | La tabla de cada persona: semanas, días, ejercicios, motivos y estudios |
 | `motor.js` | Las reglas, sin interfaz: propuesta de kilos, progresión, semanas, volumen por músculo, marcas y copias |
 | `graficos.js`, `app.js`, `vistas-*.js`, `app.css` | La interfaz, común a las dos apps |
-| `temas.js`, `tema-pastel.css`, `tema-winter.css` | Los estilos: colores, fotos y créditos de cada uno, y su hoja de estilos |
+| `temas.js`, `tema-disciplina.css`, `tema-pastel.css`, `tema-winter.css` | Los estilos: colores, fotos y créditos de cada uno, y su hoja de estilos |
 | `img/` | Las fotos de cada estilo, con sus autores y licencias en `img/CREDITOS.md` |
 | `index.html` | Portada con el enlace a cada app |
 | `tests/` | Pruebas del motor, de los planes, de los gráficos, de la publicación y de uso en formato móvil |
@@ -26,17 +26,18 @@ En este repositorio no hay datos personales, y una prueba lo comprueba.
    - `node --test entreno/tests/*.test.js`
    - `node --test entreno/tests/e2e/e2e.test.js` (necesita Playwright con Chromium)
 
-Las tipografías (Barlow, Barlow Condensed, Anton, DM Serif Display y Nunito) van incluidas en `fonts/` con su licencia; las apps no piden nada a otros servidores.
+Las tipografías (Archivo, Barlow, Barlow Condensed, Cormorant Garamond, DM Serif Display, Nunito y Saira) van incluidas en `fonts/` con su licencia; las apps no piden nada a otros servidores.
 
 ## Estilos
 
-Cada plan dice en `estilos` cuáles ofrece su app, y el primero es el que trae puesto: la de Andrea abre en «Pastel» y la de Pablo en «Winter arc».
-«Clásico», el aspecto de la primera versión, sigue en las dos, y se cambia en «Más», dentro de «Aspecto».
+Cada plan dice en `estilos` cuáles ofrece su app, y el primero es el que trae puesto: la de Andrea abre en «Disciplina», un tablero de fotos oscuras a sangre, y la de Pablo en «Winter arc», alta montaña en azules.
+La de Andrea ofrece además «Pastel», y las dos «Clásico», el aspecto de la primera versión. Se cambia en «Más», dentro de «Aspecto».
 
 - `temas.js` da a cada estilo su nombre, su tema de salida (claro u oscuro), sus colores de acento, sus fotos y los créditos.
 - `tema-<estilo>.css` solo toca lo que cambia respecto a `app.css`, siempre bajo `:root[data-estilo="<estilo>"]`.
 - Las fotos van por tipo de día (`grupo` en el plan), más `portada`, `plan`, `fin` (entreno guardado y Progreso) y `libre` (entreno por libre y Cuerpo). Un día sin foto propia usa la de portada.
-- Para cambiar una foto: sustituye el archivo (JPEG de menos de 160 KB), pon su crédito en `temas.js` y en `img/CREDITOS.md`, y añade el archivo a la lista del `sw.js` de la app si es nuevo. Las pruebas comprueban las tres cosas. Solo fotos con una licencia que permita publicarlas.
+- La portada puede llevar algo más, todo opcional en `temas.js`: `collage` (varias fotos en dos columnas en vez de una), `rotulos` (una frase suelta sobre alguna), `neon` (un cartel luminoso sobre la última) y `marca` (un dibujo encima del nombre del estilo).
+- Para cambiar una foto: sustituye el archivo (JPEG de menos de 160 KB), pon su crédito en `temas.js` y en `img/CREDITOS.md`, y añade el archivo a la lista del `sw.js` de la app si es nuevo. Las pruebas comprueban las tres cosas. Solo fotos con una licencia que permita publicarlas, sin marcas comerciales a la vista y sin nadie reconocible.
 
 ## Nombres y descansos
 
