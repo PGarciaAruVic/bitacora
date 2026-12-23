@@ -32,10 +32,15 @@
   Object.assign(App, { tiempoTxt, selectorTiempo, pasoTiempo, limpio });
 
   /* ---------- piezas comunes ---------- */
+  /* portada en collage: las fotos en dos columnas, con un rótulo suelto en alguna y el cartel de neón en la última. Es decoración, así que el lector de pantalla se la salta */
+  function collage(T) {
+    return '<div class="collage" aria-hidden="true">' + T.collage.map((k, i) => '<div class="tesela"><img src="' + esc(App.foto(k)) + '" alt="" decoding="async">' + ((T.rotulos || {})[k] ? "<em>" + esc(T.rotulos[k]) + "</em>" : "") +
+      (T.neon && i === T.collage.length - 1 ? '<p class="neon">' + T.neon.map((t) => "<span>" + esc(t) + "</span>").join("") + "</p>" : "") + "</div>").join("") + "</div>";
+  }
   /* cabecera de pantalla: con la foto del estilo detrás si la hay (decorativa, sin texto alternativo) */
   function portada(clave, dentro, clase) {
-    const f = App.foto(clave);
-    return '<header class="cab' + (f ? " portada" : "") + (clase ? " " + clase : "") + '">' + (f ? '<img class="portada-foto" src="' + esc(f) + '" alt="" decoding="async">' : "") + '<div class="portada-txt">' + dentro + "</div></header>";
+    const f = App.foto(clave), T = App.temaEstilo();
+    return '<header class="cab' + (f ? " portada" : "") + (clase ? " " + clase : "") + '">' + (clave === "portada" && T.collage ? collage(T) : f ? '<img class="portada-foto" src="' + esc(f) + '" alt="" decoding="async">' : "") + '<div class="portada-txt">' + dentro + "</div></header>";
   }
   App.portada = portada;
   const icoHecha = () => I[App.temaEstilo().hecha] || I.ok;
@@ -94,14 +99,17 @@
       const est = M.estadoSemana(PLAN, st, sem), req = est.filter((d) => !d.opcional), hechas = req.filter((d) => d.estado === "hecho").length;
       const completa = M.semanaCompleta(PLAN, st, sem), varId = M.varianteDe(PLAN, st, sem), vari = PLAN.variantes.find((v) => v.id === varId) || {};
       const hoy = App.hoy();
-      const saludo = App.temaEstilo().saludo;
+      const { saludo, marca } = App.temaEstilo();
+      /* la primera vez que se enseña al abrir la app: el estilo puede aprovecharlo para una entrada, que no se repite al volver */
+      const estrena = !App.ui.abierta;
+      App.ui.abierta = true;
       /* el día que toca: el que está a medias o el primero sin hacer. En los estilos con portada su botón va también arriba, para que se vea al abrir */
       const sig = est.find((d) => d.estado === "curso") || est.find((d) => d.estado === "pendiente" && !d.opcional) || est.find((d) => d.estado === "pendiente");
       const toca = completa || !sig || !App.foto("portada") ? "" : '<button class="btn pri ancho toca" data-a="' + (sig.estado === "curso" ? 'abrir" data-id="' + sig.sid + '">Seguir con' : 'empezar" data-id="' + sig.dia + '">Empezar') + " el día " + (est.indexOf(sig) + 1) + "</button>";
-      let h = portada("portada", (saludo ? '<p class="saludo">' + esc(saludo(PLAN)) + "</p>" : "") + '<div class="paso"><h1 class="crece">Semana ' + sem + " de " + tot + "</h1>" +
+      let h = portada("portada", (marca ? '<span class="marca" aria-hidden="true">' + marca + "</span>" : "") + (saludo ? '<p class="saludo">' + esc(saludo(PLAN)) + "</p>" : "") + '<div class="paso"><h1 class="crece">Semana ' + sem + " de " + tot + "</h1>" +
         '<button class="ico marco" data-a="semana" data-d="-1" data-f="sem-ant" aria-label="Semana anterior"' + (sem <= 1 ? " disabled" : "") + ">" + I.izq + "</button>" +
         '<button class="ico marco" data-a="semana" data-d="1" data-f="sem-sig" aria-label="Semana siguiente"' + (sem >= tot ? " disabled" : "") + ">" + I.der + "</button></div>" +
-        '<div class="carril" data-n="' + PLAN.semanas.length + '" aria-hidden="true">' + PLAN.semanas.map((x, k) => '<i class="' + (k + 1 < sem ? "pasada" : k + 1 === sem ? "actual" : "") + (x.descarga ? " descarga" : "") + '"></i>').join("") + "</div>" + toca, "alta");
+        '<div class="carril" data-n="' + PLAN.semanas.length + '" aria-hidden="true">' + PLAN.semanas.map((x, k) => '<i class="' + (k + 1 < sem ? "pasada" : k + 1 === sem ? "actual" : "") + (x.descarga ? " descarga" : "") + '"></i>').join("") + "</div>" + toca, "alta inicio" + (estrena ? " estrena" : ""));
       h += '<dl class="ficha">' + (b ? "<div><dt>Bloque</dt><dd>" + bi + ", " + esc(b.nombre) + "</dd></div>" : "") +
         (w.rir != null && w.rir !== "" ? "<div><dt>Esfuerzo</dt><dd>RIR " + esc(w.rir) + "</dd></div>" : "") + (w.descarga ? "<div><dt>Semana de</dt><dd>Descarga</dd></div>" : "") + "</dl>";
       h += '<div class="bloque">' + barraSemana(sem, null) + '<div class="pie-barra"><p class="peq-txt">' + (completa ? "Semana completa" : hechas + " de " + req.length + " sesiones") + "</p></div></div>";

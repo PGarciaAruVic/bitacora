@@ -1,6 +1,6 @@
 /* Service worker de la app de entreno de Pablo: la app queda guardada en el móvil y abre sin conexión.
    VERSION cambia con cada publicación (node entreno/tests/sellar.js); al cambiar, el móvil descarga la app nueva. */
-const VERSION = "54291a420197";
+const VERSION = "27bf07de35bb";
 const PREFIJO = "entreno-pablo-";
 const CACHE = PREFIJO + VERSION;
 const ARCHIVOS = [
@@ -8,7 +8,7 @@ const ARCHIVOS = [
   "../app.css", "../tema-winter.css", "../motor.js", "../graficos.js", "../temas.js", "../app.js", "../vistas-entreno.js", "../vistas-resto.js", "../planes/pablo.js",
   "../fonts/barlow-latin-400-normal.woff2", "../fonts/barlow-latin-500-normal.woff2", "../fonts/barlow-latin-600-normal.woff2",
   "../fonts/barlow-condensed-latin-500-normal.woff2", "../fonts/barlow-condensed-latin-600-normal.woff2", "../fonts/barlow-condensed-latin-700-normal.woff2",
-  "../fonts/anton-latin-400-normal.woff2",
+  "../fonts/saira-latin-500-normal.woff2", "../fonts/saira-latin-600-normal.woff2",
   "../img/winter/fin.jpg", "../img/winter/legs.jpg", "../img/winter/libre.jpg", "../img/winter/opc.jpg", "../img/winter/plan.jpg", "../img/winter/portada.jpg", "../img/winter/pull.jpg", "../img/winter/push.jpg", "../img/winter/torso.jpg"
 ];
 self.addEventListener("install", (e) => {

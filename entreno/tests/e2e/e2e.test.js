@@ -265,33 +265,65 @@ const aspecto = (page) => page.evaluate(() => { const r = document.documentEleme
 /* todas las fotos de la pantalla han cargado */
 const fotos = (page) => page.evaluate(() => Promise.all(Array.from(document.querySelectorAll("#vista img"), (i) => (i.complete ? i : new Promise((ok) => { i.onload = i.onerror = () => ok(i); })))).then((l) => l.map((i) => i.naturalWidth > 0)));
 
-test("Andrea: la app abre con el estilo pastel en claro, con foto en la portada y en cada día", async () => {
-  const { ctx, page, errores } = await abrir("andrea", { oscuro: true });
+test("Andrea: la app abre con el estilo disciplina en oscuro, con el collage en la portada y foto en cada día", async () => {
+  const { ctx, page, errores } = await abrir("andrea");
   const a = await aspecto(page);
-  assert.deepEqual([a.estilo, a.tema, a.acento], ["pastel", "claro", "rosa"]);
-  assert.equal(await page.locator(".portada img").count(), 1);
+  assert.deepEqual([a.estilo, a.tema, a.acento], ["disciplina", "oscuro", "lino"]);
+  assert.equal(await page.locator(".saludo").innerText(), "DISCIPLINA");
+  const teselas = await page.locator(".portada .collage img").evaluateAll((l) => l.map((i) => { const r = i.getBoundingClientRect(); return { izq: Math.round(r.left), der: Math.round(r.right), arriba: Math.round(r.top), abajo: Math.round(r.bottom), src: i.getAttribute("src") }; }));
+  assert.equal(teselas.length, 6);
+  assert.equal(new Set(teselas.map((t) => t.src)).size, 6);
+  /* dos columnas a sangre y sin huecos, con los cortes a distinta altura */
+  const col = (izq) => teselas.filter((t) => t.izq === izq).sort((x, y) => x.arriba - y.arriba), i = col(0), d = col(195);
+  assert.deepEqual([i.length, d.length], [3, 3]);
+  [i, d].forEach((c) => { assert.equal(c[0].arriba, 0); assert.ok(c.every((t, k) => !k || Math.abs(t.arriba - c[k - 1].abajo) <= 1), "hueco entre fotos"); });
+  assert.equal(i[2].abajo, d[2].abajo);
+  assert.ok(Math.abs(i[0].abajo - d[0].abajo) > 4 && Math.abs(i[1].abajo - d[1].abajo) > 4, "los cortes van a la misma altura");
   assert.equal(await page.locator(".dia img").count(), 4);
-  assert.deepEqual(await fotos(page), [true, true, true, true, true]);
+  assert.ok((await fotos(page)).every(Boolean));
   assert.equal(await page.locator('meta[name="theme-color"]').getAttribute("content"), a.pagina);
-  assert.equal(await page.evaluate(() => document.fonts.ready.then(() => document.fonts.check('400 30px "DM Serif Display"') && document.fonts.check('700 16px "Nunito"'))), true);
+  assert.equal(await page.evaluate(() => document.fonts.ready.then(() => ['800 30px "Archivo"', '500 17px "Cormorant Garamond"'].every((f) => document.fonts.check(f)))), true);
   assert.deepEqual(errores, []);
   await ctx.close();
 });
 
-test("Pablo: la app abre con el estilo winter arc en oscuro, con foto en la portada y en cada día", async () => {
+test("disciplina: los días forman otro collage y, en las semanas de 3 días, el hueco lo ocupa el cartel de neón", async () => {
+  for (const ancho of [320, 390]) {
+    const { ctx, page } = await abrir("andrea", { ancho });
+    const mide = () => page.locator(".dias").evaluate((l) => { const c = getComputedStyle(l, "::after"); return { alto: Math.round(l.getBoundingClientRect().height), ancho: l.getBoundingClientRect().width, cartel: c.content === "none" ? "" : c.content, cajas: Array.from(l.children, (x) => { const r = x.getBoundingClientRect(), o = l.getBoundingClientRect(); return [Math.round(r.left - o.left), Math.round(r.top - o.top), Math.round(r.right - o.left), Math.round(r.bottom - o.top)]; }) }; });
+    const cuatro = await mide(), m = ancho / 2;
+    assert.equal(cuatro.ancho, ancho);
+    assert.equal(cuatro.cartel, "");
+    const [a, b, c, d] = cuatro.cajas;
+    assert.deepEqual([a[0], a[1], a[2], b[0], b[1], b[2]], [0, 0, m, m, 0, ancho]);
+    assert.deepEqual([c[1], d[1], c[3], d[3]], [a[3], b[3], cuatro.alto, cuatro.alto], "los días no encajan sin huecos");
+    assert.ok(a[3] - b[3] >= 24, "los cortes van a la misma altura");
+    await page.getByRole("radio", { name: "3 días" }).check();
+    await page.locator("[data-dia]").nth(2).waitFor();
+    const tres = await mide();
+    assert.equal(tres.cajas.length, 3);
+    assert.match(tres.cartel, /descanso/i);
+    await ctx.close();
+  }
+});
+
+test("Pablo: la app abre con el estilo winter arc en oscuro, con la montaña en la portada, su marca propia y foto en cada día", async () => {
   const { ctx, page, errores } = await abrir("pablo");
   const a = await aspecto(page);
-  assert.deepEqual([a.estilo, a.tema, a.acento], ["winter", "oscuro", "hielo"]);
+  assert.deepEqual([a.estilo, a.tema, a.acento], ["winter", "oscuro", "nieve"]);
   assert.equal(await page.locator(".portada img").count(), 1);
+  assert.equal(await page.locator(".portada .marca svg").count(), 1);
+  assert.equal(await page.locator(".saludo").innerText(), "WINTER ARC");
   assert.equal(await page.locator(".dia img").count(), 5);
   assert.deepEqual(await fotos(page), [true, true, true, true, true, true]);
-  assert.equal(await page.evaluate(() => document.fonts.ready.then(() => document.fonts.check('400 30px "Anton"'))), true);
+  assert.equal(await page.evaluate(() => document.fonts.ready.then(() => document.fonts.check('600 30px "Saira"'))), true);
+  assert.equal(await page.locator('meta[name="theme-color"]').getAttribute("content"), a.pagina);
   assert.deepEqual(errores, []);
   await ctx.close();
 });
 
 test("Plan, Progreso y Cuerpo abren también con una foto de su estilo, y en el clásico siguen sin ella", async () => {
-  for (const [perfil, estilo] of [["andrea", "pastel"], ["pablo", "winter"], ["andrea", "clasico"]]) {
+  for (const [perfil, estilo] of [["andrea", "disciplina"], ["andrea", "pastel"], ["pablo", "winter"], ["andrea", "clasico"]]) {
     const { ctx, page, errores } = await abrir(perfil, { estado: { app: "entreno", perfil, v: 1, sesiones: [], ajustes: { estilo } } });
     for (const [t, f] of [["Plan", "plan"], ["Progreso", "fin"], ["Cuerpo", "libre"]]) {
       await ir(page, t);
@@ -307,45 +339,71 @@ test("Plan, Progreso y Cuerpo abren también con una foto de su estilo, y en el 
   }
 });
 
-test("winter: «Volver» se lee encima de la foto de cualquier día", async () => {
-  const { ctx, page } = await abrir("pablo");
-  const dias = await page.locator(".dia").count();
-  for (let i = 0; i <= dias; i++) {
-    if (i < dias) await page.locator(".dia").nth(i).getByRole("button", { name: "Empezar" }).click();
-    else await page.getByRole("button", { name: "Entreno libre" }).click();
-    await page.locator(".portada .volver").waitFor();
-    assert.deepEqual(await fotos(page), [true]);
-    /* se fotografía el fondo sin el texto y se mira la zona más clara (el 5 % más claro) */
-    const volver = page.locator(".portada .volver"), caja = await volver.boundingBox();
-    const color = await volver.evaluate((el) => { const c = getComputedStyle(el).color; el.style.visibility = "hidden"; return c; });
-    const captura = (await page.screenshot({ clip: caja })).toString("base64");
-    const contraste = await page.evaluate(async ([png, color]) => {
-      const im = new Image(); im.src = "data:image/png;base64," + png; await im.decode();
-      const c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
-      const x = c.getContext("2d"); x.drawImage(im, 0, 0);
-      const canal = (v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4), luz = (r, g, b) => 0.2126 * canal(r) + 0.7152 * canal(g) + 0.0722 * canal(b);
-      const d = x.getImageData(0, 0, c.width, c.height).data, l = [];
-      for (let k = 0; k < d.length; k += 4) l.push(luz(d[k], d[k + 1], d[k + 2]));
-      l.sort((a, b) => a - b);
-      return (luz(...color.match(/\d+/g).map(Number)) + 0.05) / (l[Math.floor(l.length * 0.95)] + 0.05);
-    }, [captura, color]);
-    assert.ok(contraste >= 4.5, `${await page.locator("h1").innerText()}: ${contraste.toFixed(1)}`);
-    await volver.evaluate((el) => { el.style.visibility = ""; });
-    await volver.click();
-    await page.getByRole("heading", { level: 1, name: /^Semana/ }).waitFor();
-  }
-  await ctx.close();
-});
+/* contraste de un texto con la foto que tiene debajo: se fotografía el fondo sin el texto y se compara con su parte más parecida al color de la letra (sin contar el 5 % más extremo) */
+async function contrasteSobreFoto(page, texto) {
+  /* al centro de la pantalla: pegado al borde de abajo lo taparía la barra de pestañas */
+  await texto.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  /* lo que ocupan las letras, no la caja entera, que puede ser más ancha */
+  const caja = await texto.evaluate((el) => { const r = document.createRange(); r.selectNodeContents(el); const { x, y, width, height } = r.getBoundingClientRect(); return { x, y, width, height }; });
+  const color = await texto.evaluate((el) => { const c = getComputedStyle(el).color; el.style.visibility = "hidden"; return c; });
+  const captura = (await page.screenshot({ clip: caja })).toString("base64");
+  await texto.evaluate((el) => { el.style.visibility = ""; });
+  return page.evaluate(async ([png, color]) => {
+    const im = new Image(); im.src = "data:image/png;base64," + png; await im.decode();
+    const c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
+    const x = c.getContext("2d"); x.drawImage(im, 0, 0);
+    const canal = (v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4), luz = (r, g, b) => 0.2126 * canal(r) + 0.7152 * canal(g) + 0.0722 * canal(b);
+    const d = x.getImageData(0, 0, c.width, c.height).data, l = [];
+    for (let k = 0; k < d.length; k += 4) l.push(luz(d[k], d[k + 1], d[k + 2]));
+    l.sort((a, b) => a - b);
+    const t = luz(...color.match(/[\d.]+/g).slice(0, 3).map(Number)), en = (p) => l[Math.floor(l.length * p)];
+    return t > en(0.5) ? (t + 0.05) / (en(0.95) + 0.05) : (en(0.05) + 0.05) / (t + 0.05);
+  }, [captura, color]);
+}
+for (const [perfil, estilo] of [["andrea", "disciplina"], ["pablo", "winter"]]) {
+  test(`${estilo}: «Volver» y el título se leen encima de la foto de cualquier día`, async () => {
+    const { ctx, page } = await abrir(perfil);
+    const dias = await page.locator(".dia").count();
+    for (let i = 0; i <= dias; i++) {
+      if (i < dias) await page.locator(".dia").nth(i).getByRole("button", { name: "Empezar" }).click();
+      else await page.getByRole("button", { name: "Entreno libre" }).click();
+      const volver = page.locator(".portada .volver");
+      await volver.waitFor();
+      assert.deepEqual(await fotos(page), [true]);
+      for (const [que, min] of [[".volver", 4.5], ["h1", 3], [".sub", 4.5]]) {
+        const c = await contrasteSobreFoto(page, page.locator(".portada " + que));
+        assert.ok(c >= min, `${que} de ${await page.locator("h1").innerText()}: ${c.toFixed(1)}`);
+      }
+      await volver.click();
+      await page.getByRole("heading", { level: 1, name: /^Semana/ }).waitFor();
+    }
+    await ctx.close();
+  });
+  test(`${estilo}: en la pantalla de inicio, el nombre del estilo y los textos de cada día se leen encima de sus fotos`, async () => {
+    for (const ancho of [320, 390, 440]) for (const tema of ["oscuro", "claro"]) {
+      const { ctx, page } = await abrir(perfil, { ancho, estado: { app: "entreno", perfil, v: 1, sesiones: [], ajustes: { tema } } });
+      await page.evaluate(() => document.querySelectorAll("img").forEach((i) => { i.loading = "eager"; }));
+      assert.ok((await fotos(page)).every(Boolean));
+      const mira = async (sel, min) => { const ve = await page.locator(sel).all(); assert.ok(ve.length, "no está " + sel); for (const t of ve) { const c = await contrasteSobreFoto(page, t); assert.ok(c >= min, `${sel} «${await t.innerText()}» a ${ancho} px en ${tema}: ${c.toFixed(1)}`); } };
+      await mira(".saludo", 3);
+      await mira(".inicio h1", 3);
+      if (estilo === "disciplina") await mira(".dia-n", 3);
+      await mira(".dia h2", 3);
+      await mira(".dia .peq-txt", 4.5);
+      await ctx.close();
+    }
+  });
+}
 
 test("la sesión y el resumen final llevan la foto del día", async () => {
   const { ctx, page } = await abrir("andrea");
   await dia(page, "d2").getByRole("button", { name: "Empezar" }).click();
   await page.getByRole("heading", { level: 1, name: "Tren superior" }).waitFor();
-  assert.match(await page.locator(".portada img").getAttribute("src"), /img\/pastel\/ts\./);
+  assert.match(await page.locator(".portada img").getAttribute("src"), /img\/disciplina\/ts\./);
   assert.deepEqual(await fotos(page), [true]);
   await page.getByRole("button", { name: "Terminar entreno" }).click();
   await page.getByRole("heading", { name: "Entreno guardado" }).waitFor();
-  assert.match(await page.locator(".portada img").getAttribute("src"), /img\/pastel\/fin\./);
+  assert.match(await page.locator(".portada img").getAttribute("src"), /img\/disciplina\/fin\./);
   assert.deepEqual(await fotos(page), [true]);
   await ctx.close();
 });
@@ -353,14 +411,20 @@ test("la sesión y el resumen final llevan la foto del día", async () => {
 test("Más: el estilo, el tema y el color se cambian al momento y se quedan guardados", async () => {
   const { ctx, page, errores } = await abrir("andrea");
   await ir(page, "Más");
+  await page.getByRole("radio", { name: "Café" }).check();
+  await page.getByRole("radio", { name: "Claro" }).check();
+  const dia = await aspecto(page);
+  assert.deepEqual([dia.estilo, dia.tema, dia.acento], ["disciplina", "claro", "cafe"]);
+  await page.reload();
+  await page.getByRole("heading", { level: 1, name: "Más" }).waitFor();
+  assert.deepEqual(await aspecto(page), dia);
+  assert.equal(await page.getByRole("radio", { name: "Café" }).isChecked(), true);
+  /* el pastel sigue disponible, con sus colores */
+  await page.getByRole("radio", { name: "Pastel" }).check();
   await page.getByRole("radio", { name: "Lila" }).check();
   await page.getByRole("radio", { name: "Oscuro" }).check();
   const noche = await aspecto(page);
   assert.deepEqual([noche.estilo, noche.tema, noche.acento], ["pastel", "oscuro", "lila"]);
-  await page.reload();
-  await page.getByRole("heading", { level: 1, name: "Más" }).waitFor();
-  assert.deepEqual(await aspecto(page), noche);
-  assert.equal(await page.getByRole("radio", { name: "Lila" }).isChecked(), true);
   /* el estilo clásico es la libreta de antes: sin fotos y con los colores de los discos */
   await page.getByRole("radio", { name: "Clásico" }).check();
   await page.getByRole("radio", { name: "Azul" }).check();
@@ -369,22 +433,32 @@ test("Más: el estilo, el tema y el color se cambian al momento y se quedan guar
   await ir(page, "Hoy");
   await page.getByRole("heading", { level: 1, name: "Semana 1 de 12" }).waitFor();
   assert.equal(await page.locator("#vista img").count(), 0);
-  /* al volver al pastel, sigue el color que se había elegido para él */
+  /* al volver a cada estilo, sigue el color que se había elegido para él */
   await ir(page, "Más");
   await page.getByRole("radio", { name: "Pastel" }).check();
   assert.equal((await aspecto(page)).acento, "lila");
-  assert.deepEqual((await guardado(page, "andrea")).ajustes.acentos, { pastel: "lila", clasico: "azul" });
+  await page.getByRole("radio", { name: "Disciplina" }).check();
+  assert.equal((await aspecto(page)).acento, "cafe");
+  assert.deepEqual((await guardado(page, "andrea")).ajustes.acentos, { disciplina: "cafe", pastel: "lila", clasico: "azul" });
   assert.deepEqual(errores, []);
   await ctx.close();
 });
 
 test("quien ya tenía la app con el tema oscuro y un color elegido los conserva en el estilo clásico", async () => {
   const { ctx, page } = await abrir("andrea", { estado: { ...SEMILLA, ajustes: { tema: "oscuro", acento: "verde" } } });
-  assert.deepEqual([(await aspecto(page)).estilo, (await aspecto(page)).tema], ["pastel", "oscuro"]);
+  assert.deepEqual([(await aspecto(page)).estilo, (await aspecto(page)).tema], ["disciplina", "oscuro"]);
   await ir(page, "Más");
   await page.getByRole("radio", { name: "Clásico" }).check();
   assert.equal((await aspecto(page)).acento, "verde");
   await ctx.close();
+});
+
+test("quien había elegido un estilo en «Más» lo conserva cuando la app pasa a traer otro de serie", async () => {
+  for (const [estilo, acento] of [["pastel", "menta"], ["clasico", "azul"]]) {
+    const { ctx, page } = await abrir("andrea", { estado: { ...SEMILLA, ajustes: { estilo, acentos: { [estilo]: acento } } } });
+    assert.deepEqual([(await aspecto(page)).estilo, (await aspecto(page)).acento], [estilo, acento]);
+    await ctx.close();
+  }
 });
 
 test("Más: las fotos del estilo llevan su crédito, con autor, enlace al original y licencia", async () => {
@@ -395,10 +469,9 @@ test("Más: las fotos del estilo llevan su crédito, con autor, enlace al origin
   const filas = cred.getByRole("listitem");
   const esperadas = await page.evaluate(() => new Set(Object.values(window.TEMAS.winter.fotos)).size);
   assert.equal(await filas.count(), esperadas);
-  const portada = filas.filter({ hasText: "Robbie Shade" });
-  assert.match(await portada.innerText(), /Tunnel View, Yosemite/);
-  const original = portada.getByRole("link", { name: /Tunnel View/ });
-  assert.equal(await original.getAttribute("href"), "https://www.flickr.com/photos/rjshade/13554962825");
+  const fila = filas.filter({ hasText: "Cristian Ordenes" });
+  const original = fila.getByRole("link", { name: /paso antes del camp/ });
+  assert.equal(await original.getAttribute("href"), "https://www.flickr.com/photos/rastachango/2842701643");
   assert.equal(await original.getAttribute("target"), "_blank");
   assert.match(await original.getAttribute("rel"), /noopener/);
   assert.equal(await cred.getByRole("link", { name: "CC BY 2.0" }).first().getAttribute("href"), "https://creativecommons.org/licenses/by/2.0/deed.es");
@@ -411,7 +484,7 @@ test("Más: las fotos del estilo llevan su crédito, con autor, enlace al origin
 });
 
 test("Más: el nombre del autor lleva a su web cuando es lo que pide", async () => {
-  const { ctx, page } = await abrir("andrea");
+  const { ctx, page } = await abrir("andrea", { estado: { ...SEMILLA, ajustes: { estilo: "pastel" } } });
   await ir(page, "Más");
   const cred = page.locator("details.creditos");
   await cred.getByText("Fotos de este estilo").click();
@@ -425,9 +498,9 @@ test("Más: el nombre del autor lleva a su web cuando es lo que pide", async () 
 const lum = (hex) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
 const contraste = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 
-for (const [perfil, estilo] of [["andrea", "pastel"], ["pablo", "winter"]]) {
+for (const [perfil, estilo] of [["andrea", "disciplina"], ["andrea", "pastel"], ["pablo", "winter"]]) {
   test(`${estilo}: el texto se lee bien en claro y en oscuro con todos los colores de acento`, async () => {
-    const { ctx, page } = await abrir(perfil);
+    const { ctx, page } = await abrir(perfil, { estado: { app: "entreno", perfil, v: 1, sesiones: [], ajustes: { estilo } } });
     const acentos = await page.evaluate((e) => window.TEMAS[e].acentos.map((a) => a[0]), estilo);
     assert.ok(acentos.length >= 3);
     for (const tema of ["claro", "oscuro"]) for (const acento of acentos) {
@@ -610,8 +683,8 @@ test("Andrea: la app abre sin conexión después de la primera visita", async ()
   await page.reload();
   await page.getByRole("heading", { level: 1, name: "Semana 1 de 12" }).waitFor();
   assert.equal(await page.locator("[data-dia]").count(), 4);
-  assert.deepEqual(await fotos(page), [true, true, true, true, true]);
-  assert.equal(await page.evaluate(() => document.fonts.ready.then(() => document.fonts.check('400 30px "DM Serif Display"') && document.fonts.check('700 16px "Nunito"'))), true);
+  assert.deepEqual(await fotos(page), Array(10).fill(true));
+  assert.equal(await page.evaluate(() => document.fonts.ready.then(() => document.fonts.check('800 30px "Archivo"') && document.fonts.check('500 20px "Cormorant Garamond"'))), true);
   /* el estilo clásico y sus tipografías también están guardados */
   await ir(page, "Más");
   await page.getByRole("radio", { name: "Clásico" }).check();
@@ -1019,7 +1092,7 @@ const TAPADOS = () => {
   });
   return malos;
 };
-for (const [perfil, estilo] of [["andrea", "pastel"], ["andrea", "clasico"], ["pablo", "winter"], ["pablo", "clasico"]]) {
+for (const [perfil, estilo] of [["andrea", "disciplina"], ["andrea", "pastel"], ["andrea", "clasico"], ["pablo", "winter"], ["pablo", "clasico"]]) {
   test(`${estilo} (${perfil}): nada tapa los botones ni los campos en ninguna pantalla`, async () => {
     for (const ancho of [320, 390]) {
       const { ctx, page } = await abrir(perfil, { ancho, estado: { app: "entreno", perfil, v: 1, sem: 3, sesiones: [], ajustes: { estilo } } });
@@ -1049,19 +1122,19 @@ for (const [perfil, estilo] of [["andrea", "pastel"], ["andrea", "clasico"], ["p
 }
 
 /* ---------- que se vea bien en los móviles corrientes ---------- */
-const CON_FOTO = [["andrea", "pastel"], ["pablo", "winter"]];
+const CON_FOTO = [["andrea", "disciplina"], ["andrea", "pastel"], ["pablo", "winter"]];
 const ESTILOS = CON_FOTO.concat([["andrea", "clasico"], ["pablo", "clasico"]]);
 const conEstilo = (perfil, estilo, mas) => Object.assign({ app: "entreno", perfil, v: 1, sesiones: [], ajustes: { estilo } }, mas);
 
 for (const [perfil, estilo] of CON_FOTO) {
   test(`${estilo} (${perfil}): al abrir se ve el botón del día que toca, sin deslizar, y lleva a su entreno`, async () => {
     for (const [ancho, alto] of [[320, 568], [360, 640], [375, 667], [390, 664], [430, 740]]) {
-      const { ctx, page } = await abrir(perfil, { ancho, alto });
+      const { ctx, page } = await abrir(perfil, { ancho, alto, estado: conEstilo(perfil, estilo) });
       const b = await page.getByRole("button", { name: "Empezar el día 1", exact: true }).boundingBox(), t = await page.locator(".tabs").boundingBox();
       assert.ok(b.y + b.height <= t.y, `a ${ancho} × ${alto} acaba en ${b.y + b.height} y las pestañas empiezan en ${t.y}`);
       await ctx.close();
     }
-    const { ctx, page } = await abrir(perfil);
+    const { ctx, page } = await abrir(perfil, { estado: conEstilo(perfil, estilo) });
     const titulo = await page.locator("[data-dia] h2").first().innerText();
     await page.getByRole("button", { name: "Empezar el día 1", exact: true }).click();
     await page.getByRole("heading", { level: 1, name: new RegExp("^" + titulo + "$", "i") }).waitFor();
@@ -1144,7 +1217,7 @@ for (const [perfil, estilo] of ESTILOS) {
 }
 
 test("pastel: el corazón de una serie va en línea y se rellena al marcarla", async () => {
-  const { ctx, page } = await abrir("andrea");
+  const { ctx, page } = await abrir("andrea", { estado: conEstilo("andrea", "pastel") });
   await dia(page, "d1").getByRole("button", { name: "Empezar" }).click();
   const b = page.getByRole("button", { name: "Serie 1 hecha" }).first(), trazo = () => b.locator("path").evaluate((p) => { const c = getComputedStyle(p); return { relleno: c.fill, color: c.color }; });
   assert.equal((await trazo()).relleno, "none");
@@ -1212,6 +1285,7 @@ test("la portada enlaza las dos apps", async () => {
   await page.goto(base);
   assert.equal(await page.getByRole("link", { name: /Andrea/ }).getAttribute("href"), "./andrea/");
   assert.equal(await page.getByRole("link", { name: /Pablo/ }).getAttribute("href"), "./pablo/");
-  assert.deepEqual(await page.locator("img").evaluateAll((is) => is.map((i) => i.complete && i.naturalWidth > 0)), [true, true], "alguna foto de la portada no carga");
+  const cargadas = await page.locator("img").evaluateAll((is) => is.map((i) => i.complete && i.naturalWidth > 0));
+  assert.ok(cargadas.length >= 2 && cargadas.every(Boolean), "alguna foto de la portada no carga");
   await ctx.close();
 });

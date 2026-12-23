@@ -1,0 +1,145 @@
+/* Apps de entreno · estilo «Disciplina».
+   Un tablero de fotos oscuras a sangre, en dos columnas que no cuadran: la portada y los días de la semana.
+   Títulos en Archivo negra, rótulos sueltos en Cormorant y un cartel de neón. Ni esquinas redondas ni huecos: las fotos se tocan. */
+
+@font-face { font-family: "Archivo"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/archivo-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Archivo"; font-weight: 600; font-style: normal; font-display: swap; src: url("fonts/archivo-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Archivo"; font-weight: 800; font-style: normal; font-display: swap; src: url("fonts/archivo-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Cormorant Garamond"; font-weight: 500; font-style: normal; font-display: swap; src: url("fonts/cormorant-garamond-latin-500-normal.woff2") format("woff2"); }
+
+/* ---------- colores ---------- */
+/* de día: sábana de lino y tinta tostada */
+:root[data-estilo="disciplina"] {
+  color-scheme: light;
+  --pagina: #E6DFD6; --hoja: #F5F0E9; --tinta: #221E1A; --tinta2: #61574C; --borde: #867A6C; --regla: #D3C9BC;
+  --acero: #2A2521; --sobre-acero: #F5F0E9; --velo: rgba(34, 30, 26, 0.55);
+  --acento: #4F4235; --sobre-acento: #F8F4EE; --acento-tinta: #5A4B3C;
+  --titulo: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif; --cond: var(--titulo); --texto: var(--titulo);
+  --rotulo: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  --raya: var(--regla); --r1: 0px; --r2: 0px;
+  /* encima de las fotos siempre es de noche, también con el tema claro */
+  --noche: #151311; --hueso: #F5F0E8; --hueso2: #D9D0C4; --luz: #DCCFBC;
+}
+:root[data-estilo="disciplina"][data-acento="vela"] { --acento: #7C590F; --acento-tinta: #7C590F; --luz: #E8C069; }
+:root[data-estilo="disciplina"][data-acento="cafe"] { --acento: #7A4A28; --acento-tinta: #7A4A28; --luz: #CB9468; }
+:root[data-estilo="disciplina"][data-acento="rosa"] { --acento: #87484A; --acento-tinta: #87484A; --luz: #DFAFA9; }
+:root[data-estilo="disciplina"][data-tema="oscuro"] {
+  color-scheme: dark;
+  --pagina: #151311; --hoja: #1E1B18; --tinta: #F1ECE4; --tinta2: #ABA195; --borde: #7D7368; --regla: #302B26;
+  --acero: #E9E2D7; --sobre-acero: #151311; --velo: rgba(0, 0, 0, 0.72);
+  --acento: var(--luz); --sobre-acento: #151311; --acento-tinta: var(--luz);
+}
+
+/* ---------- letra ---------- */
+:root[data-estilo="disciplina"] h1 { font: 800 29px/1.06 var(--titulo); text-transform: uppercase; letter-spacing: 0.005em; }
+:root[data-estilo="disciplina"] h2 { font: 800 19px/1.2 var(--titulo); }
+:root[data-estilo="disciplina"] .portada + .sub { margin-top: -4px; font: 500 20px/1.3 var(--rotulo); color: var(--tinta); }
+:root[data-estilo="disciplina"] :is(.ficha dd, .celda, .serie-n, .entrada.cifra, .tiempo-v, .sem-celda b, .tabla .num, .vol-v b, .cifras b, .lista .dato, .lista .fecha, .peso-ultimo b, .peso-ultimo span, .medida b, .ej-ultima b, .graf-tip b, .pasos li::before) { font-weight: 800; font-variant-numeric: tabular-nums; }
+:root[data-estilo="disciplina"] .ficha dd { font-size: 17px; }
+:root[data-estilo="disciplina"] .ficha.peq dd { font-size: 15.5px; }
+:root[data-estilo="disciplina"] .celda { font-size: 21px; }
+:root[data-estilo="disciplina"] .celda::placeholder { font-weight: 400; }
+:root[data-estilo="disciplina"] .cifras b { font-size: 28px; }
+:root[data-estilo="disciplina"] .peso-ultimo b { font-size: 54px; letter-spacing: -0.02em; }
+:root[data-estilo="disciplina"] .peso-ultimo span { font-size: 19px; }
+:root[data-estilo="disciplina"] .medida b { font-size: 21px; }
+:root[data-estilo="disciplina"] .sem-celda b { font-size: 19px; }
+:root[data-estilo="disciplina"] :is(.lista .dato, .lista .fecha, .vol-v b, .tabla .num, .ej-ultima b) { font-size: 15.5px; }
+:root[data-estilo="disciplina"] .tabla th.num { font: 400 12.5px/1.2 var(--texto); }
+:root[data-estilo="disciplina"] .entrada.cifra { font-size: 19px; }
+:root[data-estilo="disciplina"] .tiempo-v { font-size: 21px; }
+:root[data-estilo="disciplina"] .serie-n { font-size: 15px; }
+:root[data-estilo="disciplina"] .graf .g-ultimo { font: 800 13px var(--texto); }
+:root[data-estilo="disciplina"] #descanso .reloj-t { font: 800 31px/1 var(--titulo); }
+
+/* ---------- controles ---------- */
+:root[data-estilo="disciplina"] .seg label:has(input:checked) { background: var(--acento); color: var(--sobre-acento); }
+:root[data-estilo="disciplina"] .hoja, :root[data-estilo="disciplina"] .cuaderno { border-color: var(--regla); }
+:root[data-estilo="disciplina"] .aviso-bloque { border: 0; border-left: 3px solid var(--acento-tinta); }
+:root[data-estilo="disciplina"] .nota-sem { border-left-color: var(--acento-tinta); }
+:root[data-estilo="disciplina"] .etq { border-radius: 0; }
+:root[data-estilo="disciplina"] .dlg { border-radius: 0; }
+:root[data-estilo="disciplina"] .celda { background: color-mix(in srgb, var(--tinta) 5%, transparent); border-bottom-style: solid; border-bottom-width: 1.5px; }
+:root[data-estilo="disciplina"] .ej-pie { gap: 0; justify-content: space-between; }
+:root[data-estilo="disciplina"] .ej-pie .btn { padding: 0 4px; gap: 5px; font-size: 14px; }
+:root[data-estilo="disciplina"] .barra-sem .eje { fill: var(--borde); }
+:root[data-estilo="disciplina"] .discos i { border-radius: 0; box-shadow: inset 0 0 0 1px var(--borde), inset 0 0 0 40px var(--c); }
+:root[data-estilo="disciplina"] .discos label { border-radius: 0; }
+:root[data-estilo="disciplina"] :is(.vol-pista, .vol-barra, .const-col i, .leyenda .m-barra) { border-radius: 0; }
+/* el acento se acerca al color del texto del reloj para que la línea se distinga de su fondo */
+:root[data-estilo="disciplina"] #descanso .reloj-avance { background: color-mix(in srgb, var(--luz) 45%, var(--sobre-acero)); }
+@media (max-width: 374px) { :root[data-estilo="disciplina"] #descanso .reloj-r { visibility: hidden; } }
+
+/* ---------- cabeceras con foto ---------- */
+:root[data-estilo="disciplina"] .portada { position: relative; isolation: isolate; overflow: hidden; margin: calc(-18px - env(safe-area-inset-top)) -16px 0; padding: calc(18px + env(safe-area-inset-top)) 16px 16px; min-height: 196px; justify-content: flex-end; background: var(--noche); color: var(--hueso); --tinta: var(--hueso); --tinta2: var(--hueso2); --acento-tinta: var(--luz); }
+:root[data-estilo="disciplina"] .portada.alta { min-height: 300px; }
+:root[data-estilo="disciplina"] .portada-foto { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+:root[data-estilo="disciplina"] .portada::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(15, 13, 11, 0.1) 0%, rgba(15, 13, 11, 0.2) 45%, rgba(15, 13, 11, 0.86) 100%); }
+/* con «Volver» encima, la parte de arriba se oscurece para que se lea sobre cualquier foto */
+:root[data-estilo="disciplina"] .portada:has(.volver)::after { background: linear-gradient(180deg, rgba(15, 13, 11, 0.84) 0%, rgba(15, 13, 11, 0.62) 50px, rgba(15, 13, 11, 0.16) 92px, rgba(15, 13, 11, 0.56) 62%, rgba(15, 13, 11, 0.9) 100%); }
+:root[data-estilo="disciplina"] .portada .volver { position: absolute; top: calc(10px + env(safe-area-inset-top)); left: 16px; }
+:root[data-estilo="disciplina"] .portada .sub { font-size: 15px; }
+
+/* ---------- inicio: el collage, con el nombre sobre la costura ---------- */
+:root[data-estilo="disciplina"] .portada.inicio { --alto: calc(clamp(250px, 54dvh, 500px) + env(safe-area-inset-top)); display: block; min-height: 0; padding: 0; overflow: visible; background: none; color: inherit; --tinta: inherit; --tinta2: inherit; --acento-tinta: inherit; }
+:root[data-estilo="disciplina"] .portada.inicio::after { content: none; }
+:root[data-estilo="disciplina"] .collage { position: relative; height: var(--alto); overflow: hidden; background: var(--noche); color: var(--hueso); }
+:root[data-estilo="disciplina"] .collage::after { content: ""; position: absolute; inset: 0; background: radial-gradient(46% 11% at 50% 42%, rgba(15, 13, 11, 0.6), rgba(15, 13, 11, 0)); }
+:root[data-estilo="disciplina"] .tesela { position: absolute; left: 0; width: 50%; overflow: hidden; }
+:root[data-estilo="disciplina"] .tesela:nth-child(even) { left: 50%; }
+:root[data-estilo="disciplina"] .tesela:nth-child(1) { top: 0; bottom: 69%; } :root[data-estilo="disciplina"] .tesela:nth-child(3) { top: 31%; bottom: 37%; } :root[data-estilo="disciplina"] .tesela:nth-child(5) { top: 63%; bottom: 0; }
+:root[data-estilo="disciplina"] .tesela:nth-child(2) { top: 0; bottom: 65%; } :root[data-estilo="disciplina"] .tesela:nth-child(4) { top: 35%; bottom: 44%; } :root[data-estilo="disciplina"] .tesela:nth-child(6) { top: 56%; bottom: 0; }
+:root[data-estilo="disciplina"] .tesela img { display: block; width: 100%; height: 100%; object-fit: cover; }
+:root[data-estilo="disciplina"] .tesela em { position: absolute; font: 500 clamp(14px, 4.3vw, 19px)/1 var(--rotulo); text-shadow: 0 0 6px rgba(15, 13, 11, 0.75); }
+:root[data-estilo="disciplina"] .tesela:nth-child(odd) em { left: 12px; top: 34%; }
+:root[data-estilo="disciplina"] .tesela:nth-child(even) em { right: 12px; bottom: 9px; }
+/* la pared del cartel, más oscura, para que la luz venga de las letras */
+:root[data-estilo="disciplina"] .tesela:last-child::after { content: ""; position: absolute; inset: 0; background: linear-gradient(200deg, rgba(15, 13, 11, 0.72) 10%, rgba(15, 13, 11, 0.3) 48%, rgba(15, 13, 11, 0) 70%); }
+:root[data-estilo="disciplina"] .saludo { position: absolute; z-index: 1; top: calc(var(--alto) * 0.42); left: 0; right: 0; transform: translateY(-50%); text-align: center; text-transform: uppercase; font: 800 clamp(24px, 7vw, 34px)/1 var(--titulo); letter-spacing: 0.035em; color: #FFF; }
+:root[data-estilo="disciplina"] .portada.inicio .portada-txt { padding: 14px 16px 0; }
+:root[data-estilo="disciplina"] .portada.inicio .toca { margin-top: 8px; }
+:root[data-estilo="disciplina"] .portada.inicio h1 { font-size: clamp(19px, 10vw - 12px, 31px); }
+:root[data-estilo="disciplina"] .neon, :root[data-estilo="disciplina"] .dias::after { font: 800 clamp(13.5px, 4.2vw, 19px)/1.26 var(--titulo); text-transform: uppercase; letter-spacing: 0.03em; color: #FFFDF8; text-shadow: 0 0 2px #FFF, 0 0 9px rgba(255, 240, 214, 0.8), 0 0 24px rgba(255, 226, 184, 0.55); }
+:root[data-estilo="disciplina"] .neon { position: absolute; z-index: 1; top: 14px; right: 14px; }
+:root[data-estilo="disciplina"] .neon span { display: block; }
+:root[data-estilo="disciplina"] .neon span:nth-child(2) { margin-left: 14px; }
+:root[data-estilo="disciplina"] .neon span:nth-child(3) { margin-left: 6px; }
+/* el cartel se enciende una vez, al abrir la app */
+:root[data-estilo="disciplina"] .estrena .neon { animation: encender 1.3s linear 0.35s both; }
+@keyframes encender { 0%, 12% { opacity: 0.12; } 14% { opacity: 0.9; } 18%, 30% { opacity: 0.2; } 33% { opacity: 1; } 38%, 52% { opacity: 0.35; } 56%, 100% { opacity: 1; } }
+/* las doce semanas: tiras de una película, con la actual encendida */
+:root[data-estilo="disciplina"] .carril { display: flex; align-items: flex-end; gap: 3px; height: 10px; margin-top: 4px; }
+:root[data-estilo="disciplina"] .carril i { flex: 1; height: 100%; background: var(--regla); }
+:root[data-estilo="disciplina"] .carril i.descarga { height: 50%; }
+:root[data-estilo="disciplina"] .carril i.pasada { background: var(--borde); }
+:root[data-estilo="disciplina"] .carril i.actual { background: var(--acento-tinta); }
+:root[data-estilo="disciplina"][data-tema="oscuro"] .carril i.actual { background: #FFF8EC; box-shadow: 0 0 9px var(--luz); }
+
+/* ---------- hoy: cada día, una foto del tablero ---------- */
+:root[data-estilo="disciplina"] .dias { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 40px auto; margin: 0 -16px; border-top: 0; background: var(--noche); }
+:root[data-estilo="disciplina"] .dia.con-foto { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-end; gap: 10px; min-height: 276px; padding: 12px 12px 14px; border: 0; color: var(--hueso); --tinta: var(--hueso); --tinta2: var(--hueso2); --hoja: rgba(15, 13, 11, 0.5); --borde: rgba(245, 240, 232, 0.62); --acento-tinta: var(--luz); }
+:root[data-estilo="disciplina"] .dia:nth-child(1) { grid-area: 1 / 1 / 3 / 2; } :root[data-estilo="disciplina"] .dia:nth-child(2) { grid-area: 1 / 2 / 2 / 3; }
+:root[data-estilo="disciplina"] .dia:nth-child(3) { grid-area: 3 / 1 / 4 / 2; } :root[data-estilo="disciplina"] .dia:nth-child(4) { grid-area: 2 / 2 / 4 / 3; }
+:root[data-estilo="disciplina"] .dia-foto { position: absolute; inset: 0 0 auto; z-index: -2; width: 100%; height: 70%; object-fit: cover; }
+:root[data-estilo="disciplina"] .dia.con-foto::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(21, 19, 17, 0.66) 0, rgba(21, 19, 17, 0.06) 58px, rgba(21, 19, 17, 0.1) 44%, var(--noche) 69%); }
+:root[data-estilo="disciplina"] .dia-n { position: absolute; top: 12px; left: 12px; font: 500 20px/1 var(--rotulo); font-variant-numeric: lining-nums; color: var(--hueso); text-shadow: 0 0 8px rgba(15, 13, 11, 0.8); }
+:root[data-estilo="disciplina"] .dia-n::before { content: "día "; }
+:root[data-estilo="disciplina"] .dia-txt { position: relative; gap: 5px; }
+/* la sombra sube con el texto: un título de cuatro líneas también cae sobre oscuro */
+:root[data-estilo="disciplina"] .con-foto .dia-txt::before { content: ""; position: absolute; inset: -58px -12px -10px; z-index: -1; background: linear-gradient(180deg, rgba(21, 19, 17, 0), rgba(21, 19, 17, 0.72) 54px, rgba(21, 19, 17, 0.86) 84px, var(--noche)); }
+:root[data-estilo="disciplina"] .dia-txt h2 { font: 800 18px/1.12 var(--titulo); }
+:root[data-estilo="disciplina"] .dia .peq-txt { font-size: 13.5px; line-height: 1.32; }
+:root[data-estilo="disciplina"] .dia .btn.pri { background: var(--luz); border-color: var(--luz); color: var(--noche); }
+:root[data-estilo="disciplina"] .dia[data-estado="hecho"] .dia-foto { opacity: 0.5; }
+/* con tres días queda un hueco en el tablero: otro cartel */
+:root[data-estilo="disciplina"] .dias:has(> .dia:nth-child(3):last-child)::after { grid-area: 2 / 2 / 4 / 3; content: "El descanso\A      también\A   cuenta"; content: "El descanso\A      también\A   cuenta" / ""; white-space: pre; display: grid; place-content: center; font-size: 16px; line-height: 1.4; background: radial-gradient(80% 60% at 50% 46%, #37302A, #1A1714 72%); }
+@media (min-width: 620px) {
+  :root[data-estilo="disciplina"] .portada { margin-left: -24px; margin-right: -24px; padding-left: 24px; padding-right: 24px; }
+  :root[data-estilo="disciplina"] .portada.inicio .portada-txt { padding: 14px 24px 0; }
+  :root[data-estilo="disciplina"] .dias { margin: 0 -24px; }
+}
+
+/* ---------- plan, progreso y cuerpo ---------- */
+:root[data-estilo="disciplina"] .sem-celda { border-color: transparent; }
+:root[data-estilo="disciplina"] .sem-celda[aria-pressed="true"] { border-color: var(--acento-tinta); box-shadow: none; }
+:root[data-estilo="disciplina"] .vol-barra, :root[data-estilo="disciplina"] .const-col i { background: var(--acento-tinta); }
