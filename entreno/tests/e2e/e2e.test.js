@@ -1,0 +1,516 @@
+"use strict";
+/* Pruebas de extremo a extremo en formato móvil. Necesitan Playwright con Chromium:
+   node --test entreno/tests/e2e/ */
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const http = require("node:http");
+const fs = require("node:fs");
+const path = require("node:path");
+const { chromium } = require("playwright");
+
+const RAIZ = path.join(__dirname, "..", "..", "..");
+const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".webmanifest": "application/manifest+json", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8" };
+let servidor, base, navegador;
+/* para simular una publicación: si tiene valor, el servidor entrega los sw.js con esa versión */
+let versionSW = null;
+
+test.before(async () => {
+  servidor = http.createServer((req, res) => {
+    let p = decodeURIComponent(new URL(req.url, "http://x").pathname);
+    if (!p.startsWith("/bitacora/")) { res.writeHead(404); return res.end(); }
+    p = p.slice("/bitacora".length);
+    if (p.endsWith("/")) p += "index.html";
+    const f = path.join(RAIZ, p);
+    if (!f.startsWith(RAIZ) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end("no"); }
+    res.writeHead(200, { "content-type": TIPOS[path.extname(f)] || "application/octet-stream", "cache-control": "no-cache" });
+    if (versionSW && path.basename(f) === "sw.js") return res.end(fs.readFileSync(f, "utf8").replace(/const VERSION = "[^"]*";/, 'const VERSION = "' + versionSW + '";'));
+    fs.createReadStream(f).pipe(res);
+  });
+  await new Promise((ok) => servidor.listen(0, "127.0.0.1", ok));
+  base = "http://127.0.0.1:" + servidor.address().port + "/bitacora/entreno/";
+  navegador = await chromium.launch();
+});
+test.after(async () => { await navegador.close(); await new Promise((ok) => servidor.close(ok)); });
+
+const SEMILLA = { app: "entreno", perfil: "andrea", v: 1, sesiones: [], peso: [], medidas: [], partida: { "hip thrust con barra": { kg: 90, ref: "100 × 6 y 90 × 8" }, "jalon al pecho": { kg: 30 } } };
+
+/* abre una app en un móvil nuevo (sin datos), con la fecha fija en el miércoles 23 de diciembre de 2026 */
+async function abrir(perfil, opts = {}) {
+  const ctx = await navegador.newContext({ viewport: { width: opts.ancho || 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, locale: "es-ES", timezoneId: "Europe/Madrid", acceptDownloads: true, colorScheme: opts.oscuro ? "dark" : "light" });
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(5000);
+  const errores = [];
+  page.on("pageerror", (e) => errores.push(String(e)));
+  page.on("console", (m) => { if (m.type() === "error") errores.push(m.text()); });
+  await page.clock.install({ time: new Date(opts.fecha || "2026-12-23T10:00:00") });
+  if (opts.estado) await page.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, ["entreno:" + perfil + ":v1", JSON.stringify(opts.estado)]);
+  await page.goto(base + perfil + "/");
+  await page.getByRole("heading", { level: 1 }).first().waitFor();
+  return { ctx, page, errores };
+}
+const ir = async (page, nombre) => { await page.getByRole("navigation", { name: "Secciones" }).getByRole("link", { name: nombre, exact: true }).click(); };
+const dia = (page, id) => page.locator(`[data-dia="${id}"]`);
+const ej = (page, nombre) => page.locator("section.ej").filter({ has: page.getByRole("heading", { name: nombre, exact: true }) });
+async function pegarCopia(page, datos) {
+  await ir(page, "Más");
+  await page.getByLabel("Texto de la copia").fill(JSON.stringify(datos));
+  await page.getByRole("button", { name: "Importar el texto" }).click();
+}
+const guardado = (page, perfil) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), "entreno:" + perfil + ":v1");
+
+test("Andrea: el primer día enseña la semana 1 con sus cuatro sesiones y sin errores", async () => {
+  const { ctx, page, errores } = await abrir("andrea");
+  await assert.doesNotReject(page.getByRole("heading", { level: 1, name: "Semana 1 de 12" }).waitFor());
+  assert.equal(await page.locator("[data-dia]").count(), 4);
+  assert.equal(await dia(page, "d1").getByRole("heading").innerText(), "Glúteo y femoral");
+  assert.equal(await page.getByRole("radio", { name: "4 días" }).isChecked(), true);
+  assert.deepEqual(errores, []);
+  await ctx.close();
+});
+
+test("Andrea: tras importar sus pesos de partida, la sesión propone los kilos y se registra con un toque", async () => {
+  const { ctx, page, errores } = await abrir("andrea");
+  await pegarCopia(page, SEMILLA);
+  await ir(page, "Hoy");
+  await dia(page, "d1").getByRole("button", { name: "Empezar" }).click();
+  await page.getByRole("heading", { level: 1, name: "Glúteo y femoral" }).waitFor();
+  const ht = ej(page, "Hip thrust con barra");
+  assert.match(await ht.locator(".ej-prop").innerText(), /Peso de partida: 90 kg/);
+  assert.equal(await ht.getByLabel("Kilos, serie 1").getAttribute("placeholder"), "90");
+  assert.equal(await ht.locator(".serie").count(), 2);
+  await ht.getByRole("button", { name: "Serie 1 hecha" }).click();
+  assert.equal(await ht.getByLabel("Kilos, serie 1").inputValue(), "90");
+  assert.equal(await ht.getByRole("button", { name: "Serie 1 hecha" }).getAttribute("aria-pressed"), "true");
+  await ht.getByLabel("Repeticiones, serie 1").fill("8");
+  await ht.getByLabel("RIR, serie 1").fill("3");
+  await ht.getByLabel("RIR, serie 1").blur();
+  const S = await guardado(page, "andrea");
+  assert.deepEqual(S.sesiones[0].ejercicios[0].series[0], { kg: 90, reps: 8, rir: 3, ok: true, p: { kg: 90, reps: null, rir: 3 } });
+  assert.deepEqual(errores, []);
+  await ctx.close();
+});
+
+test("Andrea: en la sesión se pueden añadir y quitar series, saltar un ejercicio, añadir uno extra y comentar", async () => {
+  const { ctx, page } = await abrir("andrea");
+  await dia(page, "d1").getByRole("button", { name: "Empezar" }).click();
+  const ht = ej(page, "Hip thrust con barra");
+  await ht.getByRole("button", { name: "Añadir serie" }).click();
+  assert.equal(await ht.locator(".serie").count(), 3);
+  await ht.getByRole("button", { name: "Quitar serie" }).click();
+  await ht.getByRole("button", { name: "Quitar serie" }).click();
+  assert.equal(await ht.locator(".serie").count(), 1);
+  await page.getByRole("button", { name: "Opciones de Abducción en máquina" }).click();
+  await page.getByRole("button", { name: "No lo he hecho hoy" }).click();
+  await page.getByRole("button", { name: "Añadir ejercicio" }).click();
+  await page.getByLabel("Ejercicio", { exact: true }).fill("Face pull");
+  await page.getByLabel("Series", { exact: true }).fill("2");
+  await page.getByRole("button", { name: "Añadir", exact: true }).click();
+  assert.equal(await ej(page, "Face pull").locator(".serie").count(), 2);
+  await ej(page, "Face pull").getByLabel("Kilos, serie 1").fill("12,5");
+  await ej(page, "Face pull").getByLabel("Repeticiones, serie 1").fill("15");
+  await page.getByLabel("Comentario del entreno").fill("Buenas sensaciones");
+  await page.getByRole("button", { name: "Terminar entreno" }).click();
+  await page.getByRole("heading", { name: "Entreno guardado" }).waitFor();
+  const s = (await guardado(page, "andrea")).sesiones[0];
+  assert.ok(s.fin > 0);
+  assert.equal(s.nota, "Buenas sensaciones");
+  assert.deepEqual(s.ejercicios.map((e) => [e.nombre, e.series.length, !!e.omitido]), [
+    ["Hip thrust con barra", 1, false], ["Peso muerto rumano con barra", 2, false], ["Sentadilla búlgara sesgo glúteo", 2, false],
+    ["Curl femoral sentado", 2, false], ["Abducción en máquina", 2, true], ["Face pull", 2, false]
+  ]);
+  assert.deepEqual([s.ejercicios[5].series[0].kg, s.ejercicios[5].series[0].reps, s.ejercicios[5].extra], [12.5, 15, true]);
+  await ctx.close();
+});
+
+test("Andrea: se puede terminar un entreno sin rellenar ningún campo y queda marcado en la semana", async () => {
+  const { ctx, page } = await abrir("andrea");
+  await dia(page, "d2").getByRole("button", { name: "Empezar" }).click();
+  await page.getByRole("button", { name: "Terminar entreno" }).click();
+  await page.getByRole("button", { name: "Hecho", exact: true }).click();
+  await page.getByRole("heading", { level: 1, name: "Semana 1 de 12" }).waitFor();
+  assert.equal(await dia(page, "d2").getAttribute("data-estado"), "hecho");
+  assert.equal(await dia(page, "d1").getAttribute("data-estado"), "pendiente");
+  await ctx.close();
+});
+
+test("Andrea: salir de una sesión sin tocar nada no deja un entreno a medias", async () => {
+  const { ctx, page } = await abrir("andrea");
+  await dia(page, "d1").getByRole("button", { name: "Empezar" }).click();
+  await page.getByRole("link", { name: "Volver" }).click();
+  await page.getByRole("heading", { level: 1, name: "Semana 1 de 12" }).waitFor();
+  assert.equal(await dia(page, "d1").getAttribute("data-estado"), "pendiente");
+  assert.equal((await guardado(page, "andrea")).sesiones.length, 0);
+  await ctx.close();
+});
+
+test("Andrea: la semana siguiente propone subir el peso si la anterior cerró el rango", async () => {
+  const { ctx, page } = await abrir("andrea");
+  await pegarCopia(page, SEMILLA);
+  await ir(page, "Hoy");
+  await dia(page, "d1").getByRole("button", { name: "Empezar" }).click();
+  const ht = ej(page, "Hip thrust con barra");
+  for (const n of [1, 2]) {
+    await ht.getByRole("button", { name: `Serie ${n} hecha` }).click();
+    await ht.getByLabel(`Repeticiones, serie ${n}`).fill("8");
+  }
+  await page.getByRole("button", { name: "Terminar entreno" }).click();
+  await page.getByRole("button", { name: "Hecho", exact: true }).click();
+  await page.getByRole("button", { name: "Semana siguiente" }).click();
+  await page.getByRole("heading", { level: 1, name: "Semana 2 de 12" }).waitFor();
+  await page.clock.setFixedTime(new Date("2026-12-30T10:00:00"));
+  await dia(page, "d1").getByRole("button", { name: "Empezar" }).click();
+  const ht2 = ej(page, "Hip thrust con barra");
+  assert.match(await ht2.locator(".ej-prop").innerText(), /Sube a 95 kg/);
+  assert.equal(await ht2.getByLabel("Kilos, serie 1").getAttribute("placeholder"), "95");
+  assert.equal(await ht2.getByLabel("Repeticiones, serie 1").getAttribute("placeholder"), "6");
+  assert.match(await ht2.locator(".ej-ultima").innerText(), /90 × 8, 8/);
+  await ctx.close();
+});
+
+test("Andrea: al pasar a 3 días cambian las sesiones y la ya hecha cuenta para su equivalente", async () => {
+  const { ctx, page } = await abrir("andrea");
+  await dia(page, "d1").getByRole("button", { name: "Empezar" }).click();
+  await page.getByRole("button", { name: "Terminar entreno" }).click();
+  await page.getByRole("button", { name: "Hecho", exact: true }).click();
+  await page.getByRole("radio", { name: "3 días" }).check();
+  assert.deepEqual(await page.locator("[data-dia]").evaluateAll((els) => els.map((e) => [e.dataset.dia, e.dataset.estado])), [["t1", "hecho"], ["t2", "pendiente"], ["t3", "pendiente"]]);
+  assert.match(await dia(page, "t2").getByRole("heading").innerText(), /Tren superior y glúteo ligero/);
+  await ctx.close();
+});
+
+test("Andrea: el peso y las medidas se apuntan en un paso y quedan en la lista", async () => {
+  const { ctx, page } = await abrir("andrea");
+  await ir(page, "Cuerpo");
+  await page.getByLabel("Peso (kg)").fill("58,4");
+  await page.getByRole("button", { name: "Guardar peso" }).click();
+  await page.getByLabel("Cintura (cm)").fill("66");
+  await page.getByLabel("Cadera (cm)").fill("96,5");
+  await page.getByRole("button", { name: "Guardar medidas" }).click();
+  const S = await guardado(page, "andrea");
+  assert.deepEqual(S.peso.map((x) => [x.fecha, x.kg]), [["2026-12-23", 58.4]]);
+  assert.deepEqual(S.medidas.map((x) => [x.fecha, x.v]), [["2026-12-23", { cintura: 66, cadera: 96.5 }]]);
+  assert.match(await page.locator(".peso-ultimo").innerText(), /58,4/);
+  await ctx.close();
+});
+
+test("Andrea: una sesión pasada se puede abrir desde el historial y corregir", async () => {
+  const { ctx, page } = await abrir("andrea");
+  await dia(page, "d1").getByRole("button", { name: "Empezar" }).click();
+  const ht = ej(page, "Hip thrust con barra");
+  await ht.getByLabel("Kilos, serie 1").fill("100");
+  await ht.getByLabel("Repeticiones, serie 1").fill("8");
+  await page.getByRole("button", { name: "Terminar entreno" }).click();
+  await page.getByRole("button", { name: "Hecho", exact: true }).click();
+  await ir(page, "Progreso");
+  await page.locator(".hist a").first().click();
+  await page.getByRole("heading", { level: 1, name: "Glúteo y femoral" }).waitFor();
+  await ej(page, "Hip thrust con barra").getByLabel("Repeticiones, serie 1").fill("9");
+  await ej(page, "Hip thrust con barra").getByLabel("Repeticiones, serie 1").blur();
+  await page.reload();
+  assert.equal(await ej(page, "Hip thrust con barra").getByLabel("Repeticiones, serie 1").inputValue(), "9");
+  await ctx.close();
+});
+
+test("un entreno libre empieza vacío, admite ejercicios a mano y queda en el historial sin contar como día del plan", async () => {
+  const { ctx, page, errores } = await abrir("andrea");
+  await page.getByRole("button", { name: "Entreno libre" }).click();
+  await page.getByRole("heading", { level: 1, name: "Entreno libre" }).waitFor();
+  assert.equal(await page.locator("section.ej").count(), 0);
+  await page.getByRole("button", { name: "Añadir ejercicio" }).click();
+  await page.getByLabel("Ejercicio").fill("Sentadilla goblet");
+  await page.getByLabel("Series", { exact: true }).fill("2");
+  await page.getByRole("button", { name: "Añadir", exact: true }).click();
+  const goblet = ej(page, "Sentadilla goblet");
+  assert.equal(await goblet.locator(".serie").count(), 2);
+  await goblet.getByLabel("Kilos, serie 1").fill("12");
+  await goblet.getByLabel("Repeticiones, serie 1").fill("15");
+  await page.getByRole("button", { name: "Terminar entreno" }).click();
+  await page.getByRole("heading", { name: "Entreno guardado" }).waitFor();
+  await page.getByRole("button", { name: "Hecho", exact: true }).click();
+  await page.getByRole("heading", { level: 1, name: "Semana 1 de 12" }).waitFor();
+  assert.match(await page.locator(".pie-barra").innerText(), /0 de 4 sesiones/);
+  assert.equal(await page.locator('[data-dia][data-estado="hecho"]').count(), 0);
+  await ir(page, "Progreso");
+  assert.match(await page.locator(".hist").innerText(), /Entreno libre/);
+  assert.match(await page.getByRole("link", { name: /Sentadilla goblet/ }).innerText(), /12 × 15/);
+  assert.deepEqual(errores, []);
+  await ctx.close();
+});
+
+test("Cuerpo: un peso borrado por error se recupera con «Deshacer»", async () => {
+  const { ctx, page, errores } = await abrir("andrea");
+  await ir(page, "Cuerpo");
+  await page.getByLabel("Peso (kg)").fill("58,4");
+  await page.getByRole("button", { name: "Guardar peso" }).click();
+  await page.getByRole("button", { name: "Borrar el peso del 23 dic" }).click();
+  await page.getByText("Peso borrado").waitFor();
+  assert.equal(await page.getByRole("button", { name: "Borrar el peso del 23 dic" }).count(), 0);
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem("entreno:andrea:v1")).peso.length === 0);
+  await page.getByRole("button", { name: "Deshacer" }).click();
+  await page.getByRole("button", { name: "Borrar el peso del 23 dic" }).waitFor();
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem("entreno:andrea:v1")).peso.length === 1);
+  assert.deepEqual((await guardado(page, "andrea")).peso.map((x) => [x.fecha, x.kg]), [["2026-12-23", 58.4]]);
+  assert.deepEqual(errores, []);
+  await ctx.close();
+});
+
+test("Más: el tema oscuro y el color de los discos se aplican al momento y se quedan guardados", async () => {
+  const { ctx, page, errores } = await abrir("andrea");
+  await ir(page, "Más");
+  await page.getByRole("radio", { name: "Oscuro" }).check();
+  await page.getByRole("radio", { name: "Azul" }).check();
+  const aspecto = () => page.evaluate(() => ({ tema: document.documentElement.dataset.tema, acento: document.documentElement.dataset.acento,
+    fondo: getComputedStyle(document.body).backgroundColor, boton: getComputedStyle(document.querySelector(".btn.pri")).backgroundColor }));
+  /* página #14181C y disco azul del tema oscuro #6298EE */
+  const esperado = { tema: "oscuro", acento: "azul", fondo: "rgb(20, 24, 28)", boton: "rgb(98, 152, 238)" };
+  assert.deepEqual(await aspecto(), esperado);
+  await page.reload();
+  await page.getByRole("heading", { level: 1, name: "Más" }).waitFor();
+  assert.deepEqual(await aspecto(), esperado);
+  assert.equal(await page.getByRole("radio", { name: "Azul" }).isChecked(), true);
+  assert.deepEqual(errores, []);
+  await ctx.close();
+});
+
+test("Progreso: cada ejercicio tiene su página con la marca estimada, la gráfica y todas sus sesiones", async () => {
+  const { ctx, page, errores } = await abrir("andrea");
+  const serie = (kg, reps, rir) => ({ kg, reps, rir, ok: true });
+  await pegarCopia(page, { app: "entreno", perfil: "andrea", v: 1, peso: [], medidas: [], sesiones: [
+    { id: "p1", fecha: "2026-12-09", sem: 1, ciclo: 1, dia: "d1", titulo: "Glúteo y femoral", fin: 1, nota: "", ejercicios: [{ id: "e", nombre: "Hip thrust con barra", nota: "", series: [serie(100, 8, 2), serie(100, 7, 2)] }] },
+    { id: "p2", fecha: "2026-12-16", sem: 2, ciclo: 1, dia: "d1", titulo: "Glúteo y femoral", fin: 1, nota: "", ejercicios: [{ id: "e", nombre: "Hip thrust con barra", nota: "", series: [serie(105, 8, 1)] }] }
+  ] });
+  await page.getByText(/Importado: 2 entrenos/).waitFor();
+  await ir(page, "Progreso");
+  await page.getByRole("link", { name: /Hip thrust con barra/ }).click();
+  await page.getByRole("heading", { level: 1, name: "Hip thrust con barra" }).waitFor();
+  /* 100 × 8 con RIR 2 → 100 × (1 + 10/30) = 133,3 · 105 × 8 con RIR 1 → 105 × (1 + 9/30) = 136,5 */
+  const cifras = await page.locator(".cifras").innerText();
+  assert.match(cifras, /105 kg/);
+  assert.match(cifras, /136,5 kg/);
+  assert.equal(await page.locator(".graf .g-punto").count(), 2);
+  assert.equal(await page.locator(".graf .g-ultimo").textContent(), "136,5 kg");
+  const filas = page.locator(".tabla tbody tr");
+  assert.equal(await filas.count(), 2);
+  assert.match(await filas.first().innerText(), /16 dic[\s\S]*105 × 8[\s\S]*1/);
+  assert.match(await filas.nth(1).innerText(), /9 dic[\s\S]*100 × 8, 7[\s\S]*2, 2/);
+  /* al pasar el dedo por la izquierda de la gráfica sale el dato del primer día */
+  const caja = await page.locator(".graf svg").boundingBox();
+  await page.mouse.move(caja.x + 40, caja.y + caja.height / 2);
+  await page.locator(".graf-tip").waitFor();
+  assert.match(await page.locator(".graf-tip").innerText(), /133,3 kg[\s\S]*9 dic/);
+  assert.deepEqual(errores, []);
+  await ctx.close();
+});
+
+/* lo que se sale de la pantalla por los lados: la página entera, cualquier elemento de la vista, las pestañas o la barra de descanso */
+const desbordes = (page) => page.evaluate(() => {
+  const de = document.documentElement, fuera = [];
+  if (de.scrollWidth > de.clientWidth) fuera.push("página " + de.scrollWidth + " > " + de.clientWidth);
+  document.querySelectorAll("#vista *, .tabs a, #descanso:not([hidden]) button").forEach((el) => {
+    const c = el.getBoundingClientRect();
+    if (c.width > 0 && c.height > 0 && (c.right > de.clientWidth + 0.5 || c.left < -0.5)) fuera.push(el.tagName.toLowerCase() + "." + (el.getAttribute("class") || "") + " " + Math.round(c.left) + "–" + Math.round(c.right));
+  });
+  return fuera.slice(0, 5);
+});
+
+test("en un móvil estrecho (320 px) ninguna pantalla se sale por los lados", async () => {
+  const { ctx, page, errores } = await abrir("andrea", { ancho: 320 });
+  assert.deepEqual(await desbordes(page), [], "Hoy");
+  await ir(page, "Cuerpo");
+  await page.getByLabel("Peso (kg)").fill("58,4");
+  await page.getByRole("button", { name: "Guardar peso" }).click();
+  /* dos registros con cifras de tres dígitos: es cuando la casilla de cada medida va más justa (cifra y línea de tendencia) */
+  for (const [fecha, cadera] of [["2026-12-01", "101,5"], ["2026-12-20", "102,5"]]) {
+    await page.getByLabel("Cintura (cm)").fill("66,5");
+    await page.getByLabel("Cadera (cm)").fill(cadera);
+    await page.getByLabel("Fecha de las medidas").fill(fecha);
+    await page.getByRole("button", { name: "Guardar medidas" }).click();
+    await page.locator(".medida").filter({ hasText: cadera }).waitFor();
+  }
+  assert.equal(await page.locator(".medida .chispa").count(), 2);
+  assert.deepEqual(await desbordes(page), [], "Cuerpo");
+  for (const t of ["Plan", "Progreso", "Más", "Hoy"]) {
+    await ir(page, t);
+    await page.getByRole("heading", { level: 1 }).first().waitFor();
+    assert.deepEqual(await desbordes(page), [], t);
+  }
+  await dia(page, "d1").getByRole("button", { name: "Empezar" }).click();
+  await page.getByRole("heading", { level: 1, name: "Glúteo y femoral" }).waitFor();
+  await ej(page, "Hip thrust con barra").getByRole("button", { name: "Serie 1 hecha" }).click();
+  await page.getByRole("button", { name: "Saltar" }).waitFor();
+  assert.deepEqual(await desbordes(page), [], "entreno con el descanso en marcha");
+  assert.deepEqual(errores, []);
+  await ctx.close();
+});
+
+test("Andrea: los motivos y los estudios del plan van plegados y siguen abiertos al cambiar de semana", async () => {
+  const { ctx, page, errores } = await abrir("andrea");
+  await ir(page, "Plan");
+  const motivo = page.getByText(/No existe un «volumen máximo para mujeres» fiable/);
+  const estudio = page.getByRole("link", { name: "Pelland et al. 2024" });
+  assert.equal(await motivo.isVisible(), false);
+  assert.equal(await estudio.isVisible(), false);
+  await page.locator("summary").filter({ hasText: "Por qué está hecho así" }).click();
+  await motivo.waitFor();
+  assert.equal(await estudio.isVisible(), false);
+  await page.getByRole("button", { name: "Semana 3", exact: true }).click();
+  await page.getByRole("heading", { name: "Series por músculo, semana 3" }).waitFor();
+  assert.equal(await motivo.isVisible(), true);
+  await page.locator("summary").filter({ hasText: "Estudios consultados" }).click();
+  await estudio.waitFor();
+  assert.deepEqual(errores, []);
+  await ctx.close();
+});
+
+test("Andrea: los cambios de «Editar día» pasan a la siguiente sesión y se pueden deshacer", async () => {
+  const { ctx, page } = await abrir("andrea");
+  await ir(page, "Plan");
+  await page.getByRole("link", { name: "Editar día 2" }).click();
+  await page.getByLabel("Series de Jalón al pecho").fill("5");
+  await page.getByLabel("Series de Jalón al pecho").blur();
+  await page.getByRole("button", { name: "Quitar Tríceps en polea" }).click();
+  await ir(page, "Hoy");
+  await dia(page, "d2").getByRole("button", { name: "Empezar" }).click();
+  await page.getByRole("heading", { level: 1, name: "Tren superior" }).waitFor();
+  assert.equal(await ej(page, "Jalón al pecho").locator(".serie").count(), 4);
+  assert.equal(await ej(page, "Tríceps en polea").count(), 0);
+  await page.getByRole("link", { name: "Volver" }).click();
+  await ir(page, "Plan");
+  await page.getByRole("link", { name: "Editar día 2" }).click();
+  await page.getByRole("button", { name: "Restaurar la propuesta" }).click();
+  assert.deepEqual((await guardado(page, "andrea")).edits, {});
+  await ctx.close();
+});
+
+test("Andrea: la copia exportada restaura todo en otro móvil", async () => {
+  const a = await abrir("andrea");
+  await ir(a.page, "Cuerpo");
+  await a.page.getByLabel("Peso (kg)").fill("58,4");
+  await a.page.getByRole("button", { name: "Guardar peso" }).click();
+  await ir(a.page, "Hoy");
+  await dia(a.page, "d1").getByRole("button", { name: "Empezar" }).click();
+  await ej(a.page, "Hip thrust con barra").getByLabel("Kilos, serie 1").fill("100");
+  await a.page.getByRole("button", { name: "Terminar entreno" }).click();
+  await a.page.getByRole("button", { name: "Hecho", exact: true }).click();
+  await ir(a.page, "Más");
+  const [descarga] = await Promise.all([a.page.waitForEvent("download"), a.page.getByRole("button", { name: "Exportar copia" }).click()]);
+  const archivo = await descarga.path();
+  assert.match(descarga.suggestedFilename(), /^entreno-andrea-2026-12-23\.json$/);
+  const b = await abrir("andrea");
+  await ir(b.page, "Más");
+  await b.page.getByLabel("Importar copia").setInputFiles(archivo);
+  await b.page.getByText(/Importado: 1 entreno y 1 peso/).waitFor();
+  const S = await guardado(b.page, "andrea");
+  assert.equal(S.sesiones.length, 1);
+  assert.equal(S.sesiones[0].ejercicios[0].series[0].kg, 100);
+  assert.deepEqual(S.peso.map((x) => x.kg), [58.4]);
+  await a.ctx.close();
+  await b.ctx.close();
+});
+
+test("Andrea: la app no acepta la copia de otra persona", async () => {
+  const { ctx, page } = await abrir("andrea");
+  await pegarCopia(page, { ...SEMILLA, perfil: "pablo" });
+  await page.getByText(/Esta copia es de otra persona/).waitFor();
+  assert.deepEqual((await guardado(page, "andrea")).partida, {});
+  await ctx.close();
+});
+
+test("Andrea: el plan enseña las semanas, el reparto por músculo y los estudios", async () => {
+  const { ctx, page, errores } = await abrir("andrea");
+  await ir(page, "Plan");
+  await page.getByRole("heading", { level: 1, name: "Glúteo y pierna, 12 semanas" }).waitFor();
+  assert.equal(await page.locator(".sem-celda").count(), 12);
+  const gluteo = page.locator(".vol-fila").filter({ hasText: /^Glúteo\b(?! medio)/ });
+  assert.match(await gluteo.innerText(), /\b20\b/);
+  await page.getByRole("button", { name: "Semana 3", exact: true }).click();
+  assert.match(await gluteo.innerText(), /25,5/);
+  assert.match(await gluteo.innerText(), /antes 30/);
+  assert.ok((await page.locator(".fuentes a").count()) >= 12);
+  assert.equal(await page.locator(".fuentes a").first().getAttribute("rel"), "noopener noreferrer");
+  assert.deepEqual(errores, []);
+  await ctx.close();
+});
+
+test("Andrea: la app abre sin conexión después de la primera visita", async () => {
+  const { ctx, page } = await abrir("andrea");
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await ctx.setOffline(true);
+  await page.reload();
+  await page.getByRole("heading", { level: 1, name: "Semana 1 de 12" }).waitFor();
+  assert.equal(await page.locator("[data-dia]").count(), 4);
+  assert.equal(await page.evaluate(() => document.fonts.ready.then(() => getComputedStyle(document.body).fontFamily.includes("Barlow") && document.fonts.check('16px "Barlow"') && document.fonts.check('600 20px "Barlow Condensed"'))), true);
+  await ctx.close();
+});
+
+test("cuando se publica una versión nueva, la app abierta avisa y al aceptar carga la nueva", async () => {
+  const { ctx, page } = await abrir("andrea");
+  try {
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+    /* la primera instalación no es una actualización: no avisa */
+    assert.equal(await page.getByText(/Hay una versión nueva/).count(), 0);
+    const antes = (await page.evaluate(() => caches.keys())).filter((k) => k.startsWith("entreno-andrea-"));
+    assert.equal(antes.length, 1);
+    versionSW = "prueba-2";
+    await page.evaluate(() => { window.__sinRecargar = true; return navigator.serviceWorker.getRegistration().then((r) => r.update()); });
+    await page.getByText(/Hay una versión nueva/).waitFor();
+    await page.getByRole("button", { name: "Actualizar" }).click();
+    await page.waitForFunction(() => !window.__sinRecargar && !!document.querySelector("h1"));
+    assert.deepEqual((await page.evaluate(() => caches.keys())).filter((k) => k.startsWith("entreno-andrea-")), ["entreno-andrea-prueba-2"]);
+    assert.equal(await page.getByText(/Hay una versión nueva/).count(), 0);
+  } finally { versionSW = null; await ctx.close(); }
+});
+
+test("Pablo: abre en la semana que toca por calendario, con el día opcional marcado", async () => {
+  const { ctx, page, errores } = await abrir("pablo");
+  await page.getByRole("heading", { level: 1, name: "Semana 3 de 12" }).waitFor();
+  assert.equal(await page.locator("[data-dia]").count(), 5);
+  assert.match(await dia(page, "d5").innerText(), /Opcional/);
+  assert.equal(await page.getByRole("radio").count(), 0);
+  assert.deepEqual(errores, []);
+  await ctx.close();
+});
+
+test("Pablo: con su historial importado, los básicos salen con kilos calculados y el RIR de la semana", async () => {
+  const { ctx, page } = await abrir("pablo");
+  const historial = { app: "entreno", perfil: "pablo", v: 1, peso: [], medidas: [], sesiones: [
+    { id: "bit-c3-s01-d1", fecha: "2026-12-06", sem: 1, ciclo: 1, dia: "d1", titulo: "Ciclo 3 · semana 1 · día 1", fin: 1, nota: "", ejercicios: [{ id: "i0", nombre: "Press banca con barra", nota: "", series: [{ kg: 60, reps: 5, rir: 5, ok: true }, { kg: 60, reps: 5, rir: 5, ok: true }, { kg: 60, reps: 5, rir: 5, ok: true }] }] }
+  ] };
+  await pegarCopia(page, historial);
+  await page.getByText(/Importado: 1 entreno/).waitFor();
+  await ir(page, "Hoy");
+  await dia(page, "d1").getByRole("button", { name: "Empezar" }).click();
+  await page.getByRole("heading", { level: 1, name: "Push" }).waitFor();
+  const banca = ej(page, "Press banca con barra");
+  /* 60 × 5 con RIR 5 → 1RM 80 · +4 % · semana 3: 4 × 5 con RPE 6,5 (RIR 3,5) → 83,2 / 1,2833 = 64,8 → 62,5 */
+  assert.equal(await banca.locator(".serie").count(), 4);
+  assert.equal(await banca.getByLabel("Kilos, serie 1").getAttribute("placeholder"), "62,5");
+  assert.equal(await banca.getByLabel("RIR, serie 1").getAttribute("placeholder"), "3,5");
+  assert.match(await banca.locator(".ej-ultima").innerText(), /60 × 5, 5, 5/);
+  await ctx.close();
+});
+
+test("el temporizador de descanso arranca al marcar una serie y se puede saltar", async () => {
+  const { ctx, page } = await abrir("andrea");
+  await dia(page, "d1").getByRole("button", { name: "Empezar" }).click();
+  await page.clock.pauseAt(new Date("2026-12-23T10:05:00"));
+  await ej(page, "Hip thrust con barra").getByRole("button", { name: "Serie 1 hecha" }).click();
+  const barra = page.locator("#descanso");
+  await barra.getByText("2:30").waitFor();
+  await page.clock.fastForward(30000);
+  await barra.getByText("2:00").waitFor();
+  await barra.getByRole("button", { name: "Saltar" }).click();
+  await barra.waitFor({ state: "hidden" });
+  await ctx.close();
+});
+
+test("la portada enlaza las dos apps", async () => {
+  const ctx = await navegador.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+  await page.goto(base);
+  assert.equal(await page.getByRole("link", { name: /Andrea/ }).getAttribute("href"), "./andrea/");
+  assert.equal(await page.getByRole("link", { name: /Pablo/ }).getAttribute("href"), "./pablo/");
+  await ctx.close();
+});

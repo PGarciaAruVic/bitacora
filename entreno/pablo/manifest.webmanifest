@@ -1,0 +1,41 @@
+{
+ "name": "Entreno de Pablo",
+ "short_name": "Entreno",
+ "description": "Tu programa por bloques, con registro de kilos, repeticiones, RIR, peso y medidas.",
+ "lang": "es",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#E9ECEE",
+ "theme_color": "#E9ECEE",
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Apuntar peso",
+   "url": "./#/cuerpo"
+  },
+  {
+   "name": "Progreso",
+   "url": "./#/progreso"
+  }
+ ]
+}
