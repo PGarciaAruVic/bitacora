@@ -319,11 +319,11 @@
   App.acciones.medTodo = () => { App.ui.medTodo = true; App.pintar({ quieto: true }); };
 
   /* ---------- más: copias, instalación y ajustes ---------- */
-  const ACENTOS = [["rojo", "Rojo", "#C22F28"], ["azul", "Azul", "#1F5FBF"], ["amarillo", "Amarillo", "#E3B009"], ["verde", "Verde", "#1B7341"]];
   const puedeCompartir = () => { try { return !!navigator.canShare && navigator.canShare({ files: [new File(["{}"], "copia.json", { type: "application/json" })] }); } catch (e) { return false; } };
   App.vistas.mas = {
     pinta() {
-      const st = S(), est = App.ui.estadoCopia, tema = App.ajuste("tema", "auto"), acento = App.ajuste("acento", PLAN.acento || "rojo"), ult = App.ajuste("copia", "");
+      const st = S(), est = App.ui.estadoCopia, tema = App.temaElegido(), acento = App.acento(), estilo = App.estilo(), T = App.temaEstilo(), ult = App.ajuste("copia", "");
+      const seg = (rot, nombre, opciones, actual) => '<fieldset class="seg" aria-label="' + rot + '">' + opciones.map((o) => "<label>" + esc(o[1]) + '<input type="radio" name="' + nombre + '" data-i="' + nombre + '" value="' + o[0] + '"' + (actual === o[0] ? " checked" : "") + "></label>").join("") + "</fieldset>";
       const sw = (k, def, rot) => '<label class="interruptor"><span>' + rot + '</span><input type="checkbox" role="switch" data-i="interruptor" data-k="' + k + '"' + (App.ajuste(k, def) ? " checked" : "") + "></label>";
       let h = '<header class="cab"><h1>Más</h1></header>';
       h += '<section class="bloque"><h2>Copia de seguridad</h2><p>Tus datos se guardan solo en este móvil. Si borras los datos del navegador o cambias de móvil, la copia es lo único que los recupera.</p>' +
@@ -338,8 +338,10 @@
           '<ol class="pasos"><li>En iPhone, abre esta página en Safari, toca «Compartir» y elige «Añadir a pantalla de inicio».</li><li>En Android, abre el menú de Chrome y elige «Instalar aplicación» o «Añadir a pantalla de inicio».</li>' +
           "<li>Instálala antes de empezar a apuntar: en iPhone, la app instalada guarda sus datos aparte de Safari.</li></ol>") + "</section>";
 
-      h += '<section class="bloque"><h2>Aspecto</h2><fieldset class="seg" aria-label="Tema">' + [["auto", "Automático"], ["claro", "Claro"], ["oscuro", "Oscuro"]].map((t) => "<label>" + t[1] + '<input type="radio" name="tema" data-i="tema" value="' + t[0] + '"' + (tema === t[0] ? " checked" : "") + "></label>").join("") + "</fieldset>" +
-        '<p class="rotulo" id="rot-disco">Color de los discos</p><fieldset class="discos" aria-labelledby="rot-disco">' + ACENTOS.map((a) => '<label><i style="--c:' + a[2] + '"></i><input type="radio" name="acento" data-i="acento" value="' + a[0] + '" aria-label="' + a[1] + '"' + (acento === a[0] ? " checked" : "") + "></label>").join("") + "</fieldset></section>";
+      const estilos = App.estilos().map((e) => [e, App.TEMAS[e].nombre]);
+      h += '<section class="bloque"><h2>Aspecto</h2>' + (estilos.length > 1 ? '<p class="rotulo">Estilo</p>' + seg("Estilo", "estilo", estilos, estilo) : "") +
+        '<p class="rotulo">Claro u oscuro</p>' + seg("Tema", "tema", [["auto", "Automático"], ["claro", "Claro"], ["oscuro", "Oscuro"]], tema) +
+        '<p class="rotulo" id="rot-disco">' + esc(T.color) + '</p><fieldset class="discos" aria-labelledby="rot-disco">' + T.acentos.map((a) => '<label><i style="--c:' + a[2] + '"></i><input type="radio" name="acento" data-i="acento" value="' + a[0] + '" aria-label="' + a[1] + '"' + (acento === a[0] ? " checked" : "") + "></label>").join("") + "</fieldset>" + creditosFotos(T) + "</section>";
 
       h += '<section class="bloque"><h2>Durante el entreno</h2><div>' + sw("descanso", true, "Temporizador de descanso al marcar una serie") + sw("vibrar", true, "Vibrar al terminar el descanso") + sw("sonido", false, "Sonido al terminar el descanso") + sw("pantalla", true, "Mantener la pantalla encendida") + "</div></section>";
 
@@ -401,8 +403,38 @@
     (f.text ? f.text() : new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = mal; r.readAsText(f); })).then(importar).catch(() => estado("No se ha podido leer el archivo.", true));
   };
   App.acciones.instalar = () => { const ev = App.ui.instalar; if (!ev) return; ev.prompt(); (ev.userChoice || Promise.resolve()).then(() => { App.ui.instalar = null; App.pintar({ quieto: true }); }); };
+  /* autor y origen de las fotos del estilo: la licencia CC BY pide citarlos donde se usan */
+  function creditosFotos(T) {
+    const vistas = new Set(), filas = Object.keys(T.fotos || {}).filter((k) => !vistas.has(T.fotos[k]) && vistas.add(T.fotos[k]) && (T.creditos || {})[k]).map((k) => {
+      const c = T.creditos[k], autor = c[3] ? '<a href="' + esc(c[3]) + '" target="_blank" rel="noopener noreferrer">' + esc(c[1]) + "</a>" : esc(c[1]);
+      return '<li><a href="' + esc(c[2]) + '" target="_blank" rel="noopener noreferrer">«' + esc(c[0]) + "»</a>, de " + autor + "</li>";
+    });
+    if (!filas.length) return "";
+    return '<details class="ej-guia creditos"><summary>Fotos de este estilo</summary><ul>' + filas.join("") + "</ul>" +
+      '<p>Fotos con licencia <a href="https://creativecommons.org/licenses/by/2.0/deed.es" target="_blank" rel="noopener noreferrer">CC BY 2.0</a>, recortadas y viradas de color para la app.</p></details>';
+  }
+
   App.entradas.tema = (el, fin) => { if (fin && el.checked) { App.aj().tema = el.value; App.guardar(); App.aplicarAspecto(); } };
-  App.entradas.acento = (el, fin) => { if (fin && el.checked) { App.aj().acento = el.value; App.guardar(); App.aplicarAspecto(); } };
+  App.entradas.acento = (el, fin) => {
+    if (!fin || !el.checked) return;
+    const a = App.aj(), e = App.estilo();
+    a.acentos = Object.assign({}, a.acentos, { [e]: el.value });
+    if (e === "clasico") a.acento = el.value;
+    App.guardar();
+    App.aplicarAspecto();
+  };
+  App.entradas.estilo = (el, fin) => {
+    if (!fin || !el.checked) return;
+    const a = App.aj();
+    /* al cambiar de estilo se guarda el color del clásico que venía de antes, para no perderlo */
+    if (App.estilo() === "clasico" && !(a.acentos || {}).clasico) a.acentos = Object.assign({}, a.acentos, { clasico: App.acento() });
+    a.estilo = el.value;
+    App.guardar();
+    App.aplicarAspecto();
+    App.pintar({ quieto: true });
+    const f = $('input[name="estilo"]:checked');
+    if (f) f.focus({ preventScroll: true });
+  };
   App.entradas.interruptor = (el, fin) => { if (fin) { App.aj()[el.dataset.k] = el.checked; App.guardar(); } };
   App.acciones.cicloNuevo = () => App.confirmar("Empezar un ciclo nuevo", "Vuelves a la semana 1 del plan y conservas todo tu historial: la app sigue proponiendo los kilos a partir de lo que ya has apuntado.", "Empezar el ciclo " + (S().ciclo + 1), () => {
     const st = S();

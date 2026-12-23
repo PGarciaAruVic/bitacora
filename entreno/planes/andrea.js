@@ -8,6 +8,7 @@ window.PLAN = {
   semanasTotal: 12,
   inicio: null,
   acento: "rojo",
+  estilos: ["pastel", "clasico"],
   medidas: ["cintura", "cadera", "muslo", "brazo", "pecho"],
   variantes: [
     { id: "4d", nombre: "4 días", dias: ["d1", "d2", "d3", "d4"], reparto: "Por ejemplo lunes, martes, jueves y sábado. Si puedes, deja un día libre entre el día 3 y el día 4." },

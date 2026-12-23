@@ -1,0 +1,145 @@
+/* Apps de entreno · estilo «Pastel».
+   Rosa empolvado, tinta ciruela y hojas blancas redondeadas; títulos en serif de contraste y cifras redondas.
+   El motivo es el arco: la foto de portada y las miniaturas de los días asoman por una ventana de medio punto. */
+
+@font-face { font-family: "DM Serif Display"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/dm-serif-display-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "DM Serif Display"; font-weight: 400; font-style: italic; font-display: swap; src: url("fonts/dm-serif-display-latin-400-italic.woff2") format("woff2"); }
+@font-face { font-family: "Nunito"; font-weight: 500; font-style: normal; font-display: swap; src: url("fonts/nunito-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Nunito"; font-weight: 600; font-style: normal; font-display: swap; src: url("fonts/nunito-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Nunito"; font-weight: 700; font-style: normal; font-display: swap; src: url("fonts/nunito-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Nunito"; font-weight: 800; font-style: normal; font-display: swap; src: url("fonts/nunito-latin-800-normal.woff2") format("woff2"); }
+
+/* ---------- colores ---------- */
+:root[data-estilo="pastel"] {
+  color-scheme: light;
+  --pagina: #FFF3F6; --hoja: #FFFFFF; --tinta: #3A2233; --tinta2: #775A6B; --borde: #A87C95; --regla: #F6DCE5;
+  --acero: #4B2A41; --sobre-acero: #FFF3F6; --velo: rgba(58, 34, 51, 0.45);
+  --acento: #F6A6C1; --sobre-acento: #3A2233; --acento-tinta: #B03068;
+  --titulo: "DM Serif Display", "Iowan Old Style", Georgia, serif;
+  --cond: "Nunito", ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --texto: "Nunito", ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --raya: var(--regla); --r1: 16px; --r2: 22px;
+  --pie: color-mix(in srgb, var(--acento) 55%, var(--acento-tinta));
+}
+:root[data-estilo="pastel"][data-acento="lila"] { --acento: #CDB5F2; --acento-tinta: #6A3FB5; }
+:root[data-estilo="pastel"][data-acento="menta"] { --acento: #A5DEC6; --acento-tinta: #1A6C50; }
+:root[data-estilo="pastel"][data-acento="melocoton"] { --acento: #FFC3A1; --acento-tinta: #A5461A; }
+:root[data-estilo="pastel"][data-acento="cielo"] { --acento: #A9D2F5; --acento-tinta: #1F5C9E; }
+/* de noche: ciruela oscura y los mismos pasteles, que aquí hacen también de tinta de acento */
+:root[data-estilo="pastel"][data-tema="oscuro"] {
+  color-scheme: dark;
+  --pagina: #231621; --hoja: #2F1F2C; --tinta: #FDEAF1; --tinta2: #CDB2C1; --borde: #9A7A8D; --regla: #46303F;
+  --acero: #F8DCE7; --sobre-acero: #231621; --velo: rgba(10, 4, 9, 0.66);
+  --sobre-acento: #231621; --acento-tinta: var(--acento);
+  --pie: color-mix(in srgb, var(--acento) 45%, var(--pagina));
+}
+
+/* ---------- letra ---------- */
+:root[data-estilo="pastel"] body { font-weight: 500; }
+:root[data-estilo="pastel"] h1 { font: 400 34px/1.08 var(--titulo); letter-spacing: 0; }
+:root[data-estilo="pastel"] h2 { font: 400 25px/1.15 var(--titulo); }
+:root[data-estilo="pastel"] h3 { font: 800 16px/1.3 var(--texto); }
+:root[data-estilo="pastel"] :is(.ficha dd, .celda, .serie-n, .entrada.cifra, .tiempo-v, .sem-celda b, .tabla .num, .vol-v b, .cifras b, .lista .dato, .lista .fecha, .peso-ultimo b, .peso-ultimo span, .medida b, .ej-ultima b, .graf-tip b, .pasos li::before, .pliegue summary::after, .ej-guia summary::before) { font-family: var(--texto); font-weight: 800; }
+:root[data-estilo="pastel"] .ficha dd { font-size: 18px; }
+:root[data-estilo="pastel"] .ficha.peq dd { font-size: 16px; }
+:root[data-estilo="pastel"] .celda { font-size: 22px; }
+:root[data-estilo="pastel"] .cifras b { font-size: 30px; }
+:root[data-estilo="pastel"] .peso-ultimo b { font-size: 56px; }
+:root[data-estilo="pastel"] .peso-ultimo span { font-size: 20px; }
+:root[data-estilo="pastel"] .medida b { font-size: 22px; }
+:root[data-estilo="pastel"] .sem-celda b { font-size: 20px; }
+:root[data-estilo="pastel"] :is(.lista .dato, .lista .fecha, .vol-v b, .tabla .num) { font-size: 16px; }
+:root[data-estilo="pastel"] .tabla th.num { font: 500 12.5px/1.2 var(--texto); }
+:root[data-estilo="pastel"] .entrada.cifra { font-size: 20px; }
+:root[data-estilo="pastel"] .tiempo-v { font-size: 22px; }
+:root[data-estilo="pastel"] .graf .g-ultimo { font: 800 13px var(--texto); }
+:root[data-estilo="pastel"] :is(.btn, .tabs a, .seg label, .volver) { font-weight: 700; }
+
+/* ---------- botones y controles ---------- */
+:root[data-estilo="pastel"] .btn { border-radius: 999px; }
+:root[data-estilo="pastel"] .btn.pri { box-shadow: 0 3px 0 var(--pie); }
+:root[data-estilo="pastel"] .btn.pri:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--pie); }
+:root[data-estilo="pastel"] .btn.plano { border-radius: var(--r1); }
+:root[data-estilo="pastel"] .ico.marco { border-radius: 50%; }
+:root[data-estilo="pastel"] .seg { border-radius: 999px; padding: 3px; gap: 2px; }
+:root[data-estilo="pastel"] .seg label { border-left: 0; border-radius: 999px; min-height: 40px; }
+:root[data-estilo="pastel"] .seg label:has(input:checked) { background: var(--acento); color: var(--sobre-acento); }
+:root[data-estilo="pastel"] .etq { border-radius: 999px; padding: 1px 9px; border-color: var(--regla); background: var(--pagina); }
+:root[data-estilo="pastel"] .hoja, :root[data-estilo="pastel"] .aviso-bloque { border-color: var(--regla); box-shadow: 0 2px 0 var(--regla); }
+:root[data-estilo="pastel"] .nota-sem { border-left-color: var(--acento); }
+:root[data-estilo="pastel"] .error { border-left-color: var(--acento-tinta); }
+
+/* ---------- pestañas: una píldora que flota ---------- */
+:root[data-estilo="pastel"] .tabs { left: 10px; right: 10px; bottom: calc(8px + env(safe-area-inset-bottom)); max-width: 540px; margin: 0 auto; padding: 4px; border: 0; border-radius: 30px; box-shadow: 0 2px 0 var(--regla), 0 12px 28px color-mix(in srgb, var(--acento-tinta) 16%, transparent); }
+:root[data-estilo="pastel"] .tabs a { border-top: 0; margin-top: 0; min-height: 54px; border-radius: 26px; gap: 2px; font-size: 12px; }
+:root[data-estilo="pastel"] .tabs svg { box-sizing: content-box; padding: 3px 14px; border-radius: 999px; }
+:root[data-estilo="pastel"] .tabs a[aria-current="page"] svg { background: var(--acento); color: var(--sobre-acento); }
+:root[data-estilo="pastel"] #aviso { bottom: calc(82px + env(safe-area-inset-bottom)); border-radius: 22px; }
+:root[data-estilo="pastel"] .sin-tabs ~ #aviso { bottom: calc(16px + env(safe-area-inset-bottom)); }
+:root[data-estilo="pastel"] .con-reloj ~ #aviso { bottom: calc(96px + env(safe-area-inset-bottom)); }
+:root[data-estilo="pastel"] #aviso button { border-radius: 999px; }
+:root[data-estilo="pastel"] #vista { padding-bottom: calc(168px + env(safe-area-inset-bottom)); }
+:root[data-estilo="pastel"] #vista.sin-tabs { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+:root[data-estilo="pastel"] #vista.con-reloj { padding-bottom: calc(176px + env(safe-area-inset-bottom)); }
+:root[data-estilo="pastel"] #descanso { border-radius: 26px 26px 0 0; overflow: hidden; }
+:root[data-estilo="pastel"] #descanso button { border-radius: 999px; }
+:root[data-estilo="pastel"] #descanso .reloj-t { font: 800 32px/1 var(--texto); }
+:root[data-estilo="pastel"] .dlg { border-radius: 30px 30px 0 0; }
+
+/* ---------- portada: la foto en un arco y el título en su tarjeta ---------- */
+:root[data-estilo="pastel"] .portada { gap: 0; }
+:root[data-estilo="pastel"] .portada-foto { display: block; width: 100%; height: 112px; object-fit: cover; border-radius: 26px; background: var(--regla); }
+:root[data-estilo="pastel"] .portada .portada-txt { padding-top: 10px; }
+:root[data-estilo="pastel"] .portada.alta { padding-top: 8px; }
+:root[data-estilo="pastel"] .portada.alta .portada-foto { width: calc(100% - 16px); margin: 0 auto; height: auto; aspect-ratio: 4 / 3; max-height: 40vh; object-position: 50% 58%; border-radius: 999px 999px 30px 30px; box-shadow: 0 0 0 6px var(--pagina), 0 0 0 7.5px var(--acento); }
+:root[data-estilo="pastel"] .portada.alta .portada-txt { position: relative; margin: -58px 4px 0; padding: 14px 12px 16px 18px; background: var(--hoja); border-radius: 26px; box-shadow: 0 2px 0 var(--regla), 0 14px 30px color-mix(in srgb, var(--acento-tinta) 10%, transparent); gap: 2px; }
+:root[data-estilo="pastel"] .saludo { font: italic 400 19px/1.2 var(--titulo); color: var(--acento-tinta); }
+:root[data-estilo="pastel"] .saludo::after { content: ""; display: inline-block; width: 15px; height: 15px; margin-left: 7px; vertical-align: -1px; background: var(--acento-tinta); clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
+:root[data-estilo="pastel"] .portada.alta h1 { font-size: 30px; }
+/* las doce semanas, como un collar de cuentas */
+:root[data-estilo="pastel"] .carril { display: flex; gap: 5px; margin-top: 8px; }
+:root[data-estilo="pastel"] .carril i { flex: 1; max-width: 22px; height: 8px; border-radius: 999px; background: var(--regla); }
+:root[data-estilo="pastel"] .carril i.pasada { background: var(--acento); }
+:root[data-estilo="pastel"] .carril i.actual { background: var(--acento-tinta); }
+
+/* ---------- hoy: cada día en su tarjeta ---------- */
+:root[data-estilo="pastel"] .dias { border-top: 0; display: flex; flex-direction: column; gap: 10px; }
+:root[data-estilo="pastel"] .dia { position: relative; grid-template-columns: 84px 1fr auto; column-gap: 12px; padding: 10px 12px 10px 10px; border-bottom: 0; background: var(--hoja); border-radius: 26px; box-shadow: 0 2px 0 var(--regla); }
+:root[data-estilo="pastel"] .dia-foto { grid-column: 1; grid-row: 1; width: 84px; height: 100px; object-fit: cover; border-radius: 999px 999px 18px 18px; background: var(--regla); }
+:root[data-estilo="pastel"] .dia:has(.btn.pri) { background: color-mix(in srgb, var(--acento) 24%, var(--hoja)); box-shadow: 0 2px 0 color-mix(in srgb, var(--acento) 60%, var(--regla)); }
+:root[data-estilo="pastel"] .dia:has(.btn.pri) .dia-n { background: var(--acento-tinta); color: var(--hoja); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 24%, var(--hoja)); }
+:root[data-estilo="pastel"] .dia-n { position: absolute; left: 6px; top: 6px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--acento); color: var(--sobre-acento); font: 800 14px/1 var(--texto); box-shadow: 0 0 0 3px var(--hoja); }
+:root[data-estilo="pastel"] .dia-txt h2 { font: 400 21px/1.12 var(--titulo); }
+:root[data-estilo="pastel"] .dia[data-estado="hecho"] .dia-foto { opacity: 0.6; }
+:root[data-estilo="pastel"] .dia[data-estado="hecho"] .dia-n { background: var(--regla); color: var(--tinta2); }
+:root[data-estilo="pastel"] .dia[data-estado="hecho"] h2 { color: var(--tinta2); }
+:root[data-estilo="pastel"] .barra-sem .eje { fill: color-mix(in srgb, var(--tinta) 78%, var(--pagina)); }
+
+/* ---------- sesión: un ejercicio por tarjeta ---------- */
+:root[data-estilo="pastel"] .cuaderno { background: none; border: 0; display: flex; flex-direction: column; gap: 12px; }
+:root[data-estilo="pastel"] .ej { border-top: 0; background: var(--hoja); border-radius: 24px; box-shadow: 0 2px 0 var(--regla); }
+:root[data-estilo="pastel"] .serie { border-top: 0; padding: 4px 0; }
+:root[data-estilo="pastel"] .celda { border: 0; border-radius: 14px; background: color-mix(in srgb, var(--acento) 20%, var(--hoja)); }
+:root[data-estilo="pastel"] .celda:not(:placeholder-shown) { border: 0; background: color-mix(in srgb, var(--acento) 42%, var(--hoja)); }
+:root[data-estilo="pastel"] .celda:focus-visible { border: 0; outline: 2.5px solid var(--acento-tinta); outline-offset: 1px; }
+:root[data-estilo="pastel"] .celda::placeholder { font-weight: 600; }
+:root[data-estilo="pastel"] .hecha { width: 46px; height: 46px; border-radius: 50%; color: var(--regla); }
+:root[data-estilo="pastel"] .hecha[aria-pressed="true"] { color: var(--acento-tinta); background: color-mix(in srgb, var(--acento) 55%, var(--hoja)); border-color: transparent; }
+:root[data-estilo="pastel"][data-tema="oscuro"] .hecha[aria-pressed="true"] { color: var(--sobre-acento); background: var(--acento); }
+:root[data-estilo="pastel"] .serie-n { font-size: 15px; }
+:root[data-estilo="pastel"] .area, :root[data-estilo="pastel"] .entrada { border-color: var(--regla); border-width: 2px; }
+:root[data-estilo="pastel"] :is(.area, .entrada):focus-visible { border-color: var(--acento-tinta); outline-offset: 0; }
+
+/* ---------- plan, progreso y cuerpo ---------- */
+:root[data-estilo="pastel"] .sem-celda { border-color: var(--regla); border-radius: 18px; padding: 8px 10px; }
+:root[data-estilo="pastel"] .sem-celda[aria-pressed="true"] { border-color: var(--acento-tinta); box-shadow: inset 0 0 0 1px var(--acento-tinta); }
+:root[data-estilo="pastel"] .vol-pista, :root[data-estilo="pastel"] .vol-barra { border-radius: 999px; }
+:root[data-estilo="pastel"] .vol-pista { height: 14px; }
+:root[data-estilo="pastel"] .leyenda .m-barra { border-radius: 999px; }
+:root[data-estilo="pastel"] .vol-barra { background: color-mix(in srgb, var(--acento) 70%, var(--acento-tinta)); }
+:root[data-estilo="pastel"] .const-col i { border-radius: 999px; background: color-mix(in srgb, var(--acento) 70%, var(--acento-tinta)); }
+:root[data-estilo="pastel"] .cifras { border: 0; gap: 8px; }
+:root[data-estilo="pastel"] .cifras > div, :root[data-estilo="pastel"] .cifras > div + div { padding: 12px; border: 0; background: var(--hoja); border-radius: 20px; box-shadow: 0 2px 0 var(--regla); }
+:root[data-estilo="pastel"] .discos i { box-shadow: inset 0 0 0 40px var(--c); }
+:root[data-estilo="pastel"] .discos label:has(input:checked) { box-shadow: 0 0 0 2.5px var(--acento-tinta); }
+:root[data-estilo="pastel"] .graf-tip { border-radius: 12px; }

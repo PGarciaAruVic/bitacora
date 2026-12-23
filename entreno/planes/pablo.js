@@ -8,6 +8,7 @@ window.PLAN = {
  "semanasTotal": 12,
  "inicio": "2026-12-06",
  "acento": "verde",
+ "estilos": ["winter", "clasico"],
  "variantes": [
   {
    "id": "5d",

@@ -2,7 +2,7 @@
    Las pantallas están en vistas-entreno.js y vistas-resto.js. Los datos viven solo en este dispositivo (localStorage). */
 (function () {
   "use strict";
-  const M = window.Motor, G = window.Graficos, PLAN = window.PLAN;
+  const M = window.Motor, G = window.Graficos, PLAN = window.PLAN, TEMAS = window.TEMAS;
   const CLAVE = "entreno:" + PLAN.perfil + ":v1";
   const App = (window.App = { M, G, PLAN, CLAVE, vistas: {}, acciones: {}, entradas: {}, envios: {}, ui: {} });
 
@@ -51,7 +51,7 @@
     mas: svg('<path d="M12 5v14M5 12h14"/>'), menos: svg('<path d="M5 12h14"/>'), puntos: svg('<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>', ' fill="currentColor"'),
     arriba: svg('<path d="M12 19V5M6 11l6-6 6 6"/>'), abajo: svg('<path d="M12 5v14M6 13l6 6 6-6"/>'), quitar: svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),
     nota: svg('<path d="M5 4h14v12l-4 4H5z"/><path d="M9 9h6M9 13h4"/>'), cambiar: svg('<path d="M4 8h13l-3-3M20 16H7l3 3"/>'), historial: svg('<path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/>'),
-    saltar: svg('<path d="M6 6l12 12M18 6L6 18"/>'), lapiz: svg('<path d="M4 20l1-4.5L16.5 4l3.5 3.5L8.5 19z"/><path d="M14 6.5l3.5 3.5"/>'),
+    saltar: svg('<path d="M6 6l12 12M18 6L6 18"/>'), corazon: svg('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>', ' fill="currentColor" stroke-width="1.6"'), lapiz: svg('<path d="M4 20l1-4.5L16.5 4l3.5 3.5L8.5 19z"/><path d="M14 6.5l3.5 3.5"/>'),
     tHoy: svg('<path d="M2 12h20"/><rect x="5" y="6" width="3" height="12" rx="1"/><rect x="16" y="6" width="3" height="12" rx="1"/><path d="M9.5 9v6M14.5 9v6"/>', ' stroke-width="1.8"'),
     tPlan: svg('<rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 9.5h16M9.5 9.5V20M14.5 9.5V20M4 14.7h16"/>', ' stroke-width="1.8"'),
     tProg: svg('<path d="M4 20V4M4 20h16"/><path d="M7.5 15.5l3.5-4.5 3 2.5 4.5-7"/>', ' stroke-width="1.8"'),
@@ -81,12 +81,26 @@
 
   /* ---------- aspecto ---------- */
   const oscuroSistema = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : { matches: false };
+  /* estilos que ofrece esta app; el primero es el que trae puesto */
+  const estilos = () => (PLAN.estilos || []).filter((e) => TEMAS[e]).concat(TEMAS.clasico && (PLAN.estilos || []).indexOf("clasico") < 0 ? ["clasico"] : []);
+  function estilo() { const e = ajuste("estilo", ""), l = estilos(); return l.indexOf(e) >= 0 ? e : l[0]; }
+  const temaEstilo = () => TEMAS[estilo()];
+  /* claro, oscuro o automático: lo que se haya elegido o, si no, lo que pide el estilo */
+  const temaElegido = () => ajuste("tema", temaEstilo().tema || "auto");
+  /* cada estilo recuerda su color; en el clásico vale también el que se eligió antes de que hubiera estilos */
+  function acento() {
+    const e = estilo(), ids = temaEstilo().acentos.map((a) => a[0]), v = (ajuste("acentos", {}) || {})[e] || (e === "clasico" ? ajuste("acento", PLAN.acento) : "");
+    return ids.indexOf(v) >= 0 ? v : ids[0];
+  }
+  /* foto del estilo para la portada, el final o un tipo de día; "" si el estilo no lleva fotos */
+  function foto(k) { const f = temaEstilo().fotos || null; return f && (f[k] || f.portada) ? "../img/" + (f[k] || f.portada) : ""; }
   function aplicarAspecto() {
-    const t = ajuste("tema", "auto"), tema = t === "auto" ? (oscuroSistema.matches ? "oscuro" : "claro") : t, raiz = document.documentElement;
+    const t = temaElegido(), tema = t === "auto" ? (oscuroSistema.matches ? "oscuro" : "claro") : t, raiz = document.documentElement;
+    raiz.dataset.estilo = estilo();
     raiz.dataset.tema = tema;
-    raiz.dataset.acento = ajuste("acento", PLAN.acento || "rojo");
-    const m = $('meta[name="theme-color"]');
-    if (m) m.content = tema === "oscuro" ? "#14181C" : "#E9ECEE";
+    raiz.dataset.acento = acento();
+    const m = $('meta[name="theme-color"]'), fondo = getComputedStyle(raiz).getPropertyValue("--pagina").trim();
+    if (m && fondo) m.content = fondo;
   }
   if (oscuroSistema.addEventListener) oscuroSistema.addEventListener("change", () => { if (S) aplicarAspecto(); });
 
@@ -319,6 +333,7 @@
   document.addEventListener("toggle", (ev) => { const d = ev.target; if (d && d.dataset && d.dataset.pliegue) abiertos[d.dataset.pliegue] = d.open; }, true);
   App.abierto = (k) => !!abiertos[k];
 
+  Object.assign(App, { TEMAS, estilos, estilo, temaEstilo, temaElegido, acento, foto });
   Object.assign(App, { esc, $, $$, hoy, uid, n, plural, enLista, mayus, leer, fecha, hace, diaNum, I, guardar, guardarLuego, asentar, aj, ajuste, aplicarAspecto, ruta, ir, pintar, volver,
     dialogo, cerrarDialogo, confirmar, aviso, conDeshacer, descansar, finDescanso, pantalla, arrancar });
   Object.defineProperty(App, "S", { get: () => S, set: (v) => { S = v; } });

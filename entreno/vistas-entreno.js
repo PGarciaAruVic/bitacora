@@ -22,6 +22,13 @@
   Object.assign(App, { tiempoTxt, selectorTiempo, pasoTiempo });
 
   /* ---------- piezas comunes ---------- */
+  /* cabecera de pantalla: con la foto del estilo detrás si la hay (decorativa, sin texto alternativo) */
+  function portada(clave, dentro, clase) {
+    const f = App.foto(clave);
+    return '<header class="cab' + (f ? " portada" : "") + (clase ? " " + clase : "") + '">' + (f ? '<img class="portada-foto" src="' + esc(f) + '" alt="" decoding="async">' : "") + '<div class="portada-txt">' + dentro + "</div></header>";
+  }
+  App.portada = portada;
+  const icoHecha = () => I[App.temaEstilo().hecha] || I.ok;
   const nSeries = (e, sem) => M.prescribir(PLAN, sem, e, { sesiones: [] }).n;
   App.nSeries = nSeries;
   App.tieneAlgo = (s) => !!(s.nota && String(s.nota).trim()) || (s.ejercicios || []).some((e) => (e.nota && String(e.nota).trim()) ||
@@ -77,9 +84,11 @@
       const est = M.estadoSemana(PLAN, st, sem), req = est.filter((d) => !d.opcional), hechas = req.filter((d) => d.estado === "hecho").length;
       const completa = M.semanaCompleta(PLAN, st, sem), varId = M.varianteDe(PLAN, st, sem), vari = PLAN.variantes.find((v) => v.id === varId) || {};
       const hoy = App.hoy();
-      let h = '<header class="cab"><div class="paso"><h1 class="crece">Semana ' + sem + " de " + tot + "</h1>" +
+      const saludo = App.temaEstilo().saludo;
+      let h = portada("portada", (saludo ? '<p class="saludo">' + esc(saludo(PLAN)) + "</p>" : "") + '<div class="paso"><h1 class="crece">Semana ' + sem + " de " + tot + "</h1>" +
         '<button class="ico marco" data-a="semana" data-d="-1" data-f="sem-ant" aria-label="Semana anterior"' + (sem <= 1 ? " disabled" : "") + ">" + I.izq + "</button>" +
-        '<button class="ico marco" data-a="semana" data-d="1" data-f="sem-sig" aria-label="Semana siguiente"' + (sem >= tot ? " disabled" : "") + ">" + I.der + "</button></div></header>";
+        '<button class="ico marco" data-a="semana" data-d="1" data-f="sem-sig" aria-label="Semana siguiente"' + (sem >= tot ? " disabled" : "") + ">" + I.der + "</button></div>" +
+        '<div class="carril" data-n="' + PLAN.semanas.length + '" aria-hidden="true">' + PLAN.semanas.map((x, k) => '<i class="' + (k + 1 < sem ? "pasada" : k + 1 === sem ? "actual" : "") + (x.descarga ? " descarga" : "") + '"></i>').join("") + "</div>", "alta");
       h += '<dl class="ficha">' + (b ? "<div><dt>Bloque</dt><dd>" + bi + ", " + esc(b.nombre) + "</dd></div>" : "") +
         (w.rir != null && w.rir !== "" ? "<div><dt>Esfuerzo</dt><dd>RIR " + esc(w.rir) + "</dd></div>" : "") + (w.descarga ? "<div><dt>Semana de</dt><dd>Descarga</dd></div>" : "") + "</dl>";
       h += '<div class="bloque">' + barraSemana(sem, null) + '<div class="pie-barra"><p class="peq-txt">' + (completa ? "Semana completa" : hechas + " de " + req.length + " sesiones") + "</p></div></div>";
@@ -115,7 +124,9 @@
             : '<button class="btn peq' + pri + '" data-a="empezar" data-id="' + d.dia + '">Empezar</button>';
         const linea = d.estado === "hecho" ? '<p class="hecho-marca">' + I.ok + "Hecho el " + App.fecha(d.fecha, "dia") + "</p>"
           : '<p class="peq-txt">' + (d.estado === "curso" ? "A medias. " : "") + App.plural(dp.ejercicios.length, "ejercicio", "ejercicios") + ", " + App.plural(series, "serie", "series") + "</p>";
-        return '<li class="dia" data-dia="' + d.dia + '" data-estado="' + d.estado + '"><span class="dia-n" aria-hidden="true">' + (k + 1) + '</span><div class="dia-txt"><h2>' + esc(d.titulo) + "</h2>" +
+        const f = App.foto(dp.grupo || "libre");
+        return '<li class="dia' + (f ? " con-foto" : "") + '" data-dia="' + d.dia + '" data-estado="' + d.estado + '">' + (f ? '<img class="dia-foto" src="' + esc(f) + '" alt="" loading="lazy" decoding="async">' : "") +
+          '<span class="dia-n" aria-hidden="true">' + (k + 1) + '</span><div class="dia-txt"><h2>' + esc(d.titulo) + "</h2>" +
           (d.foco ? '<p class="peq-txt">' + esc(d.foco) + "</p>" : "") + linea + (d.opcional ? '<p><span class="etq">Opcional</span></p>' : "") + "</div>" + boton + "</li>";
       }).join("") + "</ol>";
       h += '<div class="botones"><button class="btn peq" data-a="libre">Entreno libre</button><a class="btn peq" href="#/cuerpo">Apuntar peso o medidas</a></div>';
@@ -182,9 +193,14 @@
     return h.length ? h[h.length - 1] : null;
   }
 
+  /* el lápiz va pegado a la última palabra, para que en pantallas estrechas no salte solo a otra línea */
+  function conLapiz(nombre) {
+    const t = nombre.trim(), k = t.lastIndexOf(" ") + 1, fin = t.slice(k);
+    return fin.length > 16 ? esc(t) + I.lapiz : esc(t.slice(0, k)) + '<span class="pegado">' + esc(fin) + I.lapiz + "</span>";
+  }
   function htmlEj(s, e, i) {
     const id = "ej-t-" + i, nom = esc(e.nombre);
-    const cab = '<div class="ej-cab"><h2 id="' + id + '"><button class="ej-nombre" data-a="editarEj" data-ej="' + i + '" aria-description="Cambiar el nombre o el descanso">' + nom + I.lapiz + '</button></h2><button class="ico" data-a="opciones" data-ej="' + i + '" aria-label="Opciones de ' + nom + '">' + I.puntos + "</button></div>";
+    const cab = '<div class="ej-cab"><h2 id="' + id + '"><button class="ej-nombre" data-a="editarEj" data-ej="' + i + '" aria-description="Cambiar el nombre o el descanso">' + conLapiz(e.nombre) + '</button></h2><button class="ico" data-a="opciones" data-ej="' + i + '" aria-label="Opciones de ' + nom + '">' + I.puntos + "</button></div>";
     if (e.omitido) {
       return '<section class="ej omitido" data-ej="' + i + '" aria-labelledby="' + id + '">' + cab + '<div class="fila-h"><span class="peq-txt crece">No hecho hoy</span><button class="btn peq" data-a="omitir" data-ej="' + i + '">Sí lo he hecho</button></div></section>';
     }
@@ -202,7 +218,7 @@
         '<input class="celda"' + d + ' data-c="kg" aria-label="Kilos, serie ' + (j + 1) + '" inputmode="decimal" placeholder="' + ph(g.kg) + '" value="' + val(x.kg) + '">' +
         '<input class="celda"' + d + ' data-c="reps" aria-label="Repeticiones, serie ' + (j + 1) + '" inputmode="numeric" placeholder="' + ph(g.reps) + '" value="' + val(x.reps) + '">' +
         '<input class="celda"' + d + ' data-c="rir" aria-label="RIR, serie ' + (j + 1) + '" inputmode="decimal" placeholder="' + phRir(e, x) + '" value="' + val(x.rir) + '">' +
-        '<button class="hecha" data-a="hecha" data-ej="' + i + '" data-s="' + j + '" aria-label="Serie ' + (j + 1) + ' hecha" aria-pressed="' + (x.ok ? "true" : "false") + '">' + I.ok + "</button></div>";
+        '<button class="hecha" data-a="hecha" data-ej="' + i + '" data-s="' + j + '" aria-label="Serie ' + (j + 1) + ' hecha" aria-pressed="' + (x.ok ? "true" : "false") + '">' + icoHecha() + "</button></div>";
     });
     const conNota = !!(e.nota && String(e.nota).trim()) || App.ui.notaAbierta === s.id + ":" + i;
     h += '</div><div class="ej-pie"><button class="btn peq" data-a="masSerie" data-ej="' + i + '">' + I.mas + 'Añadir serie</button><button class="btn peq" data-a="menosSerie" data-ej="' + i + '"' + (e.series.length <= 1 ? " disabled" : "") + ">" + I.menos +
@@ -220,7 +236,8 @@
   function pintaSesion(s) {
     const vari = PLAN.variantes.find((v) => v.id === s.variante), k = vari && s.dia ? vari.dias.indexOf(s.dia) + 1 : 0;
     const sub = [s.sem && !s.archivo ? "Semana " + s.sem + (k ? ", día " + k : "") : "", s.descarga ? "descarga" : "", App.fecha(s.fecha, "larga")].filter(Boolean).join(", ");
-    let h = '<header class="cab">' + App.volver(s.fin ? "#/progreso" : "#/hoy", ["#/hoy", "#/progreso"]) + "<h1>" + esc(s.titulo || "Entreno") + '</h1><p class="sub">' + esc(App.mayus(sub)) + "</p></header>";
+    const dp = s.dia ? M.diaPlan(PLAN, null, semDe(s), s.dia) : null;
+    let h = portada((dp && dp.grupo) || s.grupo || "libre", App.volver(s.fin ? "#/progreso" : "#/hoy", ["#/hoy", "#/progreso"]) + "<h1>" + esc(s.titulo || "Entreno") + '</h1><p class="sub">' + esc(App.mayus(sub)) + "</p>");
     h += '<dl class="ficha">' + (s.rir ? "<div><dt>Esfuerzo</dt><dd>RIR " + esc(s.rir) + "</dd></div>" : "") + '<div><dt>Series apuntadas</dt><dd id="ses-cuenta">' + cuenta(s) + "</dd></div></dl>";
     if (s.rir && !s.fin) h += '<p class="peq-txt">' + esc(rirTexto(s.rir)) + "</p>";
     h += '<div class="cuaderno" id="cuaderno">' + (s.ejercicios.length ? s.ejercicios.map((e, i) => htmlEj(s, e, i)).join("") : '<p class="ej peq-txt">Aún no hay ejercicios. Añade el primero.</p>') + "</div>";
@@ -237,7 +254,7 @@
     const c = conteo(s), st = S(), enCiclo = s.sem && !s.archivo && s.ciclo === st.ciclo;
     const previas = st.sesiones.filter((x) => x.id !== s.id && x.fecha <= s.fecha), marcas = M.marcas(s, previas);
     const min = s.ini && s.fin > s.ini ? Math.round((s.fin - s.ini) / 60000) : 0;
-    let h = '<header class="cab"><h1>Entreno guardado</h1><p class="sub">' + esc(s.titulo || "Entreno") + ", " + esc(App.fecha(s.fecha, "larga")) + (min >= 10 && min <= 240 ? ", " + min + " minutos" : "") + "</p></header>";
+    let h = portada("fin", "<h1>Entreno guardado</h1>" + '<p class="sub">' + esc(s.titulo || "Entreno") + ", " + esc(App.fecha(s.fecha, "larga")) + (min >= 10 && min <= 240 ? ", " + min + " minutos" : "") + "</p>", "alta");
     if (enCiclo) {
       const est = M.estadoSemana(PLAN, st, s.sem).filter((d) => !d.opcional), hechas = est.filter((d) => d.estado === "hecho").length;
       h += '<div class="bloque">' + barraSemana(s.sem, App.ui.recien === s.id ? s.id : null) + '<div class="pie-barra"><p>' +

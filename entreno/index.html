@@ -8,12 +8,23 @@
 <meta name="theme-color" content="#E9ECEE">
 <link rel="icon" href="./andrea/icons/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./app.css">
+<link rel="stylesheet" href="./tema-pastel.css">
+<link rel="stylesheet" href="./tema-winter.css">
 <style>
-.app-enlace { display: grid; grid-template-columns: 56px 1fr 24px; column-gap: 14px; align-items: center; padding: 14px 0; text-decoration: none; }
-.app-enlace img { width: 56px; height: 56px; border-radius: 12px; display: block; }
-.app-enlace strong { display: block; font: 600 24px/1.15 var(--cond); }
-.app-enlace small { display: block; font-size: 14px; color: var(--tinta2); }
-.app-enlace svg { width: 22px; height: 22px; color: var(--tinta2); }
+/* cada enlace enseña ya el estilo de su app; las hojas de estilo de cada tema solo aportan aquí sus tipografías */
+.puertas { display: grid; gap: 14px; margin-top: 6px; }
+.puerta { position: relative; isolation: isolate; overflow: hidden; display: grid; align-content: end; gap: 6px; min-height: 204px; padding: 18px; text-decoration: none; }
+.puerta span { display: block; }
+.puerta .abrir { width: fit-content; margin-top: 12px; padding: 9px 20px; }
+.p-pastel { grid-template-columns: 1fr 128px; align-items: center; column-gap: 14px; padding: 16px; border-radius: 28px; background: #FFF3F6; color: #3A2233; font: 500 15.5px/1.4 "Nunito", ui-rounded, system-ui, sans-serif; box-shadow: 0 10px 26px -14px rgba(58, 34, 51, 0.45); }
+.p-pastel img { width: 120px; height: 160px; object-fit: cover; object-position: 50% 60%; border-radius: 999px 999px 20px 20px; box-shadow: 0 0 0 5px #FFF3F6, 0 0 0 6.5px #F6A6C1; justify-self: end; }
+.p-pastel strong { display: block; margin-bottom: 6px; font: 400 31px/1.04 "DM Serif Display", Georgia, serif; }
+.p-pastel .abrir { border-radius: 999px; background: #F6A6C1; font-weight: 700; box-shadow: 0 3px 0 #D66D95; }
+.p-winter { background: #0A0D12; color: #E8EEF5; font: 500 16px/1.4 var(--texto); }
+.p-winter img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+.p-winter::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(10, 13, 18, 0.12) 0%, rgba(10, 13, 18, 0.5) 45%, rgba(10, 13, 18, 0.94) 100%); }
+.p-winter strong { display: block; margin-bottom: 4px; font: 400 34px/1 "Anton", "Barlow Condensed", Impact, sans-serif; letter-spacing: 0.01em; text-transform: uppercase; }
+.p-winter .abrir { border-radius: 2px; background: #8CC4F2; color: #0A0D12; font: 600 17px/1.3 var(--cond); letter-spacing: 0.07em; text-transform: uppercase; }
 </style>
 </head>
 <body>
@@ -22,21 +33,26 @@
     <h1>Apps de entreno</h1>
     <p class="sub">Una app para cada persona. Ábrela en el móvil de quien la vaya a usar e instálala en la pantalla de inicio.</p>
   </header>
-  <ul class="lista">
-    <li><a class="app-enlace" href="./andrea/"><img src="./andrea/icons/icon-192.png" alt="" width="56" height="56"><span><strong>Entreno de Andrea</strong><small>Glúteo y pierna, 12 semanas, en 4 o en 3 días</small></span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
-    <li><a class="app-enlace" href="./pablo/"><img src="./pablo/icons/icon-192.png" alt="" width="56" height="56"><span><strong>Entreno de Pablo</strong><small>Definición y fuerza, 12 semanas por bloques</small></span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
-  </ul>
+  <nav class="puertas" aria-label="Elige tu app">
+    <a class="puerta p-pastel" href="./andrea/">
+      <span><strong>Entreno de Andrea</strong>Glúteo y pierna, 12 semanas, en 4 o en 3 días<span class="abrir">Abrir</span></span>
+      <img src="./img/pastel/portada.jpg" alt="" width="1020" height="680">
+    </a>
+    <a class="puerta p-winter" href="./pablo/">
+      <img src="./img/winter/portada.jpg" alt="" width="1020" height="680">
+      <span><strong>Entreno de Pablo</strong>Definición y fuerza, 12 semanas por bloques<span class="abrir">Abrir</span></span>
+    </a>
+  </nav>
   <section class="bloque">
     <h2>Instalar en el móvil</h2>
     <ol class="pasos">
-      <li>Abre la app de la lista en el móvil.</li>
+      <li>Abre tu app desde el móvil.</li>
       <li>En iPhone, con Safari: toca «Compartir» y elige «Añadir a pantalla de inicio». En Android, con Chrome: abre el menú y elige «Instalar aplicación».</li>
       <li>Ábrela desde el icono nuevo. A partir de ahí funciona también sin conexión.</li>
     </ol>
   </section>
-  <p class="peq-txt">Los datos de cada app se guardan solo en el móvil donde se usa. La copia de seguridad se hace desde la pestaña «Más».</p>
+  <p class="peq-txt">Los datos de cada app se guardan solo en el móvil donde se usa. La copia de seguridad se hace desde la pestaña «Más», y ahí se puede cambiar también el estilo.</p>
+  <p class="peq-txt">Fotos: «<a href="https://www.flickr.com/photos/jonathanrolande/16687985374" target="_blank" rel="noopener noreferrer">Fitness Equipment Weights 3kg</a>», de <a href="http://jonathanrolande.co.uk/" target="_blank" rel="noopener noreferrer">Jonathan Rolande</a>, y «<a href="https://www.flickr.com/photos/rjshade/13554962825" target="_blank" rel="noopener noreferrer">Tunnel View, Yosemite, on a snowy morning</a>», de Robbie Shade, con licencia <a href="https://creativecommons.org/licenses/by/2.0/deed.es" target="_blank" rel="noopener noreferrer">CC BY 2.0</a>, recortadas y viradas de color. El resto de créditos está en cada app.</p>
 </main></div>
 </body>
 </html>

@@ -9,7 +9,7 @@ const path = require("node:path");
 const { chromium } = require("playwright");
 
 const RAIZ = path.join(__dirname, "..", "..", "..");
-const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".webmanifest": "application/manifest+json", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8" };
+const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".webmanifest": "application/manifest+json", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8", ".jpg": "image/jpeg", ".webp": "image/webp", ".md": "text/markdown; charset=utf-8" };
 let servidor, base, navegador;
 /* para simular una publicación: si tiene valor, el servidor entrega los sw.js con esa versión */
 let versionSW = null;
@@ -255,23 +255,140 @@ test("Cuerpo: un peso borrado por error se recupera con «Deshacer»", async () 
   await ctx.close();
 });
 
-test("Más: el tema oscuro y el color de los discos se aplican al momento y se quedan guardados", async () => {
-  const { ctx, page, errores } = await abrir("andrea");
-  await ir(page, "Más");
-  await page.getByRole("radio", { name: "Oscuro" }).check();
-  await page.getByRole("radio", { name: "Azul" }).check();
-  const aspecto = () => page.evaluate(() => ({ tema: document.documentElement.dataset.tema, acento: document.documentElement.dataset.acento,
-    fondo: getComputedStyle(document.body).backgroundColor, boton: getComputedStyle(document.querySelector(".btn.pri")).backgroundColor }));
-  /* página #14181C y disco azul del tema oscuro #6298EE */
-  const esperado = { tema: "oscuro", acento: "azul", fondo: "rgb(20, 24, 28)", boton: "rgb(98, 152, 238)" };
-  assert.deepEqual(await aspecto(), esperado);
-  await page.reload();
-  await page.getByRole("heading", { level: 1, name: "Más" }).waitFor();
-  assert.deepEqual(await aspecto(), esperado);
-  assert.equal(await page.getByRole("radio", { name: "Azul" }).isChecked(), true);
+const aspecto = (page) => page.evaluate(() => { const r = document.documentElement, c = getComputedStyle(r);
+  return { estilo: r.dataset.estilo, tema: r.dataset.tema, acento: r.dataset.acento, pagina: c.getPropertyValue("--pagina").trim(), color: c.getPropertyValue("--acento").trim() }; });
+/* todas las fotos de la pantalla han cargado */
+const fotos = (page) => page.evaluate(() => Promise.all(Array.from(document.querySelectorAll("#vista img"), (i) => (i.complete ? i : new Promise((ok) => { i.onload = i.onerror = () => ok(i); })))).then((l) => l.map((i) => i.naturalWidth > 0)));
+
+test("Andrea: la app abre con el estilo pastel en claro, con foto en la portada y en cada día", async () => {
+  const { ctx, page, errores } = await abrir("andrea", { oscuro: true });
+  const a = await aspecto(page);
+  assert.deepEqual([a.estilo, a.tema, a.acento], ["pastel", "claro", "rosa"]);
+  assert.equal(await page.locator(".portada img").count(), 1);
+  assert.equal(await page.locator(".dia img").count(), 4);
+  assert.deepEqual(await fotos(page), [true, true, true, true, true]);
+  assert.equal(await page.locator('meta[name="theme-color"]').getAttribute("content"), a.pagina);
+  assert.equal(await page.evaluate(() => document.fonts.ready.then(() => document.fonts.check('400 30px "DM Serif Display"') && document.fonts.check('700 16px "Nunito"'))), true);
   assert.deepEqual(errores, []);
   await ctx.close();
 });
+
+test("Pablo: la app abre con el estilo winter arc en oscuro, con foto en la portada y en cada día", async () => {
+  const { ctx, page, errores } = await abrir("pablo");
+  const a = await aspecto(page);
+  assert.deepEqual([a.estilo, a.tema, a.acento], ["winter", "oscuro", "hielo"]);
+  assert.equal(await page.locator(".portada img").count(), 1);
+  assert.equal(await page.locator(".dia img").count(), 5);
+  assert.deepEqual(await fotos(page), [true, true, true, true, true, true]);
+  assert.equal(await page.evaluate(() => document.fonts.ready.then(() => document.fonts.check('400 30px "Anton"'))), true);
+  assert.deepEqual(errores, []);
+  await ctx.close();
+});
+
+test("la sesión y el resumen final llevan la foto del día", async () => {
+  const { ctx, page } = await abrir("andrea");
+  await dia(page, "d2").getByRole("button", { name: "Empezar" }).click();
+  await page.getByRole("heading", { level: 1, name: "Tren superior" }).waitFor();
+  assert.match(await page.locator(".portada img").getAttribute("src"), /img\/pastel\/ts\./);
+  assert.deepEqual(await fotos(page), [true]);
+  await page.getByRole("button", { name: "Terminar entreno" }).click();
+  await page.getByRole("heading", { name: "Entreno guardado" }).waitFor();
+  assert.match(await page.locator(".portada img").getAttribute("src"), /img\/pastel\/fin\./);
+  assert.deepEqual(await fotos(page), [true]);
+  await ctx.close();
+});
+
+test("Más: el estilo, el tema y el color se cambian al momento y se quedan guardados", async () => {
+  const { ctx, page, errores } = await abrir("andrea");
+  await ir(page, "Más");
+  await page.getByRole("radio", { name: "Lila" }).check();
+  await page.getByRole("radio", { name: "Oscuro" }).check();
+  const noche = await aspecto(page);
+  assert.deepEqual([noche.estilo, noche.tema, noche.acento], ["pastel", "oscuro", "lila"]);
+  await page.reload();
+  await page.getByRole("heading", { level: 1, name: "Más" }).waitFor();
+  assert.deepEqual(await aspecto(page), noche);
+  assert.equal(await page.getByRole("radio", { name: "Lila" }).isChecked(), true);
+  /* el estilo clásico es la libreta de antes: sin fotos y con los colores de los discos */
+  await page.getByRole("radio", { name: "Clásico" }).check();
+  await page.getByRole("radio", { name: "Azul" }).check();
+  const clasico = await aspecto(page);
+  assert.deepEqual([clasico.estilo, clasico.tema, clasico.acento, clasico.pagina, clasico.color], ["clasico", "oscuro", "azul", "#14181C", "#6298EE"]);
+  await ir(page, "Hoy");
+  await page.getByRole("heading", { level: 1, name: "Semana 1 de 12" }).waitFor();
+  assert.equal(await page.locator("#vista img").count(), 0);
+  /* al volver al pastel, sigue el color que se había elegido para él */
+  await ir(page, "Más");
+  await page.getByRole("radio", { name: "Pastel" }).check();
+  assert.equal((await aspecto(page)).acento, "lila");
+  assert.deepEqual((await guardado(page, "andrea")).ajustes.acentos, { pastel: "lila", clasico: "azul" });
+  assert.deepEqual(errores, []);
+  await ctx.close();
+});
+
+test("quien ya tenía la app con el tema oscuro y un color elegido los conserva en el estilo clásico", async () => {
+  const { ctx, page } = await abrir("andrea", { estado: { ...SEMILLA, ajustes: { tema: "oscuro", acento: "verde" } } });
+  assert.deepEqual([(await aspecto(page)).estilo, (await aspecto(page)).tema], ["pastel", "oscuro"]);
+  await ir(page, "Más");
+  await page.getByRole("radio", { name: "Clásico" }).check();
+  assert.equal((await aspecto(page)).acento, "verde");
+  await ctx.close();
+});
+
+test("Más: las fotos del estilo llevan su crédito, con autor, enlace al original y licencia", async () => {
+  const { ctx, page, errores } = await abrir("pablo");
+  await ir(page, "Más");
+  const cred = page.locator("details.creditos");
+  await cred.getByText("Fotos de este estilo").click();
+  const filas = cred.getByRole("listitem");
+  const esperadas = await page.evaluate(() => new Set(Object.values(window.TEMAS.winter.fotos)).size);
+  assert.equal(await filas.count(), esperadas);
+  const portada = filas.filter({ hasText: "Robbie Shade" });
+  assert.match(await portada.innerText(), /Tunnel View, Yosemite/);
+  const original = portada.getByRole("link", { name: /Tunnel View/ });
+  assert.equal(await original.getAttribute("href"), "https://www.flickr.com/photos/rjshade/13554962825");
+  assert.equal(await original.getAttribute("target"), "_blank");
+  assert.match(await original.getAttribute("rel"), /noopener/);
+  assert.equal(await cred.getByRole("link", { name: "CC BY 2.0" }).first().getAttribute("href"), "https://creativecommons.org/licenses/by/2.0/deed.es");
+  assert.match(await cred.innerText(), /recortadas y viradas/);
+  /* el estilo clásico no lleva fotos, así que tampoco créditos */
+  await page.getByRole("radio", { name: "Clásico" }).check();
+  assert.equal(await page.locator("details.creditos").count(), 0);
+  assert.deepEqual(errores, []);
+  await ctx.close();
+});
+
+test("Más: el nombre del autor lleva a su web cuando es lo que pide", async () => {
+  const { ctx, page } = await abrir("andrea");
+  await ir(page, "Más");
+  const cred = page.locator("details.creditos");
+  await cred.getByText("Fotos de este estilo").click();
+  const fila = cred.getByRole("listitem").filter({ hasText: "Fitness Equipment Weights" });
+  assert.equal(await fila.getByRole("link", { name: "Jonathan Rolande" }).getAttribute("href"), "http://jonathanrolande.co.uk/");
+  assert.match(await fila.getByRole("link", { name: "Jonathan Rolande" }).getAttribute("rel"), /noopener/);
+  await ctx.close();
+});
+
+/* contraste WCAG entre dos colores «#RRGGBB» */
+const lum = (hex) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+const contraste = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+
+for (const [perfil, estilo] of [["andrea", "pastel"], ["pablo", "winter"]]) {
+  test(`${estilo}: el texto se lee bien en claro y en oscuro con todos los colores de acento`, async () => {
+    const { ctx, page } = await abrir(perfil);
+    const acentos = await page.evaluate((e) => window.TEMAS[e].acentos.map((a) => a[0]), estilo);
+    assert.ok(acentos.length >= 3);
+    for (const tema of ["claro", "oscuro"]) for (const acento of acentos) {
+      const v = await page.evaluate(([t, a]) => { const r = document.documentElement; r.dataset.tema = t; r.dataset.acento = a; const c = getComputedStyle(r);
+        return Object.fromEntries(["pagina", "hoja", "tinta", "tinta2", "borde", "acero", "sobre-acero", "acento", "sobre-acento", "acento-tinta"].map((k) => [k, c.getPropertyValue("--" + k).trim()])); }, [tema, acento]);
+      const pide = (a, b, min) => assert.ok(contraste(v[a], v[b]) >= min, `${estilo} ${tema} ${acento}: ${a} ${v[a]} sobre ${b} ${v[b]} = ${contraste(v[a], v[b]).toFixed(2)} (mínimo ${min})`);
+      for (const fondo of ["pagina", "hoja"]) { pide("tinta", fondo, 7); pide("tinta2", fondo, 4.5); pide("acento-tinta", fondo, 4.5); pide("borde", fondo, 3); }
+      pide("sobre-acento", "acento", 4.5);
+      pide("sobre-acero", "acero", 4.5);
+    }
+    await ctx.close();
+  });
+}
 
 test("Progreso: cada ejercicio tiene su página con la marca estimada, la gráfica y todas sus sesiones", async () => {
   const { ctx, page, errores } = await abrir("andrea");
@@ -441,6 +558,11 @@ test("Andrea: la app abre sin conexión después de la primera visita", async ()
   await page.reload();
   await page.getByRole("heading", { level: 1, name: "Semana 1 de 12" }).waitFor();
   assert.equal(await page.locator("[data-dia]").count(), 4);
+  assert.deepEqual(await fotos(page), [true, true, true, true, true]);
+  assert.equal(await page.evaluate(() => document.fonts.ready.then(() => document.fonts.check('400 30px "DM Serif Display"') && document.fonts.check('700 16px "Nunito"'))), true);
+  /* el estilo clásico y sus tipografías también están guardados */
+  await ir(page, "Más");
+  await page.getByRole("radio", { name: "Clásico" }).check();
   assert.equal(await page.evaluate(() => document.fonts.ready.then(() => getComputedStyle(document.body).fontFamily.includes("Barlow") && document.fonts.check('16px "Barlow"') && document.fonts.check('600 20px "Barlow Condensed"'))), true);
   await ctx.close();
 });
@@ -486,7 +608,7 @@ test("Pablo: abre en la semana que toca por calendario, con el día opcional mar
   const { ctx, page, errores } = await abrir("pablo");
   await page.getByRole("heading", { level: 1, name: "Semana 3 de 12" }).waitFor();
   assert.equal(await page.locator("[data-dia]").count(), 5);
-  assert.match(await dia(page, "d5").innerText(), /Opcional/);
+  assert.match(await dia(page, "d5").innerText(), /opcional/i);
   assert.equal(await page.getByRole("radio").count(), 0);
   assert.deepEqual(errores, []);
   await ctx.close();
@@ -566,6 +688,22 @@ test("Andrea: el nombre y el descanso de un ejercicio se cambian desde la sesió
   assert.match(await ej(page, "Hip thrust a una pierna").locator(".ej-ultima").innerText(), /60 × 10/);
   assert.match(await ej(page, "Hip thrust a una pierna").locator(".ficha").innerText(), /Descanso\s*2:30/);
   assert.deepEqual(errores, []);
+  await ctx.close();
+});
+
+test("en un móvil estrecho, el lápiz del nombre no se queda solo en otra línea", async () => {
+  const { ctx, page } = await abrir("pablo", { ancho: 320 });
+  await dia(page, "d1").getByRole("button", { name: "Empezar" }).click();
+  await page.evaluate(() => document.fonts.ready);
+  const sueltos = await page.locator(".ej-nombre").evaluateAll((bs) => bs.map((b) => {
+    const r = document.createRange(), nodos = [], w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
+    while (w.nextNode()) if (w.currentNode.data.trim()) nodos.push(w.currentNode);
+    const t = nodos[nodos.length - 1], ini = t.data.trimEnd().lastIndexOf(" ") + 1;
+    r.setStart(t, ini); r.setEnd(t, t.data.trimEnd().length);
+    const p = r.getBoundingClientRect(), l = b.querySelector("svg").getBoundingClientRect(), medio = (l.top + l.bottom) / 2;
+    return medio > p.top && medio < p.bottom ? "" : b.textContent;
+  }).filter(Boolean));
+  assert.deepEqual(sueltos, []);
   await ctx.close();
 });
 
@@ -655,5 +793,6 @@ test("la portada enlaza las dos apps", async () => {
   await page.goto(base);
   assert.equal(await page.getByRole("link", { name: /Andrea/ }).getAttribute("href"), "./andrea/");
   assert.equal(await page.getByRole("link", { name: /Pablo/ }).getAttribute("href"), "./pablo/");
+  assert.deepEqual(await page.locator("img").evaluateAll((is) => is.map((i) => i.complete && i.naturalWidth > 0)), [true, true], "alguna foto de la portada no carga");
   await ctx.close();
 });
