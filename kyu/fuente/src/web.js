@@ -36,7 +36,10 @@ const PINST = {
   ios: ['Abre esta página en Safari.', 'Toca los tres puntos, junto a la dirección, y luego «Compartir». En un iPhone sin actualizar, «Compartir» está directamente abajo.', 'Baja y elige «Añadir a pantalla de inicio». Si aparece «Abrir como app web», déjalo activado.', 'Entra siempre por el icono nuevo.'],
   droid: ['Abre esta página en Chrome.', 'Toca los tres puntos de arriba y elige «Instalar aplicación» o «Añadir a pantalla de inicio».', 'Entra siempre por el icono nuevo.'],
 };
-function instala(antes) { // cómo ponerla en la pantalla de inicio
+const WEBAPP = 'https://pgarciaaruvic.github.io/bitacora/kyu/';
+function instala(donde) { // cómo ponerla en la pantalla de inicio
+  const antes = donde === 'alta';
+  if (window.claude && donde !== 'hoy') return `<section class="caja"><h2>Instálala en el móvil</h2><p>Esta es la versión que se abre dentro de Claude. La que se instala y funciona sin conexión está en su propia página y guarda los datos aparte.</p>${enlace(WEBAPP, 'Abrir la versión instalable', 'b w')}</section>`;
   if (!WEB || puesta()) return '';
   if (ENRED) return `<section class="caja"><h2>Ábrela en ${IOS ? 'Safari' : 'Chrome'}</h2><p>Estás dentro de otra app y aquí no se guarda bien lo que apuntes. Toca los tres puntos de arriba y elige abrir en el navegador, o copia el enlace y pégalo en ${IOS ? 'Safari' : 'Chrome'}.</p>${btn('copiaE', 'Copiar el enlace', 'w')}</section>`;
   const t = antes ? 'Instálala antes de empezar' : 'Instálala en este dispositivo', av = IOS ? `<p>La app instalada guarda sus datos aparte de Safari.${antes ? '' : ' Si ya has empezado aquí, guarda una copia en Ajustes y recupérala en la app instalada.'}</p>` : '';
@@ -45,7 +48,7 @@ function instala(antes) { // cómo ponerla en la pantalla de inicio
 }
 const qr = () => (WEB && !MOVIL && !puesta() ? '<section class="caja qr"><img src="./qr.svg" width="132" height="132" alt="Código QR con la dirección de la app"><div><h2>Ábrela en el móvil</h2><p>Apunta al código con la cámara.</p></div></section>' : '');
 const nueva = () => (hayNueva ? `<section class="caja"><h2>Hay una versión nueva</h2><p>Tus datos no se tocan.</p>${btn('recarga', 'Actualizar', 'p w')}</section>` : '');
-const video = (id, t, c = '') => (WEB ? `<div class="yt">${btn('yt', `▶ ${t}${c ? ', ' + c : ''}`, 'p w', id)}</div>` : enlace(yt(id), t + (c ? ', ' + c : ''), 'b p w'));
+const video = (id, t, c = '') => (WEB ? `<div class="yt">${btn('yt', `<span aria-hidden="true">▶\uFE0E</span> ${t}${c ? ', ' + c : ''}`, 'p w', id)}</div>` : enlace(yt(id), t + (c ? ', ' + c : ''), 'b p w'));
 const sinRed = () => (!WEB ? '' : `<section class="c"><h2>Sin conexión</h2><p>La app funciona sin internet, salvo los vídeos. La corrección de postura baja 20 MB la primera vez que la usas; si quieres, bájala ahora.</p>${btn('poseBaja', 'Bajar la corrección de postura', 'w', '', 'id="pb"')}</section>`);
 const miraPose = async () => { const b = $('#pb'); if (!b || !('caches' in window)) return; try { const c = await caches.open(CPOSE), L = await Promise.all(POSE.map((u) => c.match(u))); if (L.every(Boolean)) { b.textContent = 'Corrección de postura lista'; b.disabled = true; } } catch (e) { /* sin caché */ } };
 const AVISOS = ['Esta app no la ha hecho ni revisado un profesional sanitario. El plan lo calcula un programa con tus respuestas.', 'El karate exige rodillas, cadera, espalda y equilibrio. Si tienes una lesión o una enfermedad, estás embarazada o llevas tiempo sin moverte, habla antes con tu médico.', 'Deja sitio alrededor, empieza bajo y despacio y ten una pared cerca al practicar patadas. Con compañero, sin contacto y con control.', 'Para si te duele, te mareas o te falta el aire. Si notas dolor en el pecho o no se te pasa, llama al 112.'];
@@ -62,7 +65,7 @@ Object.assign(A, {
   copiaE() { const u = location.origin + location.pathname; (navigator.clipboard?.writeText(u) ?? Promise.reject()).then(() => aviso('Enlace copiado'), () => aviso(u)); },
   yt(x, b) {
     if (!navigator.onLine) return aviso('Los vídeos necesitan conexión'); calla(); if (jugada?.seguido) jugada.para();
-    b.parentNode.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${x}?autoplay=1&playsinline=1&rel=0&hl=es" title="Vídeo: ${esc(b.textContent.replace('▶ ', ''))}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>${enlace(yt(x), 'Abrirlo en YouTube')}`;
+    b.parentNode.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${x}?autoplay=1&playsinline=1&rel=0&hl=es" title="Vídeo: ${esc(b.textContent.replace(/^\S+ /, ''))}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>${enlace(yt(x), 'Abrirlo en YouTube')}`;
   },
   async poseBaja(_, b) { b.disabled = true; b.textContent = 'Bajando…'; try { const c = await caches.open(CPOSE); for (const u of POSE) if (!(await c.match(u))) await c.add(u); b.textContent = 'Corrección de postura lista'; } catch (e) { b.disabled = false; b.textContent = 'No se ha podido bajar. Probar otra vez'; } },
 });
