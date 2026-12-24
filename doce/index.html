@@ -1281,9 +1281,10 @@ window.DOCE_FUENTES = {
   }
   function exportar(S, ahora) { return Object.assign(copiar(S), { app: "entreno", v: 1, exportado: ahora }); }
 
-  /* Añade a S lo que traiga la copia; en un móvil vacío restaura también la semana, la variante, los ajustes y los cambios del plan.
+  /* conPlan: además, el plan de la copia sustituye al de este móvil (lo ha elegido la persona).
+     Añade a S lo que traiga la copia; en un móvil vacío restaura también la semana, la variante, los ajustes y los cambios del plan.
      Lo que ya se haya cambiado en este móvil se queda como está. */
-  function importar(S, datos, plan) {
+  function importar(S, datos, plan, conPlan) {
     if (!esObj(datos) || datos.app !== "entreno") throw new Error("formato");
     if (datos.perfil && datos.perfil !== S.perfil) throw new Error("perfil");
     const out = normalizar(copiar(S), plan), D = normalizar(copiar(datos), plan), res = { sesiones: 0, peso: 0, medidas: 0, partida: 0, nombres: 0, descansos: 0, dias: 0 };
@@ -1313,8 +1314,10 @@ window.DOCE_FUENTES = {
     { const ya = new Set(out.alta.revisiones.map((x) => x.fecha)); D.alta.revisiones.forEach((x) => { if (!ya.has(x.fecha)) out.alta.revisiones.push(x); }); }
     { const ya = new Set(out.analiticas.map((x) => x.id)); D.analiticas.forEach((x) => { if (!ya.has(x.id)) out.analiticas.push(x); }); }
     if (D.bien.obj) { const nuevos = D.bien.obj, ya = new Set((out.bien.obj || []).map((x) => x.id)); out.bien.obj = (vacioLocal || !out.bien.obj ? [] : out.bien.obj).concat(vacioLocal || !out.bien.obj ? nuevos : nuevos.filter((x) => !ya.has(x.id))); }
-    completa("dieta"); completa("foco");
-    if (vacioLocal) {
+    /* si aquí aún no hay nada apuntado, o se pide el plan de la copia, manda lo que ella traiga */
+    if (vacioLocal || conPlan) ["dieta", "foco"].forEach((k) => { out[k] = Object.assign({}, out[k], D[k]); }); else { completa("dieta"); completa("foco"); }
+    if (conPlan) { out.edits = {}; out.variantes = {}; }
+    if (vacioLocal || conPlan) {
       if (esObj(D.doce)) out.doce = D.doce;
       if (datos.sem != null) out.sem = D.sem;
       if (datos.ciclo != null) out.ciclo = D.ciclo;
@@ -1326,7 +1329,9 @@ window.DOCE_FUENTES = {
     out.sesiones.sort(orden);
     out.peso.sort(orden);
     out.medidas.sort(orden);
-    return { estado: out, resumen: res };
+    /* la copia trae otro plan y aquí ya hay entrenos: que decida la persona */
+    const otroPlan = !vacioLocal && !conPlan && esObj(D.doce) && esObj(out.doce) && JSON.stringify(D.doce) !== JSON.stringify(out.doce);
+    return { estado: out, resumen: res, otroPlan };
   }
 
 
@@ -2259,7 +2264,7 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
     clearTimeout(tGuardar);
     pendiente = false;
     try { localStorage.setItem(CLAVE, JSON.stringify(S)); return true; }
-    catch (e) { aviso("No se ha podido guardar en este móvil. Exporta una copia desde «Más» para no perder nada."); return false; }
+    catch (e) { aviso("No se ha podido guardar en este móvil. Exporta tu rutina desde «Más» para no perder nada."); return false; }
   }
   function guardarLuego() { olvidaDeshacer(); pendiente = true; clearTimeout(tGuardar); tGuardar = setTimeout(escribir, 400); }
   const asentar = () => { if (pendiente) escribir(); };
@@ -2651,6 +2656,7 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
       h += '<div class="bloque">' + barraSemana(sem, null) + '<div class="pie-barra"><p class="peq-txt">' + (completa ? "Semana completa" : hechas + " de " + req.length + " sesiones") + "</p></div></div>";
 
       /* avisos */
+      h += App.avisoCopia();
       if (App.AB && !App.ajuste("intro", false) && !st.sesiones.length) {
         h += '<section class="aviso-bloque"><h2>Primeros pasos</h2><ol class="pasos"><li>Escribe tu rutina en «Rutina», o añade ejercicios desde la biblioteca.</li><li>El día que entrenes, pulsa «Empezar» y apunta cada serie.</li><li>La próxima vez verás en gris lo que hiciste. Tú decides si repites o cambias.</li></ol><div class="botones"><button class="btn peq" data-a="introVista">Entendido</button></div></section>';
       } else if (!App.ajuste("intro", false) && !st.sesiones.length) {
@@ -2667,7 +2673,7 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
       if (completa) {
         h += '<section class="aviso-bloque">' + (sem < tot
           ? "<h2>Semana " + sem + ' completada</h2><div class="botones"><button class="btn pri" data-a="semana" data-d="1" data-arriba="1">Empezar la semana ' + (sem + 1) + "</button></div>"
-          : "<h2>" + (App.AB ? "Doce semanas apuntadas" : "Plan completado") + "</h2><p>Has terminado las " + tot + ' semanas. Mira lo que ha cambiado desde el primer día.</p><div class="botones"><a class="btn pri" href="#/informe">Ver mi informe final</a><a class="btn peq" href="#/mas" >' + (App.AB ? "Copia y nuevo ciclo" : "Copia y plan nuevo") + '</a></div>') + "</section>";
+          : "<h2>" + (App.AB ? "Doce semanas apuntadas" : "Plan completado") + "</h2><p>Has terminado las " + tot + ' semanas. Mira lo que ha cambiado desde el primer día.</p><div class="botones"><a class="btn pri" href="#/informe">Ver mi informe final</a><a class="btn peq" href="#/mas" >' + (App.AB ? "Exportar y nuevo ciclo" : "Exportar y plan nuevo") + '</a></div>') + "</section>";
       }
 
       h += App.bloqueDia();
@@ -2695,11 +2701,6 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
       if (!App.AB) h += '<section class="bloque"><h2>Qué toca esta semana</h2>' + (w.nota ? '<p class="nota-sem">' + esc(w.nota) + "</p>" : "") +
         (w.cardio ? "<p><strong>Cardio:</strong> " + esc(w.cardio) + ".</p>" : "") + (vari.reparto ? '<p class="peq-txt">' + esc(vari.reparto) + "</p>" : "") + "</section>";
 
-      const copia = App.ajuste("copia", ""), terminadas = st.sesiones.filter((s) => s.fin && !s.archivo).length;
-      if (terminadas >= 6 && (!copia || M.diasEntre(copia, hoy) >= 21)) {
-        h += '<section class="aviso-bloque"><p>' + (copia ? "Hace " + M.diasEntre(copia, hoy) + " días de tu última copia de seguridad." : "Todavía no has hecho ninguna copia de seguridad.") +
-          ' Tus datos solo están en este móvil.</p><div class="botones"><a class="btn peq" href="#/mas">Hacer una copia</a></div></section>';
-      }
       return h + App.avisoCorto();
     }
   };
@@ -3128,6 +3129,7 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
             return "<tr><td>" + esc(e.nombre) + (e.opc ? ' <span class="etq">Opcional</span>' : "") + '</td><td class="num">' + esc(M.objetivoTxt(p)) + "</td>" + (conRir ? '<td class="num">' + esc(p.rir || "") + "</td>" : "") + "</tr>";
           }).join("") + "</tbody></table>" + (d.opcional ? '<p class="peq-txt">Día opcional: no cuenta para completar la semana.</p>' : "") + (d.editado ? '<p class="peq-txt">Has cambiado este día respecto a la propuesta inicial.</p>' : "") + "</section>";
       });
+      h += '<section class="bloque"><h2>Guarda tu rutina</h2><p class="peq-txt">Está solo en este móvil. Expórtala a un archivo y podrás recuperarla si borras la app.</p><div class="botones"><button class="btn" data-a="exportar">Exportar rutina</button></div></section>';
 
       /* series por músculo */
       const V = M.volumenSemana(PLAN, st.edits, sem, vari.id), A = PLAN.anterior ? M.volumen([].concat.apply([], PLAN.anterior.dias)) : null;
@@ -3427,18 +3429,52 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
 
   /* ---------- más: copias, instalación y ajustes ---------- */
   const puedeCompartir = () => { try { return !!navigator.canShare && navigator.canShare({ files: [new File(["{}"], "copia.json", { type: "application/json" })] }); } catch (e) { return false; } };
+  /* algunos Android no reconocen el .json y lo dan como archivo sin tipo: si no se admite, sale en gris y no se puede elegir */
+  App.ACEPTA = ".json,application/json,text/plain,application/octet-stream";
+  const IOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  /* Copia semanal. Toca si han pasado siete días desde la última (o desde el alta) y algo ha cambiado; la primera vez, también tras dos entrenos.
+     La huella compara lo guardado sin los ajustes ni la fecha, para no repetir un archivo igual. */
+  const huella = () => { const t = JSON.stringify(S(), (k, v) => (k === "ajustes" ? undefined : v)); let x = 5381; for (let i = 0; i < t.length; i++) x = ((x * 33) ^ t.charCodeAt(i)) >>> 0; return t.length + "-" + x; };
+  App.tocaCopia = () => {
+    const st = S(), ult = App.ajuste("copia", ""), base = ult || (st.doce && st.doce.desde) || st.creado, hoy = App.hoy();
+    if (!st.doce) return false;
+    if (ult) return M.diasEntre(ult, hoy) >= 7 && App.ajuste("copiaH", "") !== huella();
+    return (!!base && M.diasEntre(base, hoy) >= 7) || st.sesiones.filter((s) => s.fin && !s.archivo).length >= 2;
+  };
+  /* ¿puede guardarse sola? En la web, solo Android: baja a Descargas sin preguntar. El iPhone exige que la persona toque.
+     Las apps de las tiendas cambian App.copiaSola por la suya: { puede: () => bool, donde: "texto", hace: (nombre, texto) => Promise } */
+  App.copiaSola = { puede: () => /Android/.test(navigator.userAgent) && !window.Capacitor && !App.enRed(), donde: "Descargas", hace: (nombre, texto) => { baja(nombre, texto); return Promise.resolve(); } };
+  const solaOn = () => App.copiaSola.puede() && App.ajuste("copiaAuto", true);
+  let haciendo = false;
+  App.revisaCopia = () => {
+    if (haciendo || document.hidden || !solaOn() || !App.tocaCopia()) return;
+    haciendo = true; App.asentar();
+    Promise.resolve().then(() => App.copiaSola.hace(nombreCopia(), textoCopia())).then(() => { copiaHecha(); if (["hoy", "mas"].indexOf(App.ruta().n) >= 0 && !document.querySelector("dialog[open]")) App.pintar({ quieto: true }); App.aviso("Copia semanal de tu rutina en " + App.copiaSola.donde + "."); }).catch(() => {}).then(() => { haciendo = false; });
+  };
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(App.revisaCopia, 1200); });
+  setTimeout(App.revisaCopia, 2500);
+  /* donde no puede guardarse sola, aviso arriba en «Hoy» con el archivo a un toque */
+  App.avisoCopia = () => {
+    const ult = App.ajuste("copia", ""), no = App.ajuste("copiaNo", ""), hoy = App.hoy();
+    if (solaOn() || (no && M.diasEntre(no, hoy) < 2) || !App.tocaCopia()) return "";
+    return '<section class="aviso-bloque"><h2>Toca guardar tu rutina</h2><p>' + (ult ? "Hace " + M.diasEntre(ult, hoy) + " días de tu última copia." : "Aún no tienes ninguna copia.") +
+      " Si se borra la app, solo la recuperas con ese archivo." + (IOS() ? " Toca el botón y elige «Guardar en Archivos»." : "") + '</p><div class="botones"><button class="btn peq pri" data-a="exportar">Guardar copia</button><button class="btn peq" data-a="copiaNo">Ahora no</button></div></section>';
+  };
+  App.acciones.copiaNo = () => { App.aj().copiaNo = App.hoy(); App.guardar(); App.pintar({ quieto: true }); };
   App.vistas.mas = {
     pinta() {
       const st = S(), est = App.ui.estadoCopia, tema = App.temaElegido(), acento = App.acento(), estilo = App.estilo(), T = App.temaEstilo(), ult = App.ajuste("copia", "");
       const seg = (rot, nombre, opciones, actual) => '<fieldset class="seg" aria-label="' + rot + '">' + opciones.map((o) => "<label>" + esc(o[1]) + '<input type="radio" name="' + nombre + '" data-i="' + nombre + '" value="' + o[0] + '"' + (actual === o[0] ? " checked" : "") + "></label>").join("") + "</fieldset>";
       const sw = (k, def, rot) => '<label class="interruptor"><span>' + rot + '</span><input type="checkbox" role="switch" data-i="interruptor" data-k="' + k + '"' + (App.ajuste(k, def) ? " checked" : "") + "></label>";
       let h = '<header class="cab"><h1>Más</h1></header>' + App.enlace("#/ejercicios", App.AB ? "Biblioteca de ejercicios" : "Técnica y vídeos", "Los 57 ejercicios, qué músculo trabajan y su vídeo") + App.enlace("#/glosario", "Glosario", "RIR, RPE, 1RM, LPM y todas las demás siglas");
-      h += '<section class="bloque"><h2>Copia de seguridad</h2><p>Tus datos se guardan solo en este móvil. Si borras los datos del navegador o cambias de móvil, la copia es lo único que los recupera. Las fotos no van en la copia: guárdalas aparte.</p>' +
-        '<p class="peq-txt">' + (ult ? "Última copia: " + App.fecha(ult) + "." : "Todavía no has hecho ninguna copia.") + "</p>" +
-        '<div class="botones"><button class="btn pri" data-a="exportar">Exportar copia</button>' + (puedeCompartir() ? '<button class="btn" data-a="compartir">Compartir copia</button>' : "") + '<button class="btn" data-a="copiarTexto">Copiar como texto</button></div>' +
-        '<div class="botones"><label class="btn">Importar copia<input class="solo-lector" type="file" accept=".json,application/json,text/plain" data-i="importarArchivo"></label></div>' +
+      h += '<section class="bloque" id="guardar"><h2>Guarda tu rutina</h2><p>No guardamos tus datos, y no hay cuenta ni contraseña. Todo está solo en este móvil, así que conservarlo depende de ti: si borras la app, limpias el navegador o cambias de móvil, solo lo recuperas con tu archivo.</p>' +
+        '<p class="peq-txt">' + (ult ? "Última vez que la exportaste: " + App.fecha(ult) + "." : "Todavía no la has exportado.") + "</p>" +
+        '<div class="botones"><button class="btn pri" data-a="exportar">Exportar rutina</button><label class="btn">Recuperar rutina<input class="solo-lector" type="file" accept="' + App.ACEPTA + '" data-i="importarArchivo"></label></div>' +
         (est ? '<p class="' + (est.error ? "error" : "estado") + '" role="' + (est.error ? "alert" : "status") + '">' + esc(est.msg) + "</p>" : "") +
-        '<label class="campo"><span>O pega aquí el texto de una copia</span><textarea class="area baja" id="texto-copia" aria-label="Texto de la copia" autocomplete="off" spellcheck="false"></textarea></label><div class="botones"><button class="btn" data-a="importarTexto">Importar el texto</button></div></section>';
+        (App.copiaSola.puede() ? "<div>" + sw("copiaAuto", true, "Copia semanal automática") + '</div><p class="peq-txt">Al abrir la app, si llevas una semana sin copia, la guarda en ' + App.copiaSola.donde + ".</p>" : '<p class="peq-txt">Si llevas una semana sin copia, la app te lo recuerda en «Hoy» con el archivo listo.' + (IOS() ? " El iPhone no deja que se guarde sola: tienes que tocar tú." : "") + "</p>") +
+        '<p class="peq-txt">El archivo lleva ' + (App.AB ? "tu rutina, tus entrenos, tu peso y medidas" : "tu plan y sus cambios, tus entrenos, tu peso y medidas, tu dieta, tus objetivos y tus respuestas de salud") + ". No lleva tus fotos: guárdalas aparte. Tampoco lleva contraseña, así que déjalo donde solo lo veas tú.</p>" +
+        '<details class="pliegue" data-pliegue="copia"' + (App.abierto("copia") ? " open" : "") + '><summary><h2>Otras formas de guardarla</h2></summary><div class="botones"><button class="btn" data-a="copiarTexto">Copiar como texto</button>' + (puedeCompartir() && !IOS() ? '<button class="btn" data-a="compartir">Compartir archivo</button>' : "") + "</div>" +
+        '<label class="campo"><span>Pega aquí el texto que copiaste</span><textarea class="area baja" id="texto-copia" aria-label="Texto de la copia" autocomplete="off" spellcheck="false"></textarea></label><div class="botones"><button class="btn" data-a="importarTexto">Recuperar del texto</button></div></details></section>';
 
       h += '<section class="bloque"><h2>Instalar en el móvil</h2>' + (App.instalada() ? "<p>La app ya está instalada en este móvil.</p>"
         : (App.ui.instalar ? '<div class="botones"><button class="btn pri" data-a="instalar">Instalar la app</button></div>' : "") +
@@ -3456,27 +3492,36 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
         (!App.AB && (Object.keys(st.edits).length || Object.keys(st.descansos).length) ? '<p class="peq-txt">Restaurar deshace tus cambios de ejercicios, series y descansos. Los nombres que hayas cambiado se quedan como están.</p>' : "") + "</section>";
 
       h += '<section class="bloque"><h2>Tus datos</h2><p class="peq-txt">' + App.plural(st.sesiones.length, "entreno", "entrenos") + ", " + App.plural(st.peso.length, "registro de peso", "registros de peso") + " y " + App.plural(st.medidas.length, "de medidas", "de medidas") +
-        '. Nada sale de este móvil si no exportas una copia.</p><div class="botones"><button class="btn" data-a="borrarTodo">Borrar todos los datos</button></div></section>';
+        '. Nada de lo que apuntas sale de este móvil si tú no lo exportas o lo compartes.</p><div class="botones"><button class="btn" data-a="borrarTodo">Borrar todos los datos</button></div></section>';
       h += App.pieMas();
       return h;
     }
   };
-  const estado = (msg, error) => { App.ui.estadoCopia = { msg, error: !!error }; App.pintar({ quieto: true }); };
-  const nombreCopia = () => App.corto() + "-" + App.hoy() + ".json";
+  const estado = (msg, error) => { const enMas = App.ruta().n === "mas"; App.ui.estadoCopia = enMas ? { msg, error: !!error } : null; App.pintar({ quieto: true }); if (!enMas) App.aviso(msg); };
+  const nombreCopia = () => App.corto() + "-rutina-" + App.hoy() + ".json";
   const textoCopia = () => JSON.stringify(M.exportar(S(), App.hoy()));
-  const copiaHecha = () => { App.aj().copia = App.hoy(); App.guardar(); };
+  const copiaHecha = () => { App.aj().copia = App.hoy(); App.aj().copiaH = huella(); App.guardar(); };
+  /* iPhone: la hoja de compartir, que trae «Guardar en Archivos». En lo demás, descarga directa */
   App.acciones.exportar = () => {
     App.asentar();
-    const url = URL.createObjectURL(new Blob([textoCopia()], { type: "application/json" })), a = document.createElement("a");
-    a.href = url; a.download = nombreCopia();
+    if (IOS() && puedeCompartir()) navigator.share({ files: [new File([textoCopia()], nombreCopia(), { type: "application/json" })] })
+      .then(() => { copiaHecha(); estado("Rutina exportada. Comprueba que está en Archivos o donde la hayas enviado."); }).catch((e) => { if (!e || e.name !== "AbortError") descarga(); });
+    else descarga();
+  };
+  const baja = (nombre, texto) => {
+    const url = URL.createObjectURL(new Blob([texto], { type: "application/json" })), a = document.createElement("a");
+    a.href = url; a.download = nombre;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 20000);
+  };
+  const descarga = () => {
+    baja(nombreCopia(), textoCopia());
     copiaHecha();
-    estado("Copia descargada: " + nombreCopia() + ". Guárdala fuera del móvil (correo, Drive o iCloud).");
+    estado("Rutina exportada en Descargas: " + nombreCopia() + ". Guarda otra fuera del móvil, en tu correo, Drive o iCloud.");
   };
   App.acciones.compartir = () => {
     App.asentar();
-    navigator.share({ files: [new File([textoCopia()], nombreCopia(), { type: "application/json" })], title: "Copia de mis entrenos" }).then(() => { copiaHecha(); estado("Copia compartida."); }).catch(() => {});
+    navigator.share({ files: [new File([textoCopia()], nombreCopia(), { type: "application/json" })], title: "Mi rutina" }).then(() => { copiaHecha(); estado("Rutina compartida."); }).catch(() => {});
   };
   App.acciones.copiarTexto = () => {
     App.asentar();
@@ -3484,16 +3529,32 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
     (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { copiaHecha(); estado("Copia en el portapapeles. Pégala en una nota o envíatela por mensaje."); })
       .catch(() => { const a = $("#texto-copia"); if (a) { a.value = t; a.select(); } estado("No se ha podido copiar sola. El texto está en el cuadro de abajo: selecciónalo y cópialo."); });
   };
-  function importar(texto) {
+  App.copiaHecha = copiaHecha;
+  function importar(texto, conPlan) {
     let datos;
-    try { datos = JSON.parse(texto); } catch (e) { estado("Eso no es una copia de esta app. Comprueba que has pegado el texto completo.", true); return; }
+    try { datos = JSON.parse(texto); } catch (e) { estado("Eso no es una rutina de esta app. Elige el archivo que exportaste o pega el texto completo.", true); return; }
     try {
-      const r = M.importar(S(), datos, PLAN), c = r.resumen;
+      const r = M.importar(S(), datos, PLAN, conPlan === true), c = r.resumen;
+      if (r.otroPlan) { preguntaPlan(texto); return; }
+      importa(r, c, datos);
+    } catch (e) {
+      estado(e && e.message === "perfil" ? "Este archivo es de otra persona y no se ha importado." : "Eso no es un archivo de esta app y no se ha importado.", true);
+    }
+  }
+  /* aquí ya hay entrenos y el archivo trae otro plan: se juntan los entrenos y la persona elige con qué plan sigue */
+  function preguntaPlan(texto) {
+    App.ui.copiaTxt = texto;
+    App.dialogo('<div class="dlg-c"><h2>¿Con qué plan sigues?</h2><p>El archivo trae un plan distinto del que tienes ahora. Los entrenos de los dos se juntan y no se pierde ninguno.</p><div class="botones"><button class="btn pri" data-a="planCopia">El plan del archivo</button><button class="btn" data-a="planAqui">El plan de ahora</button><button class="btn plano" data-a="cerrarDlg">Cancelar</button></div></div>');
+  }
+  App.acciones.planCopia = () => { App.cerrarDialogo(); importar(App.ui.copiaTxt, true); };
+  App.acciones.planAqui = () => { const datos = JSON.parse(App.ui.copiaTxt), r = M.importar(S(), datos, PLAN); App.cerrarDialogo(); importa(r, r.resumen, datos); };
+  function importa(r, c, datos) {
       App.S = r.estado;
       if (App.S.doce) App.montaPlan(App.S.doce);
+      if (/^\d{4}-\d\d-\d\d$/.test(datos.exportado || "") && datos.exportado > (App.ajuste("copia", ""))) { App.aj().copia = datos.exportado; delete App.aj().copiaH; }
       App.guardar();
       App.aplicarAspecto();
-      if (App.ruta().n === "empezar" && App.S.doce) { App.ui.q = null; App.ir("#/hoy"); App.aviso("Copia recuperada"); return; }
+      if (App.ruta().n === "empezar" && App.S.doce) { App.ui.q = null; App.ir("#/hoy"); App.aviso("Rutina recuperada: semana " + App.S.sem + " y " + App.plural(App.S.sesiones.length, "entreno", "entrenos") + "."); return; }
       const partes = [];
       if (c.sesiones) partes.push(App.plural(c.sesiones, "entreno", "entrenos"));
       if (c.peso) partes.push(App.plural(c.peso, "peso", "pesos"));
@@ -3502,16 +3563,13 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
       if (c.nombres) partes.push(App.plural(c.nombres, "nombre cambiado", "nombres cambiados"));
       if (c.descansos) partes.push(App.plural(c.descansos, "descanso", "descansos"));
       if (c.dias) partes.push(App.plural(c.dias, "día del plan editado", "días del plan editados"));
-      estado(partes.length ? "Importado: " + App.enLista(partes) + "." : "La copia no traía nada nuevo.");
-    } catch (e) {
-      estado(e && e.message === "perfil" ? "Esta copia es de otra persona y no se ha importado." : "Eso no es una copia de esta app y no se ha importado.", true);
-    }
+      estado(partes.length ? "Recuperado: " + App.enLista(partes) + "." : "Rutina al día: el archivo no traía entrenos ni medidas nuevas.");
   }
   App.acciones.importarTexto = () => { const a = $("#texto-copia"); if (a && a.value.trim()) importar(a.value); else estado("Pega primero el texto de la copia.", true); };
   App.entradas.importarArchivo = (el, fin) => {
     if (!fin || !el.files || !el.files[0]) return;
     const f = el.files[0];
-    (f.text ? f.text() : new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = mal; r.readAsText(f); })).then(importar).catch(() => estado("No se ha podido leer el archivo.", true));
+    (f.text ? f.text() : new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = mal; r.readAsText(f); })).then((t) => { el.value = ""; importar(t); }).catch(() => estado("No se ha podido leer el archivo.", true));
   };
   App.acciones.instalar = () => { const ev = App.ui.instalar; if (!ev) return; ev.prompt(); (ev.userChoice || Promise.resolve()).then(() => { App.ui.instalar = null; App.pintar({ quieto: true }); }); };
   /* autor y origen de las fotos del estilo: la licencia CC BY pide citarlos donde se usan */
@@ -3554,7 +3612,7 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
     App.ir("#/hoy");
   });
   App.acciones.planOriginal = () => App.conDeshacer("Plan restaurado", () => { App.S.edits = {}; App.S.descansos = {}; });
-  App.acciones.borrarTodo = () => App.confirmar("Borrar todos los datos", "Se borran de este móvil todos tus entrenos, pesos, medidas, fotos, analíticas y ajustes. Si no tienes una copia exportada, no se pueden recuperar.", "Sí, borrar todo", () => {
+  App.acciones.borrarTodo = () => App.confirmar("Borrar todos los datos", "Se borran de este móvil todos tus entrenos, pesos, medidas, fotos, analíticas y ajustes. Si no has exportado tu rutina, no se pueden recuperar, y nosotros no tenemos copia.", "Sí, borrar todo", () => {
     try { localStorage.removeItem(App.CLAVE); } catch (e) { /* nada que borrar */ }
     App.fotos.vacia();
     App.S = M.estadoInicial(PLAN, App.hoy());
@@ -3618,19 +3676,19 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
   App.vistas.dolor = { tab: "mas", pinta: () => App.volver(S().doce ? "#/mas" : "#/empezar", ["#/hoy", "#/mas", "#/aviso", "#/s/", "#/ficha"]) + '<header class="cab"><h1>Si algo te duele</h1><p class="sub">No hay premio por aguantar.</p></header><section class="bloque aviso-bloque"><h2>Llama al 112</h2><p>Si tienes dolor o presión en el pecho, falta de aire que no se va al parar, desmayo, debilidad de repente en un lado del cuerpo o dificultad para hablar.</p></section><section class="bloque"><h2>Ahora mismo</h2><ol class="pasos"><li>Para la serie y suelta el peso con cuidado.</li><li>No pruebes otra vez «a ver si se pasa» con el mismo peso.</li><li>Si el dolor sigue en reposo, termina por hoy.</li></ol></section><section class="bloque"><h2>Si solo duele en un ejercicio</h2><p>En la sesión, abre las opciones de ese ejercicio y cámbialo por otro que trabaje lo mismo sin molestarte. También puedes quitarlo ese día. ' + (App.AB ? "Tu rutina" : "El plan") + ' sigue igual.</p></section><section class="bloque"><h2>Agujetas o lesión</h2><p>Las agujetas suelen notarse en todo el músculo, aparecen al día siguiente y se van en unos días. Un pinchazo, un dolor en la articulación o uno que va a más no son agujetas.</p></section><section class="bloque"><h2>Pide cita</h2><ul class="puntos"><li>Si hay hinchazón, un golpe fuerte, un chasquido o no puedes apoyar o mover la zona.</li><li>Si notas hormigueo o pérdida de fuerza.</li><li>Si duele por la noche o sigue igual después de una semana.</li></ul><p class="peq-txt">Son criterios prácticos de prudencia, no un diagnóstico. Ante la duda, pregunta a tu médico o a un fisioterapeuta.</p></section>' };
   App.vistas.legal = { tab: "mas", pinta() { const v = window.DOCE_VENDEDOR; const b = (t, x) => '<section class="bloque"><h2>' + t + "</h2>" + x + "</section>";
     return App.volver(S().doce ? "#/mas" : "#/empezar", ["#/mas", "#/aviso"]) + '<header class="cab"><h1>Legal y privacidad</h1></header>' +
-      b("Tus datos", "<p>Lo que escribes y las fotos se guardan solo en este dispositivo. La app no tiene cuenta, no lleva publicidad ni medición y no nos envía nada, tampoco tus datos de salud.</p><p>Sales de la app cuando tocas un estudio o un vídeo: esas webs, como YouTube, tienen su propia política. Si exportas una copia o compartes una foto, tú eliges dónde va.</p>" + (window.DOCE_WEB ? "<p>Al cargar la app desde internet, el servidor" + (GR && window.DOCE_ALOJA ? " que la aloja, " + esc(window.DOCE_ALOJA) + "," : "") + " recibe tu dirección IP, como con cualquier web. Lo que apuntas no va en esa petición.</p>" + (GR ? "<p>No usamos cookies. Lo guardado en tu navegador sirve solo para que la app funcione. Puedes reclamar ante la Agencia Española de Protección de Datos.</p>" : "") : "") + '<p>Para borrarlo todo, ve a «Más» y toca «Borrar todos los datos». Nosotros no podemos verlo ni recuperarlo.</p>') +
+      b("Tus datos", "<p>No almacenamos ningún dato tuyo, ni contraseñas ni credenciales: la app no tiene cuenta y no te las pide. Lo que escribes y las fotos se guardan solo en este dispositivo. No lleva publicidad ni medición y no nos envía nada, tampoco tus datos de salud.</p><p>Por eso conservar tu plan y tus datos depende de ti. Protege tu móvil y exporta tu rutina de vez en cuando desde «Más». Si se borra la app o pierdes el móvil, no podemos recuperarla. Esto no limita los derechos que te da la ley ni nuestra responsabilidad si la app falla.</p><p>Sales de la app cuando tocas un estudio o un vídeo: esas webs, como YouTube, tienen su propia política. Si exportas tu rutina o compartes una foto, tú eliges dónde va. El archivo lleva tus respuestas de salud y no tiene contraseña. En los móviles donde puede guardarse sola, la app crea uno en tu móvil cuando la abres y lleva una semana sin copia; lo apagas en «Más». Si tu móvil hace copias en la nube, pueden incluir los datos de la app, según tus ajustes. La voz de las meditaciones es la de tu móvil o navegador, y algunas la crean por internet a partir del texto de la meditación.</p>" + (window.DOCE_WEB ? "<p>Al cargar la app desde internet, el servidor" + (GR && window.DOCE_ALOJA ? " que la aloja, " + esc(window.DOCE_ALOJA) + "," : "") + " recibe tu dirección IP, como con cualquier web. Lo que apuntas no va en esa petición.</p>" + (GR ? "<p>No usamos cookies. Lo guardado en tu navegador sirve solo para que la app funcione. Puedes reclamar ante la Agencia Española de Protección de Datos.</p>" : "") : "") + '<p>Para borrarlo todo, ve a «Más» y toca «Borrar todos los datos». Nosotros no podemos verlo ni recuperarlo.</p>') +
       b(GR ? "Quién ofrece la app" : "Quién la vende", v ? "<p>" + esc(v) + "</p>" : GR ? "<p>Versión de prueba, sin abrir al público. Aquí irán el nombre, el NIF, el domicilio y el correo de quien la ofrece.</p>" : '<p>Esto es un prototipo que aún no está a la venta. Aquí irán el nombre, el NIF, el domicilio y el correo del vendedor.</p>') +
       (GR ? b("Es gratis", "<p>No se paga nada, no lleva publicidad y no pide cuenta ni correo.</p>") : "") +
       b("Quién elabora los planes", window.DOCE_PROFESIONAL ? "<p>" + esc(window.DOCE_PROFESIONAL) + "</p>" : GR ? "<p>Los calcula un programa con tus respuestas. Ningún profesional del deporte ni de la nutrición los ha revisado. Enséñaselos a uno antes de empezar.</p>" : "<p>Aquí irán el nombre y la titulación del profesional del deporte que revise los planes. Todavía no los ha revisado ninguno.</p>") +
       b("Qué es y qué no es", "<p>Un programa de bienestar general para mayores de 18 años sanos. No es un producto sanitario ni un servicio de entrenador, médico o dietista-nutricionista.</p>" + App.enlace("#/aviso", "Aviso de salud", "Léelo antes de empezar")) +
-      b(GR ? "Uso" : "Tu licencia", GR ? "<p>Puedes usarla para ti, en tus dispositivos. No se puede revender ni publicar como propia. Si deja de estar en internet, la que tengas instalada puede seguir funcionando, pero haz copias de seguridad.</p>" : "<p>Puedes usar el pack para ti, en tus dispositivos. No se puede revender ni publicar.</p>") +
+      b(GR ? "Uso" : "Tu licencia", GR ? "<p>Puedes usarla para ti, en tus dispositivos. No se puede revender ni publicar como propia. Si deja de estar en internet, la que tengas instalada puede seguir funcionando, pero exporta tu rutina.</p>" : "<p>Puedes usar el pack para ti, en tus dispositivos. No se puede revender ni publicar.</p>") +
       b("De otros", '<p>Letras Big Shoulders Display y Figtree, con licencia SIL Open Font 1.1.' + (window.DOCE_POSE ? " Detección de postura MediaPipe, de Google, con licencia Apache 2.0." : "") + " Fotos con licencia CC BY 2.0, retocadas en color; sus autores están en «Más», al final de «Aspecto».</p><p>Los vídeos son de sus autores: solo los enlazamos y no tienen relación con esta app. Las marcas que se nombran son de sus dueños.</p>"); } };
   App.vistas.empezar = {
     tabs: false,
     pinta() {
       const q = borrador(), p = PASOS[q.i], editando = !!S().doce;
-      if (q.i < 0) return '<div class="bienvenida"><img src="' + esc(App.foto("portada")) + '" alt="">' + '<div class="bv-txt">' + App.escalera(12, -1, "sube") + App.rotulo() + "<p>Doce semanas de entreno calculadas con tus respuestas, a partir de estudios y no de modas.</p>" +
-        App.enRed() + '<button class="btn pri ancho" data-a="qIr" data-i2="0">Crear mi plan</button><label class="btn plano ancho">Ya tengo una copia<input class="solo-lector" type="file" accept=".json,application/json,text/plain" data-i="importarArchivo"></label>' + App.antesInstala() + '<p class="peq-txt bv-leg"><a href="#/aviso">Aviso de salud</a> <a href="#/legal">Legal y privacidad</a></p></div></div>';
+      if (q.i < 0) return '<div class="bienvenida"><img src="' + esc(App.foto("portada")) + '" alt="">' + '<div class="bv-txt">' + App.escalera(12, -1, "sube") + App.rotulo() + "<p>Doce semanas de entreno calculadas con tus respuestas, a partir de estudios y no de modas.</p>" + '<p class="peq-txt">Sin cuenta ni contraseña. No guardamos ningún dato tuyo: todo se queda en tu móvil, y la copia la guardas tú.</p>' +
+        App.enRed() + '<button class="btn pri ancho" data-a="qIr" data-i2="0">Crear mi plan</button><label class="btn plano ancho">Recuperar mi rutina<input class="solo-lector" type="file" accept="' + App.ACEPTA + '" data-i="importarArchivo"></label>' + App.antesInstala() + '<p class="peq-txt bv-leg"><a href="#/aviso">Aviso de salud</a> <a href="#/legal">Legal y privacidad</a></p></div></div>';
       if (q.i >= PASOS.length) {
         const P = window.Doce.crearPlan(q.v, F), v = P.variantes[0], ej = v.dias.reduce((a, d) => a + P.rutinas[0].dias[d].ejercicios.length, 0);
         return '<div class="listo">' + App.escalera(12, -1, "sube") + "<h1>" + esc(q.v.nombre ? q.v.nombre + ", tu plan está listo" : "Tu plan está listo") + '</h1><p class="sub">' + esc(P.objetivo) + "</p>" +
@@ -4220,7 +4278,7 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
       return App.volver("#/progreso", ["#/progreso", "#/estado", "#/bienestar", "#/cuerpo"]) + '<header class="cab"><h1>Fotos de progreso</h1><p class="sub">Haz una cuando te apetezca y compárala con la anterior.</p></header>' +
         '<div class="pildoras" role="group" aria-label="Vista">' + Object.keys(VISTA).map((k) => '<button class="pildora" data-a="fotoVista" data-v="' + k + '" aria-pressed="' + (k === v) + '"><b>' + VISTA[k] + "</b></button>").join("") + "</div>" +
         '<div class="botones"><label class="btn pri">' + I.mas + 'Añadir foto<input class="solo-lector" type="file" accept="image/*" data-i="fotoCuerpo"></label></div><div id="fotos" aria-live="polite"><p class="peq-txt">Cargando…</p></div>' +
-        '<p class="peq-txt">Mismo sitio, misma luz y misma distancia: así el cambio que ves es tuyo y no de la foto. Tus fotos se quedan en este móvil, sin subirse a ningún sitio, y no van en la copia de seguridad. Guarda aparte las que quieras conservar.</p>' + (App.AB ? "" : enlace("#/foco", "Músculos que quieres mejorar", "Marca lo que te falla y lo que va sobrado"));
+        '<p class="peq-txt">Mismo sitio, misma luz y misma distancia: así el cambio que ves es tuyo y no de la foto. Tus fotos se quedan en este móvil, sin subirse a ningún sitio, y no van en el archivo de «Exportar rutina». Guarda aparte las que quieras conservar.</p>' + (App.AB ? "" : enlace("#/foco", "Músculos que quieres mejorar", "Marca lo que te falla y lo que va sobrado"));
     },
     lista: async () => {
       suelta(); const v = App.ui.fotoVista || "frente", caja = $("#fotos"); let L;
