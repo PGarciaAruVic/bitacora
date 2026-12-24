@@ -4,6 +4,7 @@ const WEB = !window.claude && /^https?:$/.test(location.protocol) && !!document.
 const UA = navigator.userAgent, IOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1), DROID = /Android/.test(UA);
 const ENRED = /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview/i.test(UA); // dentro de una red social no se instala y lo apuntado se pierde
 const puesta = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const MOVIL = WEB && (IOS || DROID);
 let pideInst = null, hayNueva = false, guardaFija = 0;
 /* El gesto de volver del móvil hace lo mismo que la flecha: cada pantalla es una entrada del historial que recuerda la de antes (ant). */
 const TRANSITO = ['alta', 'sim', 'listo', 'arma', 'foto']; // pantallas que no se pueden recuperar solas
@@ -39,9 +40,10 @@ function instala(antes) { // cómo ponerla en la pantalla de inicio
   if (!WEB || puesta()) return '';
   if (ENRED) return `<section class="caja"><h2>Ábrela en ${IOS ? 'Safari' : 'Chrome'}</h2><p>Estás dentro de otra app y aquí no se guarda bien lo que apuntes. Toca los tres puntos de arriba y elige abrir en el navegador, o copia el enlace y pégalo en ${IOS ? 'Safari' : 'Chrome'}.</p>${btn('copiaE', 'Copiar el enlace', 'w')}</section>`;
   const t = antes ? 'Instálala antes de empezar' : 'Instálala en este dispositivo', av = IOS ? `<p>La app instalada guarda sus datos aparte de Safari.${antes ? '' : ' Si ya has empezado aquí, guarda una copia en Ajustes y recupérala en la app instalada.'}</p>` : '';
-  if (pideInst) return `<section class="caja"><h2>${t}</h2><p>Se abre a pantalla completa y funciona sin conexión.</p>${btn('instala', 'Instalar la app', antes ? 'w' : 'p w')}</section>`;
+  if (pideInst) return `<section class="caja"><h2>${t}</h2><p>Se abre a pantalla completa y funciona sin conexión.</p>${btn('instala', 'Instalar la app', antes && !MOVIL ? 'w' : 'p w')}</section>`;
   return IOS || DROID ? `<section class="caja"><h2>${t}</h2>${pasosI(IOS && !/CriOS|FxiOS|EdgiOS|OPT\//.test(UA) ? PINST.ios.slice(1) : PINST[IOS ? 'ios' : 'droid'])}${av}</section>` : '';
 }
+const qr = () => (WEB && !MOVIL && !puesta() ? '<section class="caja qr"><img src="./qr.svg" width="132" height="132" alt="Código QR con la dirección de la app"><div><h2>Ábrela en el móvil</h2><p>Apunta al código con la cámara.</p></div></section>' : '');
 const nueva = () => (hayNueva ? `<section class="caja"><h2>Hay una versión nueva</h2><p>Tus datos no se tocan.</p>${btn('recarga', 'Actualizar', 'p w')}</section>` : '');
 const video = (id, t, c = '') => (WEB ? `<div class="yt">${btn('yt', `▶ ${t}${c ? ', ' + c : ''}`, 'p w', id)}</div>` : enlace(yt(id), t + (c ? ', ' + c : ''), 'b p w'));
 const sinRed = () => (!WEB ? '' : `<section class="c"><h2>Sin conexión</h2><p>La app funciona sin internet, salvo los vídeos. La corrección de postura baja 20 MB la primera vez que la usas; si quieres, bájala ahora.</p>${btn('poseBaja', 'Bajar la corrección de postura', 'w', '', 'id="pb"')}</section>`);
@@ -53,7 +55,7 @@ V.legal = () => volver() + `<h1 tabindex="-1">Legal y privacidad</h1>
   <section class="c"><h2>Quién la ofrece</h2><p>Versión de prueba gratuita, sin abrir al público. Aquí irán el nombre, el NIF, el domicilio y el correo de quien la ofrece.</p></section>
   <section class="c"><h2>Qué es y qué no es</h2><p>Un apoyo para practicar karate Shito-ryu en casa, para mayores de 18 años. No sustituye a un sensei ni da grados: el cinturón lo concede tu club o el tribunal de la Federación. Ningún instructor ha revisado todavía sus textos y dibujos.</p></section>
   <section class="c"><h2>Uso</h2><p>Puedes usarla para ti, en tus dispositivos. No se puede revender ni publicar como propia.</p></section>
-  <section class="c"><h2>De otros</h2><p>Letras Dela Gothic One y Zen Kaku Gothic New, con licencia SIL Open Font 1.1. Detección de postura MediaPipe, de Google, con licencia Apache 2.0. Los vídeos son de sus autores y no tienen relación con esta app.</p>${WEB ? enlace('./LICENCIAS.txt', 'Leer las licencias') : ''}</section>`;
+  <section class="c"><h2>De otros</h2><p>Letras Dela Gothic One y Zen Kaku Gothic New, con licencia SIL Open Font 1.1. Detección de postura MediaPipe, de Google, con licencia Apache 2.0. Los vídeos son de sus autores, no tienen relación con esta app y pueden llevar anuncios de YouTube.</p>${WEB ? enlace('./LICENCIAS.txt', 'Leer las licencias') : ''}</section>`;
 Object.assign(A, {
   async instala() { const e = pideInst; if (!e) return; pideInst = null; e.prompt(); try { await e.userChoice; } catch (x) { /* cerrado */ } render(); },
   recarga() { location.reload(); },
