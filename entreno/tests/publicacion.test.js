@@ -16,7 +16,8 @@ const planDe = (perfil) => { const w = {}; new Function("window", leer("planes",
 for (const perfil of PERFILES) {
   test(`${perfil}: el service worker guarda todo lo que la página carga, para abrir sin conexión`, () => {
     const html = leer(perfil, "index.html"), guardados = new Set(archivos(perfil));
-    const pedidos = Array.from(html.matchAll(/(?:src|href)="(\.[^"#]+)"/g), (m) => m[1]).concat(urlsCss(html));
+    /* las pantallas de arranque no: solo las pide el iPhone, una vez, al añadir la app a la pantalla de inicio */
+    const pedidos = Array.from(html.replace(/<link rel="apple-touch-startup-image"[^>]*>/g, "").matchAll(/(?:src|href)="(\.[^"#]+)"/g), (m) => m[1]).concat(urlsCss(html));
     assert.ok(pedidos.length >= 16, "pocos archivos encontrados: " + pedidos.length);
     pedidos.forEach((u) => assert.ok(guardados.has(u), `falta ${u} en la lista de ${perfil}/sw.js`));
   });
@@ -64,6 +65,22 @@ for (const perfil of PERFILES) {
     assert.deepEqual([m.start_url, m.scope, m.display], ["./", "./", "standalone"]);
     assert.ok(m.icons.some((i) => i.sizes === "192x192") && m.icons.some((i) => i.sizes === "512x512") && m.icons.some((i) => i.purpose === "maskable"));
     m.icons.forEach((i) => assert.ok(fs.existsSync(path.join(RAIZ, perfil, i.src)), "falta el icono " + i.src));
+  });
+
+  test(`${perfil}: en el iPhone, la pantalla de arranque es del color de la app y mide justo lo que cada modelo`, () => {
+    /* sin ella, iOS enseña una pantalla blanca hasta que la página se pinta; si no mide lo exacto, no la usa */
+    const fondo = JSON.parse(leer(perfil, "manifest.webmanifest")).background_color, medidas = new Set();
+    for (const [, media, href] of leer(perfil, "index.html").matchAll(/<link rel="apple-touch-startup-image" media="([^"]+)" href="([^"]+)">/g)) {
+      const [ancho, alto, k] = ["device-width: (\\d+)px", "device-height: (\\d+)px", "device-pixel-ratio: (\\d)"].map((x) => Number(media.match(new RegExp(x))[1]));
+      const png = fs.readFileSync(path.join(RAIZ, perfil, href));
+      assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [ancho * k, alto * k], href);
+      assert.equal(png[25], 3, href + " debería ir con paleta, para que pese poco");
+      const paleta = png.subarray(png.indexOf("PLTE") + 4), c = (i) => "#" + paleta.subarray(i * 3, i * 3 + 3).toString("hex").toUpperCase();
+      assert.equal(c(0), fondo, href + ": el primer color de la paleta es el del fondo");
+      medidas.add([ancho, alto, k].join("×"));
+    }
+    /* iPhone 8 y SE, 8 Plus, X a 17 y Air: todos los que admiten iOS 16 o posterior */
+    ["375×667×2", "414×736×3", "375×812×3", "414×896×2", "414×896×3", "390×844×3", "393×852×3", "402×874×3", "420×912×3", "428×926×3", "430×932×3", "440×956×3"].forEach((x) => assert.ok(medidas.has(x), "falta la de " + x));
   });
 
   test(`${perfil}: la página no pide nada a otros servidores y no se indexa`, () => {
@@ -145,4 +162,9 @@ test("la hoja de estilos y el código no cargan nada de fuera", () => {
 test("el service worker de Bitácora no borra lo guardado por las apps de entreno", () => {
   const raiz = fs.readFileSync(path.join(RAIZ, "..", "sw.js"), "utf8");
   assert.match(raiz, /k\.startsWith\("bitacora-"\) && k !== CACHE/);
+});
+
+test("en una pestaña de Safari, las portadas no cambian de alto cuando la barra de direcciones se esconde", () => {
+  /* dvh sigue a la barra y empuja todo lo de debajo mientras se desliza; svh no se mueve */
+  ["tema-disciplina.css", "tema-winter.css"].forEach((f) => assert.doesNotMatch(leer(f), /\ddvh/, f));
 });

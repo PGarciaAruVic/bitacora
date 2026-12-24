@@ -1,6 +1,6 @@
 /* Apps de entreno · estilo «Winter arc».
    Alta montaña: azul de nieve en sombra, blanco de nieve al sol y gente diminuta al pie de paredes enormes.
-   La portada es un fondo de pantalla: la montaña entera, la marca propia en medio y las doce semanas como huellas en la nieve. Títulos en Saira. */
+   La portada es un fondo de pantalla: la montaña entera, la marca propia en medio y, abajo, una ladera de nieve al sol con las doce semanas como huellas. Títulos en Saira. */
 
 @font-face { font-family: "Saira"; font-weight: 500; font-style: normal; font-display: swap; src: url("fonts/saira-latin-500-normal.woff2") format("woff2"); }
 @font-face { font-family: "Saira"; font-weight: 600; font-style: normal; font-display: swap; src: url("fonts/saira-latin-600-normal.woff2") format("woff2"); }
@@ -11,15 +11,15 @@
   color-scheme: light;
   --pagina: #E9EEF6; --hoja: #FAFCFF; --tinta: #12213D; --tinta2: #4C5D7C; --borde: #7284A3; --regla: #CBD6E6;
   --acero: #182B50; --sobre-acero: #F2F6FC; --velo: rgba(14, 26, 50, 0.6);
-  --acento: #1D3A6E; --sobre-acento: #FFFFFF; --acento-tinta: #1D3A6E;
+  --firme: #1D3A6E; --acento: var(--firme); --sobre-acento: #FFFFFF; --acento-tinta: var(--firme);
   --titulo: "Saira", "Avenir Next", "Segoe UI", system-ui, sans-serif; --cond: var(--titulo);
   --raya: #9DB0CC; --r1: 8px; --r2: 10px;
-  /* encima de las fotos siempre es sombra de montaña, también con el tema claro */
+  /* encima de las fotos siempre es sombra de montaña, también con el tema claro; encima de la nieve de la portada, --firme, también con el oscuro */
   --noche: #14254A; --nieve: #F4F8FE; --nieve2: #C6D3E8; --luz: #F2F6FC;
 }
-:root[data-estilo="winter"][data-acento="hielo"] { --acento: #1D5B93; --acento-tinta: #1D5B93; --luz: #9ACBF7; }
-:root[data-estilo="winter"][data-acento="aurora"] { --acento: #0E6B57; --acento-tinta: #0E6B57; --luz: #7FE0C3; }
-:root[data-estilo="winter"][data-acento="brasa"] { --acento: #AF410F; --acento-tinta: #AF410F; --luz: #FF9166; }
+:root[data-estilo="winter"][data-acento="hielo"] { --firme: #1D5B93; --luz: #9ACBF7; }
+:root[data-estilo="winter"][data-acento="aurora"] { --firme: #0E6B57; --luz: #7FE0C3; }
+:root[data-estilo="winter"][data-acento="brasa"] { --firme: #AF410F; --luz: #FF9166; }
 :root[data-estilo="winter"][data-tema="oscuro"] {
   color-scheme: dark;
   --pagina: #14254A; --hoja: #1C3160; --tinta: #F4F8FE; --tinta2: #B7C6DF; --borde: #8297BE; --regla: #2F4778;
@@ -56,12 +56,13 @@
 :root[data-estilo="winter"] .nota-sem { border-left-color: var(--acento-tinta); }
 :root[data-estilo="winter"] .dlg { border-radius: 18px 18px 0 0; }
 :root[data-estilo="winter"] .celda { border-radius: 6px 6px 0 0; background: color-mix(in srgb, var(--tinta) 6%, transparent); border-bottom-style: solid; border-bottom-width: 1.5px; }
+:root[data-estilo="winter"] .celda:focus-visible { outline: 2.5px solid var(--acento-tinta); outline-offset: -1px; }
 :root[data-estilo="winter"] .ej-pie { gap: 0; justify-content: space-between; }
 :root[data-estilo="winter"] .ej-pie .btn { padding: 0 4px; gap: 5px; }
 :root[data-estilo="winter"] .discos i { box-shadow: inset 0 0 0 1.5px var(--borde), inset 0 0 0 40px var(--c); }
 :root[data-estilo="winter"] .barra-sem .eje { fill: var(--borde); }
-/* el color del acento, acercado al del texto del reloj para que la línea se distinga de su fondo */
-:root[data-estilo="winter"] #descanso .reloj-avance { background: color-mix(in srgb, var(--luz) 40%, var(--sobre-acero)); }
+/* la línea que avanza, del color del texto del reloj y más floja que él */
+:root[data-estilo="winter"] #descanso .reloj-avance { background: var(--sobre-acero); opacity: 0.6; }
 @media (max-width: 374px) { :root[data-estilo="winter"] #descanso .reloj-r { visibility: hidden; } }
 
 /* ---------- cabeceras con foto ---------- */
@@ -69,48 +70,58 @@
 :root[data-estilo="winter"] .portada.alta { min-height: 330px; }
 :root[data-estilo="winter"] .portada-foto { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
 :root[data-estilo="winter"] .portada::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(20, 37, 74, 0) 30%, rgba(20, 37, 74, 0.55) 66%, rgba(20, 37, 74, 0.92) 100%); }
-/* con «Volver» encima, el cielo de arriba se oscurece para que se lea sobre cualquier foto */
-:root[data-estilo="winter"] .portada:has(.volver)::after { background: linear-gradient(180deg, rgba(20, 37, 74, 0.86) 0%, rgba(20, 37, 74, 0.7) 50px, rgba(20, 37, 74, 0.12) 96px, rgba(20, 37, 74, 0.6) 62%, rgba(20, 37, 74, 0.94) 100%); }
+/* con «Volver» encima se oscurece solo su esquina, para que se lea sobre cualquier foto sin apagar la nieve */
+:root[data-estilo="winter"] .portada:has(.volver)::after { background: radial-gradient(150px 74px at 40px calc(30px + env(safe-area-inset-top)), rgba(20, 37, 74, 0.8) 30%, rgba(20, 37, 74, 0)), linear-gradient(180deg, rgba(20, 37, 74, 0) 34%, rgba(20, 37, 74, 0.66) 66%, rgba(20, 37, 74, 0.92)); }
 :root[data-estilo="winter"] .portada .volver { position: absolute; top: calc(10px + env(safe-area-inset-top)); left: 16px; }
 :root[data-estilo="winter"] .portada .sub { color: var(--nieve2); }
 
 /* ---------- inicio: el fondo de pantalla ---------- */
-/* la foto acaba antes que la cabecera: debajo queda nieve en sombra lisa para las huellas y el botón */
-:root[data-estilo="winter"] .portada.inicio { --pie: 142px; min-height: clamp(424px, 72dvh, 660px); padding-bottom: 18px; justify-content: stretch; }
-:root[data-estilo="winter"] .portada.inicio .portada-foto { height: calc(100% - var(--pie) + 34px); object-position: 50% 74%; }
-:root[data-estilo="winter"] .portada.inicio::after { background: linear-gradient(180deg, rgba(20, 37, 74, 0) calc(100% - var(--pie) - 40px), var(--noche) calc(100% - var(--pie) + 33px)); }
+/* la pared en sombra acaba en una ladera de nieve al sol (--pie de alto), y encima de ella, en tinta azul, van las huellas, la semana y el botón.
+   Llena la pantalla salvo lo que ocupan las pestañas y el dato de la semana; svh, y no dvh, para que en Safari no cambie de alto al deslizar */
+:root[data-estilo="winter"] .portada.inicio { --pie: 158px; --tinta: var(--noche); --acento-tinta: var(--firme); min-height: clamp(424px, calc(100svh - 124px - env(safe-area-inset-bottom)), 780px); padding-bottom: 20px; justify-content: stretch; color: var(--noche); }
+:root[data-estilo="winter"] .portada.inicio:not(:has(.toca)) { --pie: 104px; }
+:root[data-estilo="winter"] .portada.inicio .portada-foto { height: calc(100% - var(--pie)); object-position: 50% 100%; }
+:root[data-estilo="winter"] .portada.inicio::after { inset: auto 0 0; height: calc(var(--pie) + 32px); background: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 190" preserveAspectRatio="none"%3E%3Cdefs%3E%3ClinearGradient id="a" x1="0" y1="0" x2="0" y2="1"%3E%3Cstop offset="0" stop-color="%23FFFFFF"/%3E%3Cstop offset=".5" stop-color="%23EEF2F9"/%3E%3Cstop offset="1" stop-color="%23D5DEEC"/%3E%3C/linearGradient%3E%3ClinearGradient id="b" x1="0" y1="0" x2="1" y2="0"%3E%3Cstop offset="0" stop-color="%239FB3D2"/%3E%3Cstop offset="1" stop-color="%239FB3D2" stop-opacity="0"/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d="M0 14C16 17 36 24 60 26C110 27 146 11 196 9C246 9 292 24 336 26C358 27 376 26 390 25V190H0Z" fill="url(%23a)"/%3E%3Cpath d="M0 36C30 36 60 31 96 24C74 38 34 47 0 50Z" fill="url(%23b)" opacity=".55"/%3E%3C/svg%3E') center / 100% 100% no-repeat; }
 :root[data-estilo="winter"] .portada.inicio .portada-txt { flex: 1; align-items: center; gap: 0; }
-:root[data-estilo="winter"] .marca { width: clamp(74px, 23vw, 100px); margin-top: auto; }
+:root[data-estilo="winter"] .marca { width: clamp(74px, 23vw, 100px); margin-top: auto; color: var(--nieve); }
 :root[data-estilo="winter"] .marca svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 1px 10px rgba(11, 20, 36, 0.45)); }
-:root[data-estilo="winter"] .saludo { margin: 10px 0 auto; padding-left: 0.3em; font: 600 clamp(15px, 4.6vw, 20px)/1 var(--titulo); text-transform: uppercase; letter-spacing: 0.3em; text-shadow: 0 1px 12px rgba(11, 20, 36, 0.6); }
+:root[data-estilo="winter"] .saludo { margin: 10px 0 auto; font: 600 clamp(21px, 6.6vw, 29px)/1 var(--titulo); text-transform: uppercase; letter-spacing: 0.02em; color: var(--nieve); text-shadow: 0 1px 12px rgba(11, 20, 36, 0.6); }
 :root[data-estilo="winter"] .inicio .paso { align-self: stretch; justify-content: space-between; margin-top: 0; }
 :root[data-estilo="winter"] .inicio .paso h1 { flex: 1; order: 1; text-align: center; font-size: clamp(19px, 8vw - 5px, 27px); letter-spacing: 0.03em; }
 :root[data-estilo="winter"] .inicio .paso .ico:last-child { order: 2; }
 :root[data-estilo="winter"] .inicio .ico.marco { border-color: transparent; background: none; }
-:root[data-estilo="winter"] .inicio .toca { margin-top: 12px; background: var(--luz); border-color: var(--luz); color: var(--noche); }
-/* las doce semanas, un rastro de huellas: las dadas en blanco, el montañero en la actual y una tienda en la de descarga */
+:root[data-estilo="winter"] .inicio .toca { margin-top: 12px; background: var(--firme); border-color: var(--firme); color: var(--nieve); }
+/* las doce semanas, un rastro de huellas: marcadas las dadas, el montañero con su sombra en la actual y una tienda en la de descarga */
 :root[data-estilo="winter"] .carril { display: flex; align-self: center; width: min(100%, 330px); height: 30px; align-items: flex-end; }
 :root[data-estilo="winter"] .carril i { position: relative; flex: 1; height: 12px; }
-:root[data-estilo="winter"] .carril i::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 5px; height: 11px; margin-left: -2.5px; border-radius: 3px 3px 2.5px 2.5px; background: linear-gradient(var(--nieve) 0 60%, transparent 60% 70%, var(--nieve) 70%); opacity: 0.36; transform: rotate(72deg); }
+:root[data-estilo="winter"] .carril i::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 5px; height: 11px; margin-left: -2.5px; border-radius: 3px 3px 2.5px 2.5px; background: linear-gradient(var(--noche) 0 60%, transparent 60% 70%, var(--noche) 70%); opacity: 0.3; transform: rotate(72deg); }
 :root[data-estilo="winter"] .carril i:nth-child(even)::after { bottom: 5px; }
 :root[data-estilo="winter"] .carril i.pasada::after { opacity: 1; }
-:root[data-estilo="winter"] .carril i.descarga::after { width: 15px; height: 12px; margin-left: -7.5px; bottom: 1px; border-radius: 0; background: var(--nieve); clip-path: polygon(50% 0, 100% 100%, 64% 100%, 50% 50%, 36% 100%, 0 100%); transform: none; }
-:root[data-estilo="winter"] .carril i.actual::after { width: 20px; height: 24px; margin-left: -10px; bottom: 2px; border-radius: 0; opacity: 1; background: var(--luz); clip-path: none; transform: none;
+:root[data-estilo="winter"] .carril i.descarga::after { width: 15px; height: 12px; margin-left: -7.5px; bottom: 1px; border-radius: 0; background: var(--noche); clip-path: polygon(50% 0, 100% 100%, 64% 100%, 50% 50%, 36% 100%, 0 100%); transform: none; }
+:root[data-estilo="winter"] .carril i.actual::after { width: 20px; height: 24px; margin-left: -10px; bottom: 2px; border-radius: 0; opacity: 1; background: var(--firme); clip-path: none; transform: none;
   -webkit-mask: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 24" fill="none" stroke="%23000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"%3E%3Ccircle cx="11.6" cy="3" r="2.3" fill="%23000" stroke="none"/%3E%3Cpath d="M10.6 7.4L9.2 13.8L12.2 17.4L11.6 22.6M9.2 13.8L7 18.2L4 22.4M10.8 8.2L13 11.2L16 11.6"/%3E%3Cpath d="M6.8 7.2L5.8 12.2" stroke-width="4.2"/%3E%3Cpath d="M16 9.8L18 22.8" stroke-width="1.3"/%3E%3C/svg%3E') center / contain no-repeat;
   mask: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 24" fill="none" stroke="%23000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"%3E%3Ccircle cx="11.6" cy="3" r="2.3" fill="%23000" stroke="none"/%3E%3Cpath d="M10.6 7.4L9.2 13.8L12.2 17.4L11.6 22.6M9.2 13.8L7 18.2L4 22.4M10.8 8.2L13 11.2L16 11.6"/%3E%3Cpath d="M6.8 7.2L5.8 12.2" stroke-width="4.2"/%3E%3Cpath d="M16 9.8L18 22.8" stroke-width="1.3"/%3E%3C/svg%3E') center / contain no-repeat; }
+:root[data-estilo="winter"] .carril i.actual::before { content: ""; position: absolute; left: calc(50% - 1px); bottom: 2px; width: 30px; height: 4px; border-radius: 50%; background: linear-gradient(90deg, rgba(20, 37, 74, 0.42), rgba(20, 37, 74, 0)); transform: rotate(-5deg); transform-origin: 0 50%; }
+/* apaisado: la portada cabe entera encima de las pestañas */
+@media (orientation: landscape) and (max-height: 480px) { :root[data-estilo="winter"] .portada.inicio { --pie: 150px; min-height: max(290px, calc(100svh - 58px - env(safe-area-inset-bottom))); padding-bottom: 14px; } :root[data-estilo="winter"] .portada.inicio .portada-foto { object-position: 50% 30%; } :root[data-estilo="winter"] .marca { width: 64px; } :root[data-estilo="winter"] .saludo { margin-top: 6px; font-size: 20px; } }
 @media (min-width: 620px) { :root[data-estilo="winter"] .portada { margin-left: -24px; margin-right: -24px; padding-left: 24px; padding-right: 24px; } }
 
 /* ---------- hoy: cada día, una pared ---------- */
-:root[data-estilo="winter"] .dias { border-top: 0; display: flex; flex-direction: column; gap: 10px; }
-:root[data-estilo="winter"] .dia.con-foto { position: relative; isolation: isolate; overflow: hidden; grid-template-columns: 1fr auto; align-items: end; min-height: 178px; padding: 14px; border: 0; border-radius: var(--r2); background: var(--noche); color: var(--nieve); --tinta: var(--nieve); --tinta2: #D3DEEF; --hoja: rgba(20, 37, 74, 0.55); --borde: rgba(244, 248, 254, 0.7); --acento-tinta: var(--luz); }
+/* en rejilla: dentro de una columna flexible, Safari de iOS 16 y 17 da a las tarjetas una fila altísima y el texto y el botón se quedan fuera (WebKit 272435) */
+:root[data-estilo="winter"] .dias { border-top: 0; display: grid; gap: 10px; counter-reset: dia; }
+:root[data-estilo="winter"] .dia.con-foto { position: relative; isolation: isolate; overflow: hidden; counter-increment: dia; grid-template-columns: 1fr auto; align-items: end; min-height: 184px; padding: 14px; border: 0; border-radius: var(--r2); background: var(--noche); color: var(--nieve); --tinta: var(--nieve); --tinta2: #D3DEEF; --hoja: rgba(20, 37, 74, 0.72); --borde: rgba(244, 248, 254, 0.7); --acento-tinta: var(--luz); }
 :root[data-estilo="winter"] .dia-foto { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
-:root[data-estilo="winter"] .dia.con-foto::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(20, 37, 74, 0.5), rgba(20, 37, 74, 0) 70%), linear-gradient(180deg, rgba(20, 37, 74, 0) 12%, rgba(20, 37, 74, 0.34) 52%, rgba(20, 37, 74, 0.72) 100%); }
-/* la sombra sube con el texto: por mucho que ocupe, siempre cae sobre oscuro */
-:root[data-estilo="winter"] .dia-txt { position: relative; }
-:root[data-estilo="winter"] .con-foto .dia-txt::before { content: ""; position: absolute; inset: -40px -14px -14px; z-index: -1; background: linear-gradient(180deg, rgba(20, 37, 74, 0), rgba(20, 37, 74, 0.66) 42px, rgba(20, 37, 74, 0.8)); -webkit-mask: linear-gradient(90deg, #000 62%, transparent); mask: linear-gradient(90deg, #000 62%, transparent); }
+:root[data-estilo="winter"] .dia-foto[src$="push.jpg"] { object-position: 50% 78%; }
+:root[data-estilo="winter"] .dia-foto[src$="opc.jpg"] { object-position: 50% 12%; }
+:root[data-estilo="winter"] .dia.con-foto::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(20, 37, 74, 0.3), rgba(20, 37, 74, 0) 46%); }
+/* la sombra va con el texto, a lo alto y a lo ancho: siempre cae sobre oscuro y el resto de la nieve se queda blanca */
+:root[data-estilo="winter"] .dia-txt { position: relative; justify-self: start; }
+:root[data-estilo="winter"] .con-foto .dia-txt::before { content: ""; position: absolute; inset: -44px -72px -14px -14px; z-index: -1; background: linear-gradient(0deg, rgba(20, 37, 74, 0.84), rgba(20, 37, 74, 0.74) calc(100% - 52px), rgba(20, 37, 74, 0)); -webkit-mask: linear-gradient(90deg, #000 calc(100% - 84px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 84px), transparent); }
+/* el número va delante del nombre; para el lector de pantalla no forma parte de él */
 :root[data-estilo="winter"] .dia-n { display: none; }
+:root[data-estilo="winter"] .dia-txt h2::before { content: counter(dia); content: counter(dia) / ""; margin-right: 0.36em; font-weight: 500; opacity: 0.72; }
 :root[data-estilo="winter"] .dia-txt h2 { font: 600 24px/1.1 var(--titulo); text-transform: uppercase; letter-spacing: 0.03em; }
-:root[data-estilo="winter"] .dia[data-estado="hecho"] .dia-foto { opacity: 0.45; }
+:root[data-estilo="winter"] .dia[data-estado="hecho"] .dia-foto { opacity: 0.7; }
 :root[data-estilo="winter"] .dia .btn.pri { background: var(--luz); border-color: var(--luz); color: var(--noche); }
 :root[data-estilo="winter"] .dia .etq { border-color: rgba(244, 248, 254, 0.6); border-radius: 5px; }
 

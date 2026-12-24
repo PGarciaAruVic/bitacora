@@ -496,6 +496,9 @@ test("Más: el nombre del autor lleva a su web cuando es lo que pide", async () 
 
 /* contraste WCAG entre dos colores «#RRGGBB» */
 const lum = (hex) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+/* luminancia de un color CSS y de una captura (la media), calculadas en la página */
+const LUZ_COLOR = (color) => { const x = document.createElement("canvas").getContext("2d", { willReadFrequently: true }); x.fillStyle = color; x.fillRect(0, 0, 1, 1); const [r, g, b] = Array.from(x.getImageData(0, 0, 1, 1).data, (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const LUZ_PNG = async (png) => { const im = new Image(); im.src = "data:image/png;base64," + png; await im.decode(); const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const x = c.getContext("2d"); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data; let t = 0; for (let k = 0; k < d.length; k += 4) { const [r, g, b] = [d[k], d[k + 1], d[k + 2]].map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); t += 0.2126 * r + 0.7152 * g + 0.0722 * b; } return t / (d.length / 4); };
 const contraste = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 
 for (const [perfil, estilo] of [["andrea", "disciplina"], ["andrea", "pastel"], ["pablo", "winter"]]) {
@@ -1128,7 +1131,8 @@ const conEstilo = (perfil, estilo, mas) => Object.assign({ app: "entreno", perfi
 
 for (const [perfil, estilo] of CON_FOTO) {
   test(`${estilo} (${perfil}): al abrir se ve el botón del día que toca, sin deslizar, y lleva a su entreno`, async () => {
-    for (const [ancho, alto] of [[320, 568], [360, 640], [375, 667], [390, 664], [430, 740]]) {
+    /* de pie y apaisado: el iPhone gira la app aunque el manifiesto pida lo contrario */
+    for (const [ancho, alto] of [[320, 568], [360, 640], [375, 667], [390, 664], [430, 740], [667, 375], [844, 390], [932, 430]]) {
       const { ctx, page } = await abrir(perfil, { ancho, alto, estado: conEstilo(perfil, estilo) });
       const b = await page.getByRole("button", { name: "Empezar el día 1", exact: true }).boundingBox(), t = await page.locator(".tabs").boundingBox();
       assert.ok(b.y + b.height <= t.y, `a ${ancho} × ${alto} acaba en ${b.y + b.height} y las pestañas empiezan en ${t.y}`);
@@ -1147,6 +1151,146 @@ for (const [perfil, estilo] of CON_FOTO) {
     await ctx.close();
   });
 }
+/* las dos portadas con foto a sangre son un fondo de pantalla: ocupan casi todo lo que se ve al abrir, en cualquier iPhone, con la app instalada (la barra del sistema va fuera) */
+for (const [perfil, estilo] of [["andrea", "disciplina"], ["pablo", "winter"]]) {
+  /* en winter la foto sigue en una ladera dibujada, que es donde van la semana y el botón */
+  const minimo = estilo === "winter" ? 0.6 : 0.68;
+  test(`${estilo}: al abrir, la foto de la portada llena la pantalla y la semana y el botón quedan a la vista`, async () => {
+    for (const [ancho, alto, abajo] of [[375, 647, 0], [375, 768, 34], [390, 797, 34], [402, 812, 34], [430, 873, 34], [440, 894, 34]]) {
+      const { ctx, page } = await abrir(perfil, { ancho, alto });
+      await (await ctx.newCDPSession(page)).send("Emulation.setSafeAreaInsetsOverride", { insets: { bottom: abajo } });
+      const m = await page.evaluate(() => { const r = (q) => document.querySelector(q).getBoundingClientRect(); return { portada: r(".portada").height, foto: r(".portada .collage, .portada .portada-foto").height, titulo: r(".inicio h1"), boton: r(".toca"), barra: r(".tabs").top }; });
+      assert.ok(m.foto >= m.barra * minimo, `a ${ancho} × ${alto} la foto ocupa ${Math.round((m.foto / m.barra) * 100)} % de lo que se ve`);
+      assert.ok(m.portada >= m.barra * 0.88, `a ${ancho} × ${alto} la portada ocupa ${Math.round((m.portada / m.barra) * 100)} % de lo que se ve`);
+      assert.ok(m.titulo.top > 0 && m.boton.bottom <= m.barra, `a ${ancho} × ${alto} el botón acaba en ${m.boton.bottom} y las pestañas empiezan en ${m.barra}`);
+      await ctx.close();
+    }
+  });
+}
+test("winter: la portada acaba en nieve blanca, con las semanas y el botón encima, y el botón lleva el color elegido", async () => {
+  const { ctx, page } = await abrir("pablo");
+  assert.ok((await fotos(page)).every(Boolean));
+  const vistos = new Set();
+  for (const tema of ["oscuro", "claro"]) for (const acento of await page.evaluate(() => window.TEMAS.winter.acentos.map((a) => a[0]))) {
+    await page.evaluate(([t, a]) => { document.documentElement.dataset.tema = t; document.documentElement.dataset.acento = a; }, [tema, acento]);
+    /* el suelo que pisan las huellas, a un lado y otro del botón */
+    const suelo = await page.locator(".toca").evaluate((b) => { const r = b.getBoundingClientRect(); return [[4, r.top - 6], [innerWidth - 6, r.top - 6], [4, r.top + 20], [innerWidth - 6, r.bottom - 4]]; });
+    for (const [x, y] of suelo) { const l = await page.evaluate(LUZ_PNG, (await page.screenshot({ clip: { x, y, width: 2, height: 2 } })).toString("base64")); assert.ok(l > 0.6, `${tema} ${acento}: el suelo en ${Math.round(x)}, ${Math.round(y)} no es nieve blanca (${l.toFixed(2)})`); }
+    const c = await page.locator(".toca").evaluate((b) => { const e = getComputedStyle(b); return [e.color, e.backgroundColor]; });
+    const [letra, fondo] = await Promise.all(c.map((x) => page.evaluate(LUZ_COLOR, x)));
+    assert.ok((letra + 0.05) / (fondo + 0.05) >= 4.5, `${tema} ${acento}: el texto del botón no se lee (${c})`);
+    vistos.add(acento + c[1]);
+    if (tema === "oscuro") vistos.add(c[1]);
+  }
+  assert.equal(new Set(Array.from(vistos).filter((v) => v.startsWith("rgb"))).size, 4, "el botón no cambia con el color elegido");
+  await ctx.close();
+});
+/* Safari de iOS 16 y 17 calcula mal la fila de una tarjeta en rejilla si dentro lleva una foto posicionada y la lista es una columna flexible: el texto y el botón se salen de la tarjeta y no se ven (WebKit, error 272435) */
+test("la lista de días con la foto de fondo no es una columna flexible, que en iOS 16 y 17 deja las tarjetas sin texto", async () => {
+  for (const [perfil, estilo] of CON_FOTO) {
+    const { ctx, page } = await abrir(perfil, { estado: conEstilo(perfil, estilo) });
+    const r = await page.locator(".dias").evaluate((l) => ({ lista: getComputedStyle(l).display, tarjeta: getComputedStyle(l.querySelector(".dia")).display, foto: getComputedStyle(l.querySelector(".dia-foto")).position }));
+    assert.ok(!(r.foto === "absolute" && r.tarjeta === "grid" && r.lista === "flex"), `${estilo}: ${JSON.stringify(r)}`);
+    await ctx.close();
+  }
+});
+test("en la primera semana, la flecha de la anterior se ve apagada", async () => {
+  for (const [perfil, estilo] of ESTILOS) {
+    const { ctx, page } = await abrir(perfil, { estado: conEstilo(perfil, estilo) });
+    const opacidad = (n) => page.getByRole("button", { name: n, exact: true }).evaluate((b) => Number(getComputedStyle(b).opacity));
+    assert.ok((await opacidad("Semana anterior")) <= 0.5 && (await opacidad("Semana siguiente")) === 1, estilo);
+    await ctx.close();
+  }
+});
+test("cada tarjeta lleva el número de su día, que es como lo nombran el botón de la portada y las notas del plan", async () => {
+  for (const [perfil, estilo] of ESTILOS) {
+    const { ctx, page } = await abrir(perfil, { estado: conEstilo(perfil, estilo) });
+    const n = await page.locator(".dia").evaluateAll((l) => l.map((d) => { const s = d.querySelector(".dia-n"), c = getComputedStyle(d.querySelector("h2"), "::before").content; return s.checkVisibility() ? s.textContent : /counter\(dia\)/.test(c) ? "contador" : ""; }));
+    assert.ok(n.every((x, i) => x === "contador" || x === String(i + 1)), `${estilo}: ${n}`);
+    await ctx.close();
+  }
+});
+/* dos textos que comparten sitio: si sus letras se tocan, no se lee ninguno */
+const PISADOS = ([a, b]) => { const caja = (q) => { const e = document.querySelector(q); if (!e || !e.checkVisibility()) return []; const r = document.createRange(); r.selectNodeContents(e); return Array.from(r.getClientRects()).filter((x) => x.width > 1); };
+  return caja(a).some((x) => caja(b).some((y) => x.left < y.right && y.left < x.right && x.top < y.bottom - 3 && y.top < x.bottom - 3)); };
+test("en pantallas pequeñas, el título no se monta encima de «Volver» ni del número del día", async () => {
+  for (const [perfil, estilo] of CON_FOTO) for (const ancho of [260, 320]) {
+    const { ctx, page } = await abrir(perfil, { ancho, estado: conEstilo(perfil, estilo) });
+    for (const dias of perfil === "andrea" ? ["3 días", "4 días"] : [""]) {
+      if (dias) { await page.getByRole("radio", { name: dias }).check(); await page.waitForFunction((n) => document.querySelectorAll("[data-dia]").length === n, Number(dias[0])); }
+      const n = await page.locator(".dia").count();
+      for (let i = 1; i <= n; i++) {
+        assert.equal(await page.evaluate(PISADOS, [`.dia:nth-child(${i}) .dia-n`, `.dia:nth-child(${i}) h2`]), false, `${estilo} a ${ancho} px: el número del día ${i}`);
+        await page.locator(".dia").nth(i - 1).getByRole("button", { name: "Empezar" }).click();
+        await page.locator(".cab .volver").waitFor();
+        assert.equal(await page.evaluate(PISADOS, [".cab .volver", ".cab h1"]), false, `${estilo} a ${ancho} px: «Volver» en ${await page.locator("h1").innerText()}`);
+        await page.locator(".cab .volver").click();
+        await page.getByRole("heading", { level: 1, name: /^Semana/ }).waitFor();
+      }
+    }
+    await ctx.close();
+  }
+});
+test("en pantallas pequeñas caben los kilos con decimales y las tres opciones de estilo", async () => {
+  for (const [perfil, estilo] of ESTILOS) {
+    const { ctx, page } = await abrir(perfil, { ancho: 320, estado: conEstilo(perfil, estilo) });
+    await page.locator("[data-dia]").first().getByRole("button", { name: "Empezar" }).click();
+    const kg = page.locator("section.ej .celda").first();
+    for (const pantalla of [320, 360, 375]) for (const v of ["62,5", "102,5"]) {
+      await page.setViewportSize({ width: pantalla, height: 700 });
+      await kg.fill(v);
+      const [ancho, hueco] = await kg.evaluate((i) => { const c = getComputedStyle(i), x = document.createElement("canvas").getContext("2d"); x.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; return [x.measureText(i.value).width, i.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight)]; });
+      assert.ok(ancho <= hueco, `${estilo} a ${pantalla} px: ${v} ocupa ${ancho.toFixed(1)} px y la casilla tiene ${hueco}`);
+      assert.deepEqual(await desbordes(page), [], `${estilo} a ${pantalla} px`);
+      const [fila, boton] = await page.locator("section.ej .serie").first().evaluate((f) => [f.getBoundingClientRect().right, f.querySelector(".hecha").getBoundingClientRect().right]);
+      assert.ok(boton <= fila + 0.5, `${estilo} a ${pantalla} px: el botón de serie hecha se sale ${(boton - fila).toFixed(1)} px de su fila`);
+    }
+    await page.getByRole("link", { name: "Volver" }).click();
+    await page.setViewportSize({ width: 260, height: 600 });
+    await ir(page, "Más");
+    const cortados = await page.locator(".seg").evaluateAll((l) => l.filter((s) => s.scrollWidth > s.clientWidth + 1).map((s) => s.textContent.trim()));
+    assert.deepEqual(cortados, [], estilo + " a 260 px");
+    await ctx.close();
+  }
+});
+test("la casilla en la que se escribe y la opción con el foco se distinguen de las demás", async () => {
+  for (const [perfil, estilo] of ESTILOS) for (const tema of ["oscuro", "claro"]) {
+    const { ctx, page } = await abrir(perfil, { estado: conEstilo(perfil, estilo, { ajustes: { estilo, tema } }) });
+    const aro = (el) => el.evaluate((e) => { const c = getComputedStyle(e); let f = e, fondo; do { fondo = getComputedStyle(f).backgroundColor; f = f.parentElement; } while (f && /, 0\)$|transparent/.test(fondo)); return { estilo: c.outlineStyle, ancho: parseFloat(c.outlineWidth), color: c.outlineColor, fondo, propio: c.backgroundColor }; });
+    await page.keyboard.press("Tab");
+    const marcada = page.locator(".seg label:has(input:checked)");
+    if (perfil === "andrea") { /* 4 o 3 días, en la pantalla de inicio */
+      await marcada.first().locator("input").focus();
+      const a = await aro(marcada.first()), [x, y] = await Promise.all([a.color, a.fondo].map((c) => page.evaluate(LUZ_COLOR, c)));
+      assert.ok(a.estilo === "solid" && a.ancho >= 2 && (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) >= 3, `${estilo} ${tema}: la opción con el foco, ${JSON.stringify(a)}`);
+    }
+    await page.locator("[data-dia]").first().getByRole("button", { name: "Empezar" }).click();
+    const kg = page.locator("section.ej .celda").first();
+    await kg.fill("40");
+    await page.locator("h1").click();
+    const antes = await kg.evaluate((e) => { const c = getComputedStyle(e); return c.backgroundColor + c.borderBottomColor; });
+    await kg.click();
+    const a = await aro(kg), hoja = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--hoja").trim());
+    const [x, y] = await Promise.all([a.color, hoja].map((c) => page.evaluate(LUZ_COLOR, c)));
+    const conAro = a.estilo === "solid" && a.ancho >= 2 && (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) >= 3;
+    /* el clásico la marca con el fondo y una línea del color elegido */
+    const conFondo = estilo === "clasico" && antes !== (await kg.evaluate((e) => { const c = getComputedStyle(e); return c.backgroundColor + c.borderBottomColor; }));
+    assert.ok(conAro || conFondo, `${estilo} ${tema}: la casilla activa, ${JSON.stringify(a)}`);
+    await ctx.close();
+  }
+});
+test("Plan, Progreso y Cuerpo: el título se lee encima de su foto", async () => {
+  for (const [perfil, estilo] of [["andrea", "disciplina"], ["pablo", "winter"]]) for (const ancho of [320, 390, 440]) {
+    const { ctx, page } = await abrir(perfil, { ancho });
+    for (const t of ["Plan", "Progreso", "Cuerpo"]) {
+      await ir(page, t);
+      assert.deepEqual(await fotos(page), [true]);
+      const c = await contrasteSobreFoto(page, page.locator(".portada h1"));
+      assert.ok(c >= 3, `${estilo}, ${t} a ${ancho} px: ${c.toFixed(1)}`);
+    }
+    await ctx.close();
+  }
+});
 test("con la semana completa, la portada no ofrece empezar el día opcional: lo que toca es la semana siguiente", async () => {
   const { ctx, page } = await abrir("pablo");
   const obligatorios = await page.evaluate(() => { const A = window.App; return A.M.estadoSemana(A.PLAN, A.S, A.S.sem).filter((d) => !d.opcional).map((d) => d.dia); });
@@ -1239,8 +1383,9 @@ test("la barra que avanza con el descanso se distingue de su fondo con todos los
       const raiz = document.documentElement, fondo = document.getElementById("descanso"), barra = fondo.querySelector(".reloj-avance"), r = [];
       window.TEMAS[est].acentos.forEach(([a]) => ["claro", "oscuro"].forEach((t) => {
         raiz.dataset.acento = a; raiz.dataset.tema = t;
-        const x = luz(getComputedStyle(barra).backgroundColor), y = luz(getComputedStyle(fondo).backgroundColor), c = (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
-        if (c < 3) r.push(a + " " + t + " " + c.toFixed(2));
+        const o = Number(getComputedStyle(barra).opacity), rgb = (e) => getComputedStyle(e).backgroundColor.match(/[\d.]+/g).map(Number), f = rgb(fondo), b = rgb(barra);
+        const x = luz(`rgb(${b.slice(0, 3).map((v, k) => v * o + f[k] * (1 - o)).join(",")})`), y = luz(getComputedStyle(fondo).backgroundColor), c = (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+        if (!(c >= 3) || b[3] === 0) r.push(a + " " + t + " " + c.toFixed(2));
       }));
       return r;
     }, estilo);

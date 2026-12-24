@@ -85,7 +85,7 @@ h1, h2 { overflow-wrap: anywhere; }
 .btn.plano { background: none; border-color: transparent; padding: 0 8px; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
 .btn.peq { min-height: 44px; padding: 0 12px; font-size: 15px; }
 .btn.ancho { width: 100%; }
-.btn[disabled] { opacity: 0.45; cursor: default; }
+.btn[disabled], .ico[disabled] { opacity: 0.4; cursor: default; }
 .ico { display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; border: 0; border-radius: var(--r1); background: none; color: var(--tinta); padding: 0; -webkit-tap-highlight-color: transparent; }
 .ico svg, .btn svg { width: 22px; height: 22px; flex: none; }
 .ico.marco { border: 1.5px solid var(--borde); background: var(--hoja); }
@@ -121,6 +121,9 @@ h1, h2 { overflow-wrap: anywhere; }
 .seg input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
 .seg label:has(input:checked) { background: var(--acero); color: var(--sobre-acero); }
 .seg label:has(input:focus-visible) { outline: 3px solid var(--acento-tinta); outline-offset: -3px; }
+/* la elegida ya va rellena, a veces del mismo color: su aro es del color de su texto y va por dentro */
+.seg label:has(input:checked:focus-visible) { outline-color: currentColor; outline-offset: -5px; }
+@media (max-width: 319px) { .seg label { padding: 0 8px; } }
 
 /* ---------- la barra de la semana ---------- */
 .barra-sem { display: block; width: 100%; height: auto; }
@@ -163,7 +166,6 @@ h1, h2 { overflow-wrap: anywhere; }
 .tiempo.fila-h { flex-direction: row; align-items: center; gap: 12px; }
 .tiempo-c { display: flex; align-items: center; gap: 6px; }
 .tiempo-v { min-width: 4.4ch; text-align: center; font: 600 26px/1 var(--cond); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.tiempo-c .ico[disabled] { opacity: 0.4; }
 .ej-ultima { font-size: 14.5px; color: var(--tinta2); }
 .ej-ultima b { font: 600 17px/1 var(--cond); color: var(--tinta); }
 .ej-prop { font-size: 15px; }
@@ -188,6 +190,8 @@ h1, h2 { overflow-wrap: anywhere; }
 .hecha { width: 48px; height: 44px; display: grid; place-items: center; padding: 0; border: 1.5px solid var(--borde); border-radius: var(--r1); background: transparent; color: transparent; -webkit-tap-highlight-color: transparent; }
 .hecha svg { width: 24px; height: 24px; }
 .hecha[aria-pressed="true"] { background: var(--acento); border-color: var(--acento); color: var(--sobre-acento); }
+/* pantalla estrecha: más sitio para los kilos, que pueden llevar tres cifras y un decimal */
+@media (max-width: 374px) { .series-cab, .serie { grid-template-columns: 18px 1.5fr 1fr 48px 46px; column-gap: 6px; } .hecha { width: 46px; } }
 .ej-pie { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 -4px; }
 .ej-pie .btn { border-color: transparent; background: none; padding: 0 8px; color: var(--tinta2); }
 .ej-pie .btn svg { width: 18px; height: 18px; }
