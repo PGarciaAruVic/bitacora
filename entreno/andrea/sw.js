@@ -1,6 +1,6 @@
 /* Service worker de la app de entreno de Andrea: la app queda guardada en el móvil y abre sin conexión.
    VERSION cambia con cada publicación (node entreno/tests/sellar.js); al cambiar, el móvil descarga la app nueva. */
-const VERSION = "ebb43f801bc7";
+const VERSION = "e0139529f3fa";
 const PREFIJO = "entreno-andrea-";
 const CACHE = PREFIJO + VERSION;
 const ARCHIVOS = [

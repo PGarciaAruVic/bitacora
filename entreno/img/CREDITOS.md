@@ -14,7 +14,7 @@ Si eres autor de alguna y prefieres que no se use, abre una incidencia en el rep
 | `disciplina/mancuernas.jpg` | «Weights» | Christopher Adams | https://www.flickr.com/photos/christopheradams/8192810093 | CC BY 2.0 | Recortada, oscurecida y virada a tonos tostados |
 | `disciplina/plan.jpg` | «Another day at the desk.» | young shanahan | https://www.flickr.com/photos/youngshanahan/20226449002 | CC BY 2.0 | Recortada, oscurecida y virada a tonos tostados; borradas las marcas comerciales que se leían |
 | `disciplina/cafe.jpg` | «Early morning tea» | Stephen Cummings | https://www.flickr.com/photos/spcummings/2798604222 | CC BY 2.0 | Recortada, oscurecida y virada a tonos tostados |
-| `disciplina/libre.jpg` | «treadmill» | Jeff Blackler | https://www.flickr.com/photos/uprating/11140836255 | CC BY 2.0 | Recortada, oscurecida y virada a tonos tostados |
+| `disciplina/libre.jpg` | «treadmill» | Jeff Blackler | https://www.flickr.com/photos/uprating/11140836255 | CC BY 2.0 | Recortada, oscurecida y virada a tonos tostados; borradas las marcas comerciales que se leían |
 | `disciplina/sala.jpg` | «20130414_-17» | Goksan Ozman | https://www.flickr.com/photos/goksanozman/9105693515 | CC BY 2.0 | Recortada, oscurecida y virada a tonos tostados |
 | `disciplina/gf.jpg` | «1x5x275» | Kid Clutch | https://www.flickr.com/photos/30901506@N06/8575341709 | CC BY 2.0 | Recortada, oscurecida y virada a tonos tostados |
 | `disciplina/ts.jpg` | «Gym equipment at Kittitian Hill» | St Kitts & Nevis Government | https://www.flickr.com/photos/skngov/14651690601 | CC BY 2.0 | Recortada, oscurecida y virada a tonos tostados; borradas las marcas comerciales que se leían |
@@ -24,8 +24,8 @@ Si eres autor de alguna y prefieres que no se use, abre una incidencia en el rep
 | `pastel/portada.jpg` | «Fitness Equipment Weights 3kg» | Jonathan Rolande (pide enlazar a su web: http://jonathanrolande.co.uk/) | https://www.flickr.com/photos/jonathanrolande/16687985374 | CC BY 2.0 | Recortada y suavizada de color |
 | `pastel/gf.jpg` | «Weights» | Christopher Adams | https://www.flickr.com/photos/christopheradams/8192810093 | CC BY 2.0 | Recortada y virada a tonos rosa |
 | `pastel/ts.jpg` | «Free weight close up» | sportsandsocial | https://www.flickr.com/photos/sportsandsocial/2945528116 | CC BY 2.0 | Recortada y virada a tonos rosa |
-| `pastel/cg.jpg` | «40kg» | Naoharu | https://www.flickr.com/photos/s_naoharu/4863277090 | CC BY 2.0 | Recortada y virada a tonos rosa |
-| `pastel/gf2.jpg` | «Day 47: Weights» | Keith McDuffee | https://www.flickr.com/photos/gudlyf/6889488365 | CC BY 2.0 | Recortada y virada a tonos rosa |
+| `pastel/cg.jpg` | «40kg» | Naoharu | https://www.flickr.com/photos/s_naoharu/4863277090 | CC BY 2.0 | Recortada y virada a tonos rosa; borradas las marcas comerciales que se leían |
+| `pastel/gf2.jpg` | «Day 47: Weights» | Keith McDuffee | https://www.flickr.com/photos/gudlyf/6889488365 | CC BY 2.0 | Recortada y virada a tonos rosa; borradas las marcas comerciales que se leían |
 | `pastel/plan.jpg` | «陽明山-淡水-櫻花» | Sinchen.Lin | https://www.flickr.com/photos/linsinchen/8466255197 | CC BY 2.0 | Recortada y suavizada de color |
 | `pastel/fin.jpg` | «Crystal Pink» | Sharon Mollerus | https://www.flickr.com/photos/clairity/1234603480 | CC BY 2.0 | Recortada y suavizada de color |
 | `pastel/libre.jpg` | «Pollen - it's the bees knees.» | Peter Halling Hilborg | https://www.flickr.com/photos/philborg/13819950053 | CC BY 2.0 | Recortada y suavizada de color |
@@ -39,6 +39,6 @@ Si eres autor de alguna y prefieres que no se use, abre una incidencia en el rep
 | `winter/fin.jpg` | «IMG_3740» | LinuxMaster Club | https://www.flickr.com/photos/linuxmasterclub/14352884209 | CC BY 2.0 | Recortada, oscurecida y virada a azules |
 | `winter/libre.jpg` | «Midas skinnaa auringonpaisteessa Payannelle» | Heikki Rauhala | https://www.flickr.com/photos/hvrauhal/389359985 | CC BY 2.0 | Recortada, oscurecida y virada a azules |
 
-En las fotos de «Disciplina» y «Winter arc» no se lee ninguna marca comercial, y en ninguna de los tres estilos se reconoce a nadie. Al cambiar una hay que mantenerlo.
+En ninguna de las fotos se lee una marca comercial ni se reconoce a nadie. Al cambiar una hay que mantenerlo.
 
 Para cambiar una foto: sustituye el archivo (JPEG de menos de 160 KB), actualiza su crédito en `temas.js` y en esta tabla, y vuelve a sellar la versión con `node entreno/tests/sellar.js`.

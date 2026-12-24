@@ -38,6 +38,8 @@ La de Andrea ofrece además «Pastel», y las dos «Clásico», el aspecto de la
 - Las fotos van por tipo de día (`grupo` en el plan), más `portada`, `plan`, `fin` (entreno guardado y Progreso) y `libre` (entreno por libre y Cuerpo). Un día sin foto propia usa la de portada.
 - La portada puede llevar algo más, todo opcional en `temas.js`: `collage` (varias fotos en dos columnas en vez de una), `rotulos` (una frase suelta sobre alguna), `neon` (un cartel luminoso sobre la última) y `marca` (un dibujo encima del nombre del estilo).
 - Para cambiar una foto: sustituye el archivo (JPEG de menos de 160 KB), pon su crédito en `temas.js` y en `img/CREDITOS.md`, y añade el archivo a la lista del `sw.js` de la app si es nuevo. Las pruebas comprueban las tres cosas. Solo fotos con una licencia que permita publicarlas, sin marcas comerciales a la vista y sin nadie reconocible.
+- La lista de días no puede ser una columna flexible si sus tarjetas llevan la foto de fondo: Safari de iOS 16 y 17 deja fuera el texto y el botón (WebKit, error 272435).
+- `<perfil>/arranque/` guarda la pantalla de arranque de cada modelo de iPhone. iOS la lee solo al añadir la app a la pantalla de inicio, igual que el icono, y la descarta si no mide lo exacto. Si sale un modelo con otra pantalla, añade la suya y su línea en `<perfil>/index.html`.
 
 ## Nombres y descansos
 
