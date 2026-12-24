@@ -46,12 +46,13 @@ man = {
 
 ofl = lambda a: lee(f'web/letras/{a}-LICENSE.txt').strip()
 (D / 'LICENCIAS.txt').write_text(lee('LICENCIAS.txt').strip() + '\n\n\n=== Dela Gothic One ===\n' + ofl('dela-gothic-one') + '\n\n\n=== Zen Kaku Gothic New ===\n' + ofl('zen-kaku-gothic-new') + '\n', encoding='utf8')
+shutil.copy(B / 'web/qr.svg', D / 'qr.svg')
 (D / 'README.md').write_text(lee('web/README.md'), encoding='utf8')
 if (B / 'pose').is_dir() and D != B.parent: # las imágenes y la detección de postura se guardan una sola vez
     shutil.copytree(B / 'pose', D / 'pose', dirs_exist_ok=True)
 for f in (D / 'pose').glob('*'): f.chmod(0o644)
 
-PRE = ['./', './manifest.webmanifest', './icono-32.png', './icono-180.png', './icono-192.png', './icono-512.png', './LICENCIAS.txt']
+PRE = ['./', './manifest.webmanifest', './icono-32.png', './icono-180.png', './icono-192.png', './icono-512.png', './qr.svg', './LICENCIAS.txt']
 sw = lee('web/sw.js').replace('%ARCHIVOS%', json.dumps(PRE))
 marca = hashlib.sha256(sw.encode() + b''.join((D / (a[2:] or 'index.html')).read_bytes() for a in PRE)).hexdigest()[:10]
 (D / 'sw.js').write_text(sw.replace('%HUELLA%', marca), encoding='utf8')

@@ -1,5 +1,5 @@
 /* Próximo Kyu sin conexión. Lo escribe web.py: no lo cambies a mano. */
-const C = 'kyu-36760d323c', P = 'kyu-pose-1', A = ["./", "./manifest.webmanifest", "./icono-32.png", "./icono-180.png", "./icono-192.png", "./icono-512.png", "./LICENCIAS.txt"];
+const C = 'kyu-48a24444b0', P = 'kyu-pose-1', A = ["./", "./manifest.webmanifest", "./icono-32.png", "./icono-180.png", "./icono-192.png", "./icono-512.png", "./qr.svg", "./LICENCIAS.txt"];
 addEventListener('install', (e) => e.waitUntil(caches.open(C).then((c) => c.addAll(A.map((u) => new Request(u, { cache: 'reload' })))).then(() => skipWaiting())));
 // solo se borran las versiones viejas de esta app: en el mismo dominio hay otras
 addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith('kyu-') && x !== C && x !== P).map((x) => caches.delete(x)))).then(() => clients.claim())));
