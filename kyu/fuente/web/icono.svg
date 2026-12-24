@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" fill="#c9302c"/>
+<g transform="translate(256 262) scale(1.2) translate(-256 -274)" stroke="#211517" stroke-width="14" stroke-linejoin="round" stroke-linecap="round">
+<!-- mangas y chaqueta -->
+<path fill="#ece3dc" d="M150 150 Q92 168 74 236 L38 392 L122 420 L158 300Z"/>
+<path fill="#ece3dc" d="M362 150 Q420 168 438 236 L474 392 L390 420 L354 300Z"/>
+<path fill="#fff" d="M196 128 L150 150 Q136 160 138 190 L128 560 H384 L374 190 Q376 160 362 150 L316 128Z"/>
+<!-- interior del cuello -->
+<path fill="#cdbdb3" d="M190 128 Q256 98 322 128 L252 240Z"/>
+<!-- solapas: la izquierda de quien lo viste queda por encima -->
+<path fill="#fff" d="M198 124 L162 140 L232 288 L264 238Z"/>
+<path fill="#fff" d="M314 124 L350 140 L216 360 L166 350Z"/>
+<!-- cinturón y nudo -->
+<path fill="#f7c925" d="M131 340 H381 L383 402 H129Z"/>
+<path fill="#f7c925" d="M234 388 L180 486 L232 506 L272 400Z"/>
+<path fill="#f7c925" d="M278 388 L332 486 L280 506 L240 400Z"/>
+<path fill="#f7c925" d="M216 330 Q256 318 296 330 L304 406 Q256 422 208 406Z"/>
+</g>
+</svg>

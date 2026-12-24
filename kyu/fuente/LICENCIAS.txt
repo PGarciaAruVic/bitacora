@@ -1,0 +1,19 @@
+PRÓXIMO KYU · LICENCIAS DE TERCEROS
+
+1. Detección de posturas
+   MediaPipe Tasks Vision 1.5.0 y el modelo Pose Landmarker (lite), de Google y los autores de MediaPipe.
+   Licencia Apache 2.0. Texto completo en pose/LICENSE.txt y avisos de sus componentes en pose/NOTICE.txt.
+   Los archivos de la carpeta pose/ son los originales del paquete @mediapipe/tasks-vision, sin cambios.
+
+   Privacidad: la foto y el vídeo se procesan en el dispositivo y no se envían. El aviso de Google dice que
+   MediaPipe Tasks puede enviarle métricas de rendimiento y uso. En la versión instalable, la política de
+   seguridad de la página impide esa conexión: solo se puede hablar con el servidor de la app y, al tocar
+   un vídeo, con el reproductor de YouTube. En las pruebas no se ha visto ningún intento de envío.
+
+2. Tipografías
+   Dela Gothic One y Zen Kaku Gothic New, en el subconjunto latino que reparte Fontsource. SIL Open Font License 1.1.
+
+3. Fuentes del contenido
+   Secuencias de los katas contrastadas con seishin-kan.org y con los tutoriales de Haki Karate en YouTube.
+   Requisitos de 1.er dan: Normativa de Grados de la RFEK, 2025.
+   Los dibujos, los textos y el muñeco son propios. Los vídeos se ven en el reproductor de YouTube, no se copian.
