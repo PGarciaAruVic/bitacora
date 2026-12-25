@@ -378,6 +378,11 @@ input[type="date"].entrada { font-size: 16px; -webkit-appearance: none; appearan
 @media (min-width: 620px) {
   #vista { padding-left: 24px; padding-right: 24px; }
 }
+
+/* versión corta del entreno */
+.corto { gap: 12px; align-items: center; }
+.cortos button { padding: 8px 4px; }
+.cortos small { display: block; color: var(--tinta2); font-weight: 400; }
 /* DOCE · petróleo, hueso y coral. La escalera de doce barras es la marca y el avance. */
 :root { --k: 1; --fr: 8,38,42; --hr: 238,244,236; --s3r: 127,214,198; --osc: #08262A; --hueso: #EEF4EC; --hueso2: #C4DAD4; --s1: #FF7A59; --s2: #F6C453; --s3: #7FD6C6; --p-tinta: var(--tinta); --p-tinta2: var(--tinta2); --p-hoja: var(--hoja); --p-borde: var(--borde); --display: "Big Shoulders Display", Impact, "Arial Narrow", sans-serif; --cond: var(--display); --texto: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif; --r1: 10px; --r2: 10px; --luz: #FF7A59; --raya: var(--regla); }
 :root[data-tema="claro"] { color-scheme: light; --pagina: #EDF2EC; --hoja: #FAFCF8; --tinta: #0B2F34; --tinta2: #48686A; --borde: #7C9896; --regla: #CBD8D2; --acero: #0B2F34; --sobre-acero: #EEF4EC; --velo: rgba(8,38,42,.6); --acento: var(--luz); --sobre-acento: #08262A; --acento-tinta: #B63E20; }
@@ -657,6 +662,7 @@ window.DOCE_FUENTES = {
   revisado: "2026-12-24",
   lista: {
     acsm26: { t: "ACSM 2026 · Prescripción del entrenamiento de fuerza en adultos sanos: revisión de 137 revisiones sistemáticas y más de 30.000 personas", u: "https://acsm.org/resistance-training-guidelines-update-2026/", g: "fuerte" },
+    iversen: { t: "Iversen et al. 2021 · Entrenar fuerza con poco tiempo: repaso de la evidencia (Sports Medicine)", u: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8449772", g: "orientativo" },
     pelland: { t: "Pelland et al. 2024 · Volumen y frecuencia semanal: 67 estudios, 2.058 personas (preprint)", u: "https://sportrxiv.org/index.php/server/preprint/view/460", g: "moderado" },
     boutagy: { t: "Boutagy y McKean 2026 · Frecuencia e hipertrofia a igual volumen: 16 ensayos, 380 personas (preprint)", u: "https://sciety.org/articles/activity/10.64898/2026.10.07.26365015", g: "orientativo" },
     lyris: { t: "Lyristakis et al. 2026 · Variables del entrenamiento y fuerza muscular (Sports Medicine)", u: "https://link.springer.com/10.1007/s40279-026-02432-5", g: "moderado" },
@@ -3177,7 +3183,7 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
     const id = "ej-t-" + i, nom = esc(e.nombre);
     const cab = '<div class="ej-cab"><h2 id="' + id + '"><button class="ej-nombre" data-a="editarEj" data-ej="' + i + '" aria-description="Cambiar el nombre o el descanso">' + conLapiz(e.nombre) + '</button></h2><button class="ico" data-a="opciones" data-ej="' + i + '" aria-label="Opciones de ' + nom + '">' + I.puntos + "</button></div>";
     if (e.omitido) {
-      return '<section class="ej omitido" data-ej="' + i + '" aria-labelledby="' + id + '">' + cab + '<div class="fila-h"><span class="peq-txt crece">No hecho hoy</span><button class="btn peq" data-a="omitir" data-ej="' + i + '">Sí lo he hecho</button></div></section>';
+      return '<section class="ej omitido" data-ej="' + i + '" aria-labelledby="' + id + '">' + cab + '<div class="fila-h"><span class="peq-txt crece">' + (e.fuera ? "Fuera hoy por falta de tiempo" : "No hecho hoy") + '</span><button class="btn peq" data-a="omitir" data-ej="' + i + '">' + (e.fuera && !s.fin ? "Hacerlo" : "Sí lo he hecho") + '</button></div></section>';
     }
     const u = ultimaAntes(s, e.nombre), dias = u ? M.diasEntre(u.fecha, s.fecha) : 0;
     let h = '<section class="ej" data-ej="' + i + '" aria-labelledby="' + id + '">' + cab;
@@ -3215,6 +3221,7 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
     let h = portada((dp && dp.grupo) || s.grupo || "libre", App.volver(s.fin ? "#/progreso" : "#/hoy", ["#/hoy", "#/progreso"]) + "<h1>" + esc(s.titulo || "Entreno") + '</h1><p class="sub">' + esc(App.mayus(sub)) + "</p>");
     h += '<dl class="ficha">' + (s.rir ? "<div><dt>Esfuerzo</dt><dd>RIR " + esc(s.rir) + "</dd></div>" : "") + '<div><dt>Series apuntadas</dt><dd id="ses-cuenta">' + cuenta(s) + "</dd></div></dl>";
     if (s.rir && !s.fin) h += '<p class="peq-txt">' + esc(rirTexto(s.rir)) + "</p>";
+    h += App.bloqueCorto ? App.bloqueCorto(s) : "";
     h += '<div class="cuaderno" id="cuaderno">' + (s.ejercicios.length ? s.ejercicios.map((e, i) => htmlEj(s, e, i)).join("") : '<p class="ej peq-txt">Aún no hay ejercicios. Añade el primero.</p>') + "</div>";
     h += '<button class="btn ancho" data-a="nuevoEj">' + I.mas + "Añadir ejercicio</button>";
     h += '<label class="campo"><span>Comentario del entreno</span><textarea class="area" data-i="notaSes" placeholder="Opcional: cómo has dormido, sensaciones, lo que quieras recordar">' + esc(s.nota || "") + "</textarea></label>";
@@ -3374,6 +3381,7 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
   App.acciones.omitir = (el) => {
     const s = actual(), i = Number(el.dataset.ej), e = s.ejercicios[i];
     e.omitido = !e.omitido;
+    delete e.fuera;
     App.guardar();
     App.cerrarDialogo();
     repintaEj(s, i, '#cuaderno .ej[data-ej="' + i + '"] [data-a="opciones"]');
@@ -4972,6 +4980,7 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
     const suyas = cur ? L.filter((c) => c.g === cur.g) : L, l = suyas.length ? suyas : L, pt = (c) => (c.suave && !(cur && cur.suave) ? 4 : 0) + (cur && !!cur.lado !== !!c.lado ? 2 : 0) + (cur && !!cur.corp !== !!c.corp ? 2 : 0) + Math.min(3, veces(c.nombre));
     return l.map((c, i) => [c, pt(c) + i / 100]).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
   }
+  App.otrosEj = (e) => opciones(e, usados());
 
   /* ---------- ¿cuánto lleva con lo mismo? ---------- */
   App.semanasIguales = () => {
@@ -5183,6 +5192,77 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
       else { const P = (i) => ({ x: q[i].x * z.w, y: q[i].y * z.h }), par = (a, b) => [P(a), P(b)].sort((m, n) => m.x - n.x), h = par(11, 12), c = par(23, 24); z.p = { hi: h[0], hd: h[1], ci: c[0], cd: c[1] }; dibuja(App.ruta().a[0]); est.textContent = "Puntos colocados. Corrige el que no caiga en su sitio."; }
     } catch (e) { est.textContent = "Aquí no puedo detectarlos solo. Arrástralos a mano: funciona igual."; }
     el.disabled = false;
+  };
+})();
+
+;
+/* «Hoy tengo menos tiempo»: recorta el entreno abierto a los minutos que haya y permite volver al completo.
+   Qué se queda: los ejercicios que mueven varias articulaciones, con pierna, empuje y tirón si el día los tiene (Iversen 2021). */
+(function () {
+  "use strict";
+  const App = window.App, M = App.M, esc = App.esc;
+  const sesion = () => { const r = App.ruta(); return r.n === "s" && !r.a[1] ? App.S.sesiones.find((s) => s.id === r.a[0] && !s.fin) : null; };
+  const tocada = (x) => x.ok || M.num(x.kg) > 0 || M.num(x.reps) > 0;
+  const quedan = (e) => (e.omitido ? 0 : e.series.filter((x) => !tocada(x)).length);
+  const vivos = (s) => s.ejercicios.filter((e) => quedan(e));
+  /* aproximado: 40 segundos por serie (70 si es por lados), el descanso y minuto y medio para preparar cada ejercicio */
+  const segundos = (s) => vivos(s).reduce((a, e) => a + 90 + quedan(e) * ((e.lado ? 70 : 40) + (e.descanso || 0)), 0);
+  const minutos = (s) => Math.round(segundos(s) / 60);
+
+  const CATALOGO = {};
+  Object.keys(window.Doce.CAT).forEach((g) => window.Doce.CAT[g].forEach((e) => { CATALOGO[M.clave(e.nombre)] = e; }));
+  const aislado = (e) => { const c = CATALOGO[M.clave(e.base || e.nombre)]; return c ? !!c.iso : (e.descanso || 0) <= 75; };
+  const ZONA = { pecho: "empuje", deltAnt: "empuje", deltLat: "empuje", triceps: "empuje", dorsal: "tiron", espalda: "tiron", deltPost: "tiron", biceps: "tiron", abdomen: "tronco", lumbar: "tronco" };
+  const zona = (e) => { const p = M.musculos(e.base || e.nombre).prim[0]; return p ? ZONA[p] || "pierna" : "otro"; };
+
+  function completa(s) {
+    s.ejercicios.forEach((e) => {
+      if (e.fuera) { e.omitido = false; delete e.fuera; }
+      if (e.quitadas) { e.series.push(...e.quitadas); delete e.quitadas; }
+    });
+    delete s.corto;
+  }
+  function recorta(s, min) {
+    completa(s);
+    const prio = {}, dp = s.dia ? M.diaPlan(App.PLAN, App.S.edits, s.sem, s.dia, App.S.alias).ejercicios : [];
+    dp.forEach((e) => { if (e.prio) prio[e.id] = true; });
+    const pasa = () => segundos(s) > min * 60, atras = () => vivos(s).reverse(), sinTocar = (e) => !e.series.some(tocada);
+    const fuera = (e) => { e.omitido = true; e.fuera = true; };
+    const quita = (e, tope) => { if (!pasa() || e.series.length <= tope || tocada(e.series[e.series.length - 1])) return; e.quitadas = [e.series.pop()].concat(e.quitadas || []); };
+    /* 1. fuera los de un solo músculo, y los prioritarios los últimos */
+    [false, true].forEach((p) => atras().forEach((e) => { if (pasa() && vivos(s).length > 2 && aislado(e) && !!prio[e.id] === p && sinTocar(e)) fuera(e); }));
+    /* 2. una serie menos, hasta dos por ejercicio */
+    for (let k = 0; k < 6 && pasa(); k++) atras().forEach((e) => quita(e, 2));
+    /* 3. fuera los que repiten zona y, si aún no cabe, los últimos del día */
+    atras().forEach((e) => { if (pasa() && sinTocar(e) && vivos(s).some((x) => x !== e && zona(x) === zona(e))) fuera(e); });
+    atras().forEach((e) => { if (pasa() && sinTocar(e) && vivos(s).length > 1) fuera(e); });
+    s.corto = min;
+  }
+  const cuenta = (s) => { const v = vivos(s); return App.plural(v.length, "ejercicio", "ejercicios") + " y " + App.plural(v.reduce((a, e) => a + quedan(e), 0), "serie", "series"); };
+  const copia = (s) => JSON.parse(JSON.stringify(s));
+  const opciones = (s) => { const c = copia(s); completa(c); const t = segundos(c) / 60; return [20, 30, 40, 50].filter((m) => m <= t - 4).map((m) => { const r = copia(s); recorta(r, m); return { m, r }; }); };
+
+  App.cortoPrueba = opciones;
+  App.bloqueCorto = (s) => {
+    if (s.fin || !vivos(s).length) return "";
+    const hay = opciones(s).length > 0;
+    if (!hay && !s.corto) return "";
+    return '<div class="fila-h corto"><p class="peq-txt crece">' + (s.corto ? "Versión corta: te quedan " + cuenta(s) + ", unos " + minutos(s) + " minutos. Cuenta igual para tu semana." : "Te quedan unos " + minutos(s) + " minutos.") +
+      '</p><button class="btn peq" data-a="corto">' + (s.corto ? "Cambiar" : "Tengo menos tiempo") + "</button></div>";
+  };
+  App.acciones.corto = () => {
+    const s = sesion();
+    if (!s) return;
+    App.dialogo('<div class="dlg-c"><h2>¿Cuánto tiempo tienes?</h2><p class="peq-txt">Se quedan los ejercicios que trabajan más músculos a la vez. Lo que ya has apuntado no se toca, y el plan de los demás días sigue igual.</p><ul class="menu cortos">' +
+      opciones(s).map((o) => '<li><button data-a="cortoYa" data-m="' + o.m + '"><span class="crece"><b>' + o.m + " minutos</b><small>" + cuenta(o.r) + "</small></span></button></li>").join("") +
+      (s.corto ? '<li><button data-a="cortoYa" data-m="0"><span class="crece"><b>Entreno completo</b><small>Recupera todo lo que se quitó</small></span></button></li>' : "") +
+      '</ul><p class="peq-txt">El tiempo es aproximado. ' + App.citas(["iversen"]) + '</p><button class="btn" data-a="cerrarDlg">Cancelar</button></div>');
+  };
+  App.acciones.cortoYa = (el) => {
+    const s = sesion(), m = Number(el.dataset.m);
+    App.cerrarDialogo();
+    if (!s) return;
+    App.conDeshacer(m ? "Entreno recortado a " + m + " minutos" : "Entreno completo", () => { if (m) recorta(s, m); else completa(s); });
   };
 })();
 </script>
