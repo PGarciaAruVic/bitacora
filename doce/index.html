@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-estilo="doce" data-tema="oscuro" data-acento="coral"><head><meta charset="utf-8"><title>DOCE</title>
+<html lang="es" data-estilo="doce" data-tema="oscuro" data-acento="coral"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-moqOKUOIA0jmFxVzaPzo/X3e0/RIheZr73R94R46jkU=' 'sha256-du5OqdktyUbdMMeCVwHWhkXmjciUicMf7XIPG6kt+OM=' 'sha256-14W/OAhMfmDB0/crN6K/jPffBR/2f87l9x6nodvqzHk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>DOCE</title>
 <meta name="claude:search" content="App móvil de entrenamiento de 12 semanas. Un cuestionario calcula una tabla y la app guía cada sesión, registra kilos, repeticiones y esfuerzo, y añade bienestar, nutrición básica y meditación guiada.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#08262A">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="DOCE">
@@ -1543,6 +1543,8 @@ window.DOCE_FUENTES = {
   function sesionOk(s, i) {
     const x = Object.assign({}, s);
     if (!x.id) x.id = "imp-" + (x.fecha || "sin-fecha") + "-" + i;
+    if (x.sem != null) x.sem = Math.round(num(x.sem));
+    if (x.ciclo != null) x.ciclo = Math.round(num(x.ciclo)) || 1;
     /* cero kilos o cero repeticiones es «sin apuntar» (así llegan de otras apps); un RIR de 0 sí es un dato */
     const serieOk = (v) => Object.assign({}, v, { kg: num(v.kg) > 0 ? num(v.kg) : "", reps: num(v.reps) > 0 ? num(v.reps) : "" });
     x.ejercicios = Array.isArray(x.ejercicios) ? x.ejercicios.filter(esObj).map((e) => Object.assign({}, e, { nombre: typeof e.nombre === "string" && e.nombre.trim() ? e.nombre : "Ejercicio", series: Array.isArray(e.series) ? e.series.filter(esObj).map(serieOk) : [] })) : [];
@@ -1560,13 +1562,23 @@ window.DOCE_FUENTES = {
     Object.keys(o.alias).forEach((k) => { if (typeof o.alias[k] !== "string" || !clave(o.alias[k])) { o.alias = Object.assign({}, o.alias); delete o.alias[k]; } });
     o.sesiones = o.sesiones.map(sesionOk);
     o.bien = esObj(o.bien) ? Object.assign({}, o.bien) : {};
-    if (!esObj(o.bien.dias)) o.bien.dias = {};
+    o.bien.dias = Object.fromEntries(Object.entries(esObj(o.bien.dias) ? o.bien.dias : {}).filter((x) => esObj(x[1])));
     if (!Array.isArray(o.bien.med)) o.bien.med = [];
     o.bien.med = o.bien.med.filter(esObj);
     if (Array.isArray(o.bien.obj)) o.bien.obj = o.bien.obj.filter((x) => esObj(x) && x.id && typeof x.n === "string"); else delete o.bien.obj;
     o.alta = { revisiones: (esObj(o.alta) && Array.isArray(o.alta.revisiones) ? o.alta.revisiones : []).filter((r) => esObj(r) && esObj(r.v) && typeof r.fecha === "string") };
     ["dieta", "foco"].forEach((k) => { o[k] = esObj(o[k]) ? o[k] : {}; });
+    o.foco = Object.fromEntries(Object.entries(o.foco).filter((x) => /^[a-z0-9_-]+$/i.test(x[0]) && (x[1] === "falla" || x[1] === "sobra")));
+    const esFecha = (x) => /^\d{4}-\d\d-\d\d$/.test(x), esId = (x) => /^[a-z]+$/i.test(x);
+    if (esObj(o.retos)) {
+      const a = o.retos.act;
+      o.retos = { act: esObj(a) && esId(a.id) && esFecha(a.desde) && num(a.meta) > 0 ? { id: a.id, desde: a.desde, meta: Math.round(num(a.meta)), txt: String(a.txt || "") } : null, hechos: (Array.isArray(o.retos.hechos) ? o.retos.hechos : []).filter((x) => esObj(x) && esId(x.id) && esFecha(x.fecha)).map((x) => ({ id: x.id, fecha: x.fecha })) };
+    } else delete o.retos;
+    if (esObj(o.medallas)) o.medallas = Object.fromEntries(Object.entries(o.medallas).filter((x) => esId(x[0])).map((x) => [x[0], Math.max(0, Math.min(4, Math.floor(num(x[1]))))])); else delete o.medallas;
     o.analiticas = (Array.isArray(o.analiticas) ? o.analiticas : []).filter((r) => esObj(r) && esObj(r.v) && typeof r.fecha === "string");
+    /* los identificadores y fechas van dentro de atributos: un archivo manipulado no puede colar en ellos signos de HTML */
+    const segura = (x) => { ["id", "fecha", "dia", "grupo"].forEach((k) => { if (typeof x[k] === "string" && /[<>"'&]/.test(x[k])) x[k] = x[k].replace(/[<>"'&]/g, ""); }); };
+    [o.sesiones, o.peso, o.medidas, o.bien.med, o.bien.obj || [], o.analiticas, o.alta.revisiones].forEach((l) => l.forEach(segura));
     return o;
   }
   function estadoInicial(plan, hoy) {
@@ -1645,6 +1657,12 @@ window.DOCE_FUENTES = {
     { const ya = new Set(out.alta.revisiones.map((x) => x.fecha)); D.alta.revisiones.forEach((x) => { if (!ya.has(x.fecha)) out.alta.revisiones.push(x); }); }
     { const ya = new Set(out.analiticas.map((x) => x.id)); D.analiticas.forEach((x) => { if (!ya.has(x.id)) out.analiticas.push(x); }); }
     if (D.bien.obj) { const nuevos = D.bien.obj, ya = new Set((out.bien.obj || []).map((x) => x.id)); out.bien.obj = (vacioLocal || !out.bien.obj ? [] : out.bien.obj).concat(vacioLocal || !out.bien.obj ? nuevos : nuevos.filter((x) => !ya.has(x.id))); }
+    if (D.retos) {
+      const r = out.retos || (out.retos = { act: null, hechos: [] }), ya = new Set(r.hechos.map((x) => x.id + x.fecha));
+      D.retos.hechos.forEach((x) => { if (!ya.has(x.id + x.fecha)) r.hechos.push(x); });
+      if (!r.act && vacioLocal) r.act = D.retos.act;
+    }
+    if (D.medallas) { out.medallas = out.medallas || {}; Object.keys(D.medallas).forEach((k) => { out.medallas[k] = Math.max(out.medallas[k] || 0, D.medallas[k]); }); }
     /* si aquí aún no hay nada apuntado, o se pide el plan de la copia, manda lo que ella traiga */
     if (vacioLocal || conPlan) ["dieta", "foco"].forEach((k) => { out[k] = Object.assign({}, out[k], D[k]); }); else { completa("dieta"); completa("foco"); }
     if (conPlan) { out.edits = {}; out.variantes = {}; }
@@ -2687,21 +2705,54 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
 
   /* ---------- estado y guardado ---------- */
   let S, tGuardar = null, pendiente = false;
+  /* PREVIA: los datos tal como se abrieron bien la última vez. DANADO: lo ilegible, apartado sin tocar */
+  const PREVIA = CLAVE + ":previa", DANADO = CLAVE + ":danado";
+  let bloqueado = false, rescate = null;
+  const descifra = (x) => { try { const o = JSON.parse(x); return o && typeof o === "object" && !Array.isArray(o) && (Array.isArray(o.sesiones) || o.app === "entreno") ? M.normalizar(o, PLAN) : null; } catch (e) { return null; } };
   function cargar() {
-    try {
-      const crudo = localStorage.getItem(CLAVE);
-      if (crudo) return M.normalizar(JSON.parse(crudo), PLAN);
-    } catch (e) { /* datos ilegibles: se empieza de cero sin tocar lo guardado hasta el primer cambio */ }
-    return null;
+    let crudo = null;
+    try { crudo = localStorage.getItem(CLAVE); } catch (e) { return null; }
+    if (!crudo) return null;
+    const bien = descifra(crudo);
+    if (bien) {
+      if (bien.doce || bien.sesiones.length) try { localStorage.setItem(PREVIA, crudo); } catch (e) { /* sin sitio para la copia: los datos buenos siguen en su clave */ }
+      return bien;
+    }
+    /* si lo dañado no se puede apartar, no se escribe nada hasta que la persona decida */
+    try { localStorage.setItem(DANADO, crudo); } catch (e) { bloqueado = true; }
+    let previa = null;
+    try { previa = descifra(localStorage.getItem(PREVIA)); } catch (e) { /* sin copia */ }
+    rescate = { crudo, previa: !!previa };
+    return previa;
   }
+  function avisaRescate() {
+    if (!rescate) return;
+    dialogo('<div class="dlg-c rescate"><h2>' + (rescate.previa ? "Hemos recuperado tu rutina" : "No se han podido leer tus datos") + "</h2><p>" +
+      (rescate.previa ? "Los datos guardados estaban dañados. La app ha vuelto a la última copia buena de este móvil: " + plural(S.sesiones.length, "entreno", "entrenos") + ". Mira si falta lo último que apuntaste." : "Están dañados y en este móvil no hay otra copia. Si exportaste tu rutina, recupérala con ese archivo.") +
+      "</p><p>" + (bloqueado ? "No queda sitio para apartar los datos dañados. Hasta que los guardes en un archivo, la app no guarda cambios." : "No hemos borrado los datos dañados. Guárdalos en un archivo por si se pueden arreglar.") +
+      '</p><div class="botones"><button class="btn pri" data-a="rescateBaja">Guardar archivo dañado</button><button class="btn" data-a="cerrarDlg">' + (bloqueado ? "Ahora no" : "Seguir") + "</button></div></div>");
+  }
+  App.acciones.rescateBaja = () => {
+    const url = URL.createObjectURL(new Blob([rescate.crudo], { type: "text/plain" })), a = document.createElement("a");
+    a.href = url; a.download = App.corto() + "-datos-danados-" + hoy() + ".txt";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 20000);
+    cerrarDialogo();
+    if (bloqueado) { App.ui.trasDescarga = true; confirmar("¿Tienes ya el archivo?", "Comprueba que está en tus descargas. Al seguir, la app vuelve a guardar y sustituye los datos dañados.", "Sí, seguir", () => { bloqueado = false; guardar(); }); }
+  };
+  App.olvidaCopias = () => { [PREVIA, DANADO].forEach((k) => { try { localStorage.removeItem(k); } catch (e) { /* nada que borrar */ } }); bloqueado = false; rescate = null; };
   /* «Deshacer» devuelve los datos a como estaban antes del cambio: si después se apunta algo más, se retira para no llevárselo por delante */
   const olvidaDeshacer = () => { if (deshacible) quitarAviso(); };
   function guardar() { olvidaDeshacer(); return escribir(); }
   function escribir() {
     clearTimeout(tGuardar);
     pendiente = false;
+    if (bloqueado) return false;
     try { localStorage.setItem(CLAVE, JSON.stringify(S)); return true; }
-    catch (e) { aviso("No se ha podido guardar en este móvil. Exporta tu rutina desde «Más» para no perder nada."); return false; }
+    catch (e) {
+      /* sin sitio: antes que perder lo de hoy, se suelta la copia de la última apertura */
+      try { if (localStorage.getItem(PREVIA)) { localStorage.removeItem(PREVIA); localStorage.setItem(CLAVE, JSON.stringify(S)); return true; } } catch (e2) { /* tampoco cabe */ }
+      aviso("No se ha podido guardar en este móvil. Exporta tu rutina desde «Más» para no perder nada."); return false; }
   }
   function guardarLuego() { olvidaDeshacer(); pendiente = true; clearTimeout(tGuardar); tGuardar = setTimeout(escribir, 400); }
   const asentar = () => { if (pendiente) escribir(); };
@@ -2838,7 +2889,7 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
   document.addEventListener("visibilitychange", () => { if (document.hidden) asentar(); else App.pantalla(App.ui.despierta); });
   window.addEventListener("storage", (ev) => {
     if (ev.key !== CLAVE || !ev.newValue) return;
-    try { S = App.S = M.normalizar(JSON.parse(ev.newValue), PLAN); if (S.doce) App.montaPlan(S.doce); olvidaDeshacer(); aplicarAspecto(); pintar({ quieto: true }); } catch (e) { /* se queda con lo que hay en pantalla */ }
+    try { const otra = descifra(ev.newValue); if (!otra) return; S = App.S = otra; if (S.doce) App.montaPlan(S.doce); olvidaDeshacer(); aplicarAspecto(); pintar({ quieto: true }); } catch (e) { /* se queda con lo que hay en pantalla */ }
   });
 
   /* ---------- diálogo (hoja inferior) ---------- */
@@ -2970,6 +3021,8 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
     pintar();
     rutaActual = location.hash || "#/hoy";
     if (App.cargaMia) App.cargaMia();
+    /* después del salto a la bienvenida, que cierra cualquier diálogo abierto */
+    if (rescate) setTimeout(avisaRescate, 300);
     if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && document.querySelector('link[rel="manifest"]')) {
       /* si ya había una versión guardada y llega otra, se avisa: la página abierta sigue con la antigua hasta recargar.
          Solo cuenta el service worker de esta app: el de Bitácora vive en el mismo dominio y controla la primera visita. */
@@ -4070,6 +4123,7 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
   App.acciones.planOriginal = () => App.conDeshacer("Plan restaurado", () => { App.S.edits = {}; App.S.descansos = {}; });
   App.acciones.borrarTodo = () => App.confirmar("Borrar todos los datos", "Se borran de este móvil todos tus entrenos, pesos, medidas, fotos, analíticas y ajustes. Si no has exportado tu rutina, no se pueden recuperar, y nosotros no tenemos copia.", "Sí, borrar todo", () => {
     try { localStorage.removeItem(App.CLAVE); } catch (e) { /* nada que borrar */ }
+    App.olvidaCopias();
     App.fotos.vacia();
     App.S = M.estadoInicial(PLAN, App.hoy());
     App.ui = {};
@@ -4791,7 +4845,7 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
       const e = TODOS[k], v = App.volver("#/ejercicios", ["#/ejercicios", "#/s/", "#/foco", "#/hoy", "#/plan"]); if (!e) return v + '<header class="cab"><h1>Sin ficha</h1></header><p>Este ejercicio lo has añadido tú y no tengo su esquema.</p>' + enlace("#/ejercicios", "Técnica y vídeos", "Todos los ejercicios con ficha");
       const m = M.musculos(e.nombre), g = F.gesto(k), obj = App.ui.musculo && m.prim.concat(m.sec).indexOf(App.ui.musculo) >= 0 ? App.ui.musculo : m.prim[0];
       return v + '<header class="cab"><h1>' + esc(e.nombre) + '</h1><p class="sub">' + esc(e.nota) + "</p></header>" + C.mapa(marca(m), { titulo: "Trabaja " + App.enLista(m.prim.map((x) => NM[x].toLowerCase())) }) + '<p class="ley"><span><i class="l-foco"></i>Principal: ' + App.enLista(m.prim.map((x) => NM[x].toLowerCase())) + (m.sec.length ? '</span><span><i class="l-sec"></i>Ayuda: ' + App.enLista(m.sec.map((x) => NM[x].toLowerCase())) : "") + "</span></p>" +
-        '<div class="botones"><a class="btn pri" href="' + esc(App.videoDe(e.nombre)) + '" target="_blank" rel="noopener noreferrer">Ver el vídeo en YouTube</a>' + (App.AB ? "" : '<a class="btn" href="#/tecnica/' + encodeURIComponent(k) + '">Revisar mi técnica con una foto</a>') + "</div>" + (App.AB && S().doce ? App.anadeARutina(e) : "") +
+        '<div class="botones"><a class="btn pri" href="' + esc(App.videoDe(e.nombre)) + '" target="_blank" rel="noopener noreferrer">Ver el vídeo en YouTube</a>' + (App.AB ? "" : '<a class="btn" href="#/tecnica/' + encodeURIComponent(k) + '">Ver mi postura en una foto</a>') + "</div>" + (App.AB && S().doce ? App.anadeARutina(e) : "") +
         (m.prim.length + m.sec.length > 1 ? '<div class="pildoras" role="group" aria-label="Músculo">' + m.prim.concat(m.sec).map((x) => '<button class="pildora" data-a="musculo" data-v="' + x + '" aria-pressed="' + (x === obj) + '"><b>' + NM[x] + "</b></button>").join("") + "</div>" : "") +
         '<section class="bloque"><h2>Para que lo note: ' + NM[obj].toLowerCase() + "</h2>" + pauta(obj) + App.citas(["mente"]) + "</section>" + (g.reglas.length && !App.AB ? '<p class="peq-txt">La foto para revisar la técnica: ' + g.vista + ", " + g.momento + ".</p>" : "");
     }
@@ -4843,7 +4897,7 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
       if (t && t.k !== k) { t.k = k; t.mus = m.prim[0]; }
       App.ui.tecK = k; if (t) t.mus = m.prim.concat(m.sec).indexOf(t.mus) >= 0 ? t.mus : m.prim.find((x) => f[x] === "falla") || m.prim[0];
       const sel = Object.keys(TODOS).sort((a, b) => TODOS[a].nombre.localeCompare(TODOS[b].nombre, "es")).map((x) => '<option value="' + esc(x) + '"' + (x === k ? " selected" : "") + ">" + esc(TODOS[x].nombre) + "</option>").join("");
-      let h = App.volver("#/ficha/" + encodeURIComponent(k), ["#/ficha/", "#/ejercicios", "#/bienestar", "#/mas", "#/foco"]) + '<header class="cab"><h1>Revisa tu técnica</h1><p class="sub">Con una foto mido tus ángulos y te marco la zona en la que centrarte.</p></header><label class="campo"><span>Ejercicio</span><select class="entrada" data-i="tecEj">' + sel + "</select></label>" +
+      let h = App.volver("#/ficha/" + encodeURIComponent(k), ["#/ficha/", "#/ejercicios", "#/bienestar", "#/mas", "#/foco"]) + '<header class="cab"><h1>Análisis orientativo de postura</h1><p class="sub">Mide los ángulos de una foto y marca la zona del músculo. No valora la repetición completa ni sustituye a un profesional.</p></header><label class="campo"><span>Ejercicio</span><select class="entrada" data-i="tecEj">' + sel + "</select></label>" +
         '<p>Haz la foto <strong>' + g.vista + "</strong>, " + g.momento + ', con el móvil recto a la altura de la cadera y el cuerpo entero dentro.</p><div class="botones"><label class="btn ' + (t ? "" : "pri") + '">' + (t ? "Cambiar foto" : "Elegir foto") + '<input class="solo-lector" type="file" accept="image/*" data-i="tecFoto"></label>' + (t ? (window.DOCE_POSE ? '<button class="btn pri" data-a="tecAuto">Colocar los puntos solo</button>' : "") + '<button class="btn" data-a="tecGuarda">Guardar</button>' : "") + "</div>";
       if (t) h += '<p id="tec-est" class="peq-txt" role="status">' + (t.auto ? "Puntos colocados. Corrige el que no caiga en su sitio." : "Arrastra cada punto a su articulación, del lado que se ve: hombro, codo, muñeca, cadera, rodilla y tobillo.") + '</p><div class="tec-caja" style="aspect-ratio:' + t.w + "/" + t.h + '"><img src="' + t.u + '" alt="Tu foto"><svg id="tec-svg" viewBox="0 0 ' + t.w + " " + t.h + '" aria-label="Puntos sobre la foto"></svg></div><div id="tec-res"></div>';
       h += '<div id="tec-hist"></div><p class="peq-txt">Los márgenes son criterio práctico: cada cuerpo se coloca de una forma y no hay una única técnica buena. Una foto no ve qué músculo trabaja ni cómo te mueves, y la cámara torcida cambia los ángulos. Si algo duele, para y consulta con un fisioterapeuta.' + (window.DOCE_POSE ? " La detección se hace dentro de tu móvil y puede fallar unos 7 grados o más." : "") + "</p>" + (window.DOCE_POSE ? App.citas(["pose"]) : "") + App.avisoCorto();
