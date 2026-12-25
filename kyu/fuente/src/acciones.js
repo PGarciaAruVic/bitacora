@@ -1,6 +1,6 @@
 /* ================= NAVEGAR ================= */
 const TABS = [['hoy', 'Hoy'], ['camino', 'Camino'], ['katas', 'Katas'], ['examen', 'Examen'], ['mas', 'Más']], RAIZ = TABS.map((t) => t[0]);
-const PAD = { listo: 'hoy', cero: 'camino', tec: 'camino', kata: 'katas', otro: 'katas', adapta: 'katas', dan: 'examen', sim: 'examen' }, SUELTAS = ['mas', 'foto', 'tecnicas', 'combis', 'kumis', 'voc', 'progreso', 'pruebas', 'calma', 'porque', 'ajustes', 'cero', 'dan', 'legal'];
+const PAD = { listo: 'hoy', cero: 'camino', tec: 'katas', grupo: 'katas', combi: 'katas', kata: 'katas', otro: 'katas', adapta: 'katas', dan: 'examen', sim: 'examen' }, SUELTAS = ['mas', 'foto', 'tecnicas', 'combis', 'kumis', 'voc', 'progreso', 'pruebas', 'calma', 'porque', 'ajustes', 'cero', 'dan', 'legal'];
 cambiaPaso = (id, s) => { const v = S.vari[id]?.[s.c]; return v ? { ...s, st: v.st, t: v.t, tl: v.tl, kiai: v.kiai || undefined } : s; };
 function suelta() { if (jugada) { jugada.obs?.disconnect(); cancelAnimationFrame(jugada.raf); jugada = null; } }
 function render(arriba) {
@@ -43,7 +43,7 @@ async function laminaPNG(k) { // la lámina entera en una imagen
 }
 const A = {
   // navegación
-  ir(x) { ir(x); }, tab(x) { if (x === 'katas') vk = null; ir(x); }, vuelve() { vuelve(); }, kata(x) { vk = null; ir('kata', x); }, otro(x) { ir('otro', x); }, tec(x) { ir('tec', x); }, combi(x) { ir('combi', x); }, kumi(x) { ir('kumi', x); },
+  ir(x) { ir(x); }, tab(x) { if (x === 'katas') vk = null; ir(x); }, vuelve() { vuelve(); }, kata(x) { vk = null; ir('kata', x); }, otro(x) { ir('otro', x); }, tec(x) { ir('tec', x); }, grupo(x) { ir('grupo', x); }, oyeja(x) { if (S.cfg.voz !== 'voz') aviso('Activa la voz en Ajustes para oírlo'); else if (!dice(x, 'ja', .85)) aviso('Este móvil no tiene voz japonesa instalada'); }, combi(x) { ir('combi', x); }, kumi(x) { ir('kumi', x); },
   // cuestionario
   alta0() { if (!$('#ok').checked) return aviso('Marca la casilla para seguir'); Q = nuevaQ(); q = 1; render(true); },
   qatras() { if (q === 1 && S.p) { Q = null; return ir('examen'); } paso(-1); }, qir(x) { q = +x; render(true); }, qsig() { paso(1); },

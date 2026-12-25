@@ -8,7 +8,7 @@ import base64, datetime, hashlib, json, pathlib, re, runpy, shutil, sys, zoneinf
 B = pathlib.Path(__file__).resolve().parent
 D = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else (B.parent if B.name == 'fuente' else B.parent / 'bitacora' / 'kyu')
 URL = 'https://pgarciaaruvic.github.io/bitacora/kyu/'
-DESC = 'Karate Shito-ryu en el móvil: cada kata dibujado paso a paso, 56 técnicas por fases y un plan hasta tu examen. Gratis, sin cuenta y sin conexión.'
+DESC = 'Karate Shito-ryu en el móvil: cada kata dibujado paso a paso, 80 técnicas por fases y un plan hasta tu examen. Gratis, sin cuenta y sin conexión.'
 runpy.run_path(str(B / 'monta.py')); D.mkdir(parents=True, exist_ok=True)
 lee = lambda p: (B / p).read_text(encoding='utf8')
 h = lee('index.html')
