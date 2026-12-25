@@ -1,6 +1,6 @@
 /* ================= EXPLICAR UN PASO ================= */
 const LADO = { i: 'izquierdo', d: 'derecho' }, LADA = { i: 'izquierda', d: 'derecha' };
-const parejo = (st) => ['heisoku', 'musubi', 'heiko', 'shiko', 'naif', 'naify', 'heikoy', 'juntoy'].includes(st);
+const parejo = (st) => ['heisoku', 'musubi', 'heiko', 'shiko', 'naif', 'naify', 'heikoy', 'juntoy', 'hachiji', 'uchihachi'].includes(st);
 const mod = (g) => ((Math.round(g / 45) * 45) % 360 + 360) % 360;
 const RUMBO = { 0: 'al frente', 45: 'en diagonal, delante a la izquierda', 90: 'a la izquierda', 135: 'en diagonal, detrás a la izquierda', 180: 'hacia el fondo, de espaldas al frente', 225: 'en diagonal, detrás a la derecha', 270: 'a la derecha', 315: 'en diagonal, delante a la derecha' };
 const RUMBOC = { 0: 'Frente', 45: 'Diagonal izquierda', 90: 'Izquierda', 135: 'Atrás izquierda', 180: 'Atrás', 225: 'Atrás derecha', 270: 'Derecha', 315: 'Diagonal derecha' };
@@ -56,13 +56,14 @@ const DEMO = {};
 function demo(id) {
   if (DEMO[id]) return DEMO[id]; const [t, x] = id.split(':'), op = { st: 'moto', yoi: 'kamae' }; let p;
   if (t === 'G') p = [`1 0 moto:d <d k=${x}:d kamae:d`, `2 0 moto:i <i k=${x}:i kamae:i`];
-  else if (t === 'P') { const par = parejo(x), quieta = ['heiko', 'musubi', 'heisoku'].includes(x); op.st = x === 'heiko' ? 'musubi' : 'heiko'; op.yoi = 'yoi'; p = par ? [`1 0 ${x} <d ${quieta ? 'yoi' : 'morohiki'}:d`] : [`1 0 ${x}:d <d kamae:d`, `2 0 ${x}:i <i kamae:i`]; }
+  else if (t === 'P') { const par = parejo(x), quieta = ['heiko', 'musubi', 'heisoku', 'hachiji', 'uchihachi'].includes(x); op.st = ['heiko', 'hachiji', 'uchihachi'].includes(x) ? 'musubi' : 'heiko'; op.yoi = 'yoi'; p = par ? [`1 0 ${x} <d ${quieta ? 'yoi' : 'morohiki'}:d`] : [`1 0 ${x}:d <d kamae:d`, `2 0 ${x}:i <i kamae:i`]; }
+  else if (DEMOT[x]) { const m = { i: 'd', d: 'i' }, z = DEMOT[x]; p = ['1 0 ' + z]; if (!SINLADO.has(x)) p.push('2 0 ' + z.replace(/([:<])([id])(?![a-z])/g, (_, a, b) => a + m[b])); if (z.startsWith('shiko:')) { op.st = 'shiko'; p = p.map((q) => q.replace(/ <./, '')); } }
   else { let s = null; for (const k of ['p1', 'p2', 'p3', 'p4', 'p5', 'bassai', 'jion', 'naif']) for (const pat of [0, 1]) s ||= KATA[k].p.trim().split('\n').map(lee).find((q) => q.t === x && !!q.k == pat && q.c !== 'F'); const st = s?.st || 'moto', l = s ? s.l : 'd', tl = s ? s.tl : 'd'; if (['naif', 'heiko', 'heisoku', 'musubi'].includes(st)) { op.st = st; p = [`1 0 ${st} ${x}:${tl}`, `2 0 ${st} ${x}:${otro(tl)}`]; } else p = [`1 0 ${st}:${l} <${l} ${x}:${tl}`, `2 0 ${st}:${otro(l)} <${otro(l)} ${x}:${otro(tl)}`]; if (SINLADO.has(x)) p = p.slice(0, 1); }
   return (DEMO[id] = compila(p.map(lee), op));
 }
 const demoCombi = (c) => (DEMO['c:' + c + combi(c).p] ??= compila(combi(c).p.split('|').map(lee), { st: 'moto', yoi: 'kamae' }));
 const demoKumi = (k) => (DEMO['u:' + k] ??= [compila(KUMI[k].de.split('|').map(lee), {}), compila(KUMI[k].at.split('|').map(lee), { st: 'moto', yoi: 'kamae', y: KUMI[k].dist, g: 180 })]);
-const sale = (id) => { const [t, x] = id.split(':'); return ANIM.filter((k) => pasosDe(k).some((r) => r.s.c !== 'F' && (t === 'T' ? r.s.t === x : t === 'P' ? (BASE[r.s.st] || r.s.st) === x : r.s.k === x))); };
+const sale = (id) => { const [t, x] = id.split(':'); return ANIM.filter((k) => pasosDe(k).some((r) => r.s.c !== 'F' && (t === 'T' ? (x === 'oi' || x === 'gyaku' ? r.s.t.startsWith('zuki') && !parejo(r.s.st) && (r.s.tl === r.s.l) === (x === 'oi') : r.s.t === x) : t === 'P' ? (BASE[r.s.st] || r.s.st) === x : r.s.k === x))); };
 function fichaTec(id) {
   const [t, x] = id.split(':'), K = sale(id).map((k) => `<button class="en" data-a="kata" data-x="${k}">${nk(k)}</button>`);
   if (t === 'T') { const T = TXT[x]; return `<p>${cap(T[1])}.</p>${filas([['Cómo', T[2]], ['Fíjate', T[3]], ['Error', T[4]], ['Para qué', T[5]], T[6] && ['Se llama', 'También ' + T[6] + '.'], K.length && ['Sale en', lista(K) + '.']])}`; }

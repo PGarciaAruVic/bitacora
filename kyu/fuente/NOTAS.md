@@ -17,3 +17,10 @@
 - Godan: kiai en oi-zuki y en morote-uke tras el salto (Gacela).
 - RFEK 2025 cinturón negro: henka waza 5 técnicas por apartado (uke, tsuki, uchi, geri), >=3 posturas; ippon kumite 2 (una pierna, una puño); oyo waza 2; kata 5 básicos + 2 superiores, mínimo 1 y 1; kumite; 12 preguntas. 1.er dan: 6 uke, 6 geri, 8 tsuki-uchi, 2 renzoku, >=4 posturas; sanbon; bunkai de una línea de kata básico; oyo 3; kata 5+3.
 - Requisitos: cinturón negro 12-15 años; 1.er dan 16 años, 1 año de marrón, 3 licencias consecutivas o 4 alternas, aval de entrenador nacional, solicitud con 1 mes.
+
+# Nombres en japonés (25-12-2026)
+- Los apartados de «Katas» están en GRUPO y la escritura, en KJ (datos.js). Fuentes: Shito-kai (https://www.shitokai.com/about/technique/), cuadernillo de Seito Shito-ryu (http://seitoshitoryu.com/data/syllabus/Seminar_Booklet_230722_Japanese.pdf), terminología de Shito-kai Québec (https://shitoryuquebec.org/techniques/terminologie/, sin caracteres) y diccionario de la JKF (https://www.jkf.ne.jp/karate-word).
+- yoko-uke va de dentro afuera y yoko-uchi, de fuera adentro (Québec). Fuera de Shito-ryu se llaman uchi-uke y soto-uke, y hay dojos que los cambian.
+- La JKF escribe 突き como «つき» (oi-tsuki); aquí se usa la forma sonora, «づき» (oi-zuki), igual que en el resto de la app.
+- Sin carácter impreso en esas fuentes, escritos con el uso general: teiji, renoji, tate-zuki, ura-zuki, age-zuki, awase-zuki, morote-zuki, yoko-zuki, haito-uchi, haishu-uchi, juji-uke, kakiwake, hasami, manji, nagashi/osae con mano, mizu-nagare, soete, kansetsu, ura-mawashi, ashi-barai, nami-ashi, fumikomi, entre otros. Que los mire un sensei.
+- Técnicas añadidas que no salen en los katas dibujados: al final de TEC y GERI en motor.js. No entran solas en el plan.
