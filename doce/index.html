@@ -415,6 +415,14 @@ input[type="date"].entrada { font-size: 16px; -webkit-appearance: none; appearan
 .reto-ok .insignia { width: 96px; height: 96px; }
 .reto-b { height: 14px; border-radius: 7px; background: var(--regla); overflow: hidden; } .reto-b i { display: block; height: 100%; background: var(--acento); }
 .insignias { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; } .insignias li { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; } .insignias small { color: var(--tinta2); }
+/* medallas */
+.medalla { width: 64px; height: 64px; flex: none; } .md-c { fill: var(--acento); } .md-c + .md-c { opacity: .75; } .md-a { fill: none; stroke: rgba(0,0,0,.32); stroke-width: 1.2; } .md-d { fill: none; stroke: #17191C; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.medalla.falta .md-c, .medalla.falta .md-f { fill: var(--regla); opacity: 1; } .medalla.falta .md-a { stroke: none; } .medalla.falta .md-d { stroke: var(--tinta2); }
+.vitrina { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 14px 8px; } .vitrina li { display: flex; flex-direction: column; align-items: center; text-align: center; font-size: 14px; line-height: 1.2; } .vitrina .medalla { width: 76px; height: 76px; } .vitrina small { color: var(--tinta2); font-size: 14px; margin-top: 2px; } .vitrina b { margin-top: 4px; }
+.medallas { display: flex; flex-direction: column; gap: 16px; } .medallas li { display: flex; align-items: center; gap: 14px; } .medallas .crece { flex: 1; min-width: 0; } .medallas b { display: block; } .medallas small { display: block; color: var(--tinta2); font-size: 14.5px; margin: 2px 0 6px; } .medallas .reto-b, .reto-c .reto-b { height: 10px; }
+.md-niv { display: flex; gap: 5px; margin-top: 7px; } .md-niv i { width: 9px; height: 9px; border-radius: 50%; background: var(--regla); }
+.reto-c .reto-b { margin-top: 8px; }
+.fila-enlace .insignia { width: 52px; height: 52px; }
 /* DOCE · petróleo, hueso y coral. La escalera de doce barras es la marca y el avance. */
 :root { --k: 1; --fr: 8,38,42; --hr: 238,244,236; --s3r: 127,214,198; --osc: #08262A; --hueso: #EEF4EC; --hueso2: #C4DAD4; --s1: #FF7A59; --s2: #F6C453; --s3: #7FD6C6; --p-tinta: var(--tinta); --p-tinta2: var(--tinta2); --p-hoja: var(--hoja); --p-borde: var(--borde); --display: "Big Shoulders Display", Impact, "Arial Narrow", sans-serif; --cond: var(--display); --texto: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif; --r1: 10px; --r2: 10px; --luz: #FF7A59; --raya: var(--regla); }
 :root[data-tema="claro"] { color-scheme: light; --pagina: #EDF2EC; --hoja: #FAFCF8; --tinta: #0B2F34; --tinta2: #48686A; --borde: #7C9896; --regla: #CBD8D2; --acero: #0B2F34; --sobre-acero: #EEF4EC; --velo: rgba(8,38,42,.6); --acento: var(--luz); --sobre-acento: #08262A; --acento-tinta: #B63E20; }
@@ -3127,12 +3135,14 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
 
       h += App.avisoSemana();
       if (App.avisoRenovar) h += App.avisoRenovar();
+      if (App.S.retos && App.S.retos.act) h += App.tarjetaReto(false);
       h += App.bloqueDia();
       /* días */
       if (PLAN.variantes.length > 1) {
         h += '<div class="fila-h"><span class="crece rotulo" id="rot-var">Esta semana entreno</span><fieldset class="seg" aria-labelledby="rot-var">' + PLAN.variantes.map((v) =>
           "<label>" + esc(v.nombre) + '<input type="radio" name="variante" data-i="variante" data-f="var-' + v.id + '" value="' + v.id + '"' + (v.id === varId ? " checked" : "") + "></label>").join("") + "</fieldset></div>";
       }
+      if (!App.AB) h += '<a class="btn ancho" href="#/renovar">¿Te aburres? Cambia los ejercicios</a>';
       h += '<ol class="dias">' + est.map((d, k) => {
         const dp = M.diaPlan(PLAN, st.edits, sem, d.dia, st.alias), series = dp.ejercicios.reduce((a, e) => a + nSeries(e, sem), 0), pri = sig && sig.dia === d.dia ? " pri" : "";
         const boton = sin(d) ? '<a class="btn peq' + pri + '" href="#/dia/0/' + d.dia + '">Escribir</a>' : d.estado === "hecho" ? '<button class="btn peq" data-a="abrir" data-id="' + d.sid + '">Ver</button>'
@@ -4310,13 +4320,8 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
     const mejora = Array.from(mapa.values()).map((nom) => { const h = M.historial(ses, nom).filter((x) => x.best > 0 && !x.descarga); if (h.length < 2) return null; const b = Math.max(...h.slice(1).map((x) => x.best)); return { nom, a: h[0].best, b, p: Math.round((b / h[0].best - 1) * 100) }; }).filter(Boolean).sort((a, b) => b.p - a.p);
     return { ses, kilos, series, marcas, semanas, mejora, minMed: st.bien.med.reduce((a, x) => a + M.num(x.min), 0) };
   }
-  const LOGROS = [["Primera sesión", (d) => d.ses.length >= 1], ["Semana completa", (d) => d.semanas >= 1], ["Diez sesiones", (d) => d.ses.length >= 10], ["Cinco marcas nuevas", (d) => d.marcas >= 5], ["Media hora de calma", (d) => d.minMed >= 30], [App.AB ? "Cuatro semanas" : "Bloque de base", (d) => d.semanas >= 4], ["10 toneladas", (d) => d.kilos >= 10000], ["Ocho semanas", (d) => d.semanas >= 8], ["Las doce", (d) => d.semanas >= 12]];
-  App.atajosProgreso = () => {
-    const d = datos();
-    return '<div class="botones"><a class="btn peq" href="#/informe">Mi informe</a><a class="btn peq" href="#/cuerpo">Peso y medidas</a><button class="btn peq" data-a="tarjeta">Compartir avance</button></div>' +
-      '<section class="bloque"><h2>Logros</h2><ul class="logros">' + LOGROS.map((l) => { const si = l[1](d); return '<li class="' + (si ? "si" : "") + '">' + (si ? I.ok : "") + "<span>" + l[0] + "</span>" + (si ? "" : '<span class="solo-lector">, pendiente</span>') + "</li>"; }).join("") + "</ul></section>" + App.enlaceSemana() + App.lineaReto();
-  };
-  App.trasEntreno = () => (App.S.retos && App.S.retos.act ? App.lineaReto() : "") + '<div class="botones"><button class="btn ancho" data-a="tarjeta">Compartir mi avance</button><a class="btn ancho" href="#/meditar/tras">Cuatro minutos de vuelta a la calma</a></div>';
+  App.atajosProgreso = () => '<div class="botones"><button class="btn pri" data-a="tarjeta">Compartir avance</button><a class="btn" href="#/informe">Mi informe</a><a class="btn" href="#/cuerpo">Peso y medidas</a></div>' + App.bloqueMedallas() + App.tarjetaReto(true) + App.enlaceSemana();
+  App.trasEntreno = (s) => App.medallasNuevas(s) + App.tarjetaReto(false) + '<div class="botones"><button class="btn ancho" data-a="tarjeta">Compartir mi avance</button><a class="btn ancho" href="#/meditar/tras">Cuatro minutos de vuelta a la calma</a></div>';
   App.vistas.informe = {
     tab: "progreso",
     pinta() {
@@ -4334,28 +4339,40 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
       return h;
     }
   };
+  /* texto oscuro o claro según lo claro que sea el color del estilo */
+  const tinta = (c) => { const h = c.replace("#", ""), v = h.length === 3 ? h.split("").map((x) => parseInt(x + x, 16)) : /^[0-9a-f]{6}/i.test(h) ? [0, 2, 4].map((i) => parseInt(h.substr(i, 2), 16)) : (c.match(/[\d.]+/g) || [255, 255, 255]).map(Number); return v[0] * 0.299 + v[1] * 0.587 + v[2] * 0.114 > 125 ? "#14181A" : "#FFFFFF"; };
   App.tarjetaPNG = async (o) => {
     const d = datos(), st = S(), c = document.createElement("canvas"), x = c.getContext("2d"), W = 1080, H = 1920; c.width = W; c.height = H;
     const css = getComputedStyle(document.documentElement), cv = (k, def) => css.getPropertyValue(k).trim() || def, FD = cv("--display", '"Big Shoulders Display", Impact, sans-serif'), FT = cv("--texto", '"Figtree", system-ui, sans-serif'), k = Math.min(1, (Number(cv("--k", "1")) || 1) * 1.02);
-    const osc = cv("--osc", "#08262A"), hueso = cv("--hueso", "#EEF4EC"), hueso2 = cv("--hueso2", "#A9CBC4"), vivo = cv("--s1", "#FF7A59"), fr = cv("--fr", "8,38,42"), peso = /DM Serif/.test(FD) ? 400 : /Cormorant/.test(FD) ? 700 : 900;
+    const osc = cv("--osc", "#08262A"), hueso = cv("--hueso", "#EEF4EC"), hueso2 = cv("--hueso2", "#A9CBC4"), vivo = cv("--s1", "#FF7A59"), sobre = tinta(vivo), fr = cv("--fr", "8,38,42"), peso = /DM Serif/.test(FD) ? 400 : /Cormorant/.test(FD) ? 700 : 900;
     try { await Promise.all([document.fonts.load(peso + " 200px " + FD), document.fonts.load("500 40px " + FT)]); } catch (e) { /* letra del sistema */ }
     x.fillStyle = osc; x.fillRect(0, 0, W, H);
     await new Promise((ok) => { const im = new Image(); im.onload = () => { const r = Math.max(W / im.width, 1150 / im.height); x.globalAlpha = 0.85; x.drawImage(im, (W - im.width * r) / 2, 0, im.width * r, im.height * r); x.globalAlpha = 1; ok(); }; im.onerror = ok; im.src = App.foto("portada"); });
-    const g = x.createLinearGradient(0, 300, 0, 1150); g.addColorStop(0, "rgba(" + fr + ",0)"); g.addColorStop(1, osc); x.fillStyle = g; x.fillRect(0, 0, W, 1200); x.fillStyle = osc; x.fillRect(0, 1150, W, H);
-    const est = M.estadoSemana(PLAN, st, st.sem), hechas = est.filter((e) => e.estado === "hecho").length, T = (t, px, y, f, col) => { x.font = f; x.fillStyle = col || hueso; x.fillText(t, px, y); };
-    const disp = (s) => peso + " " + Math.round(s * k) + "px " + FD, tx = (s) => "500 " + s + "px " + FT;
-    T(o ? o.t : "Semana " + st.sem, 80, 900, disp(o ? 190 : 230)); T(o ? o.sub : "de doce. " + hechas + " de " + est.length + " sesiones hechas.", 86, 980, tx(46), hueso2);
-    for (let i = 0; i < 12; i++) { const h = 40 + i * 24; x.fillStyle = i < st.sem - 1 || (i === st.sem - 1 && hechas === est.length) ? vivo : i === st.sem - 1 ? vivo : hueso; x.globalAlpha = i < st.sem - 1 || (i === st.sem - 1 && hechas === est.length) ? 1 : i === st.sem - 1 ? 0.6 : 0.2; x.fillRect(80 + i * 77, 1400 - h, 65, h); x.globalAlpha = 1; }
-    const top = d.mejora[0], cifras = o ? o.cifras : [[String(d.ses.length), d.ses.length === 1 ? "sesión" : "sesiones"], [Math.round(d.kilos).toLocaleString("es-ES"), "kilos movidos"], top && top.p > 0 ? ["+" + top.p + " %", "mejor subida"] : [String(d.marcas), "marcas nuevas"]];
-    cifras.forEach((v, i) => { const px = 80 + [0, 260, 680][i]; T(v[0], px, 1580, disp(120)); T(v[1], px + 3, 1635, tx(36), hueso2); });
-    T(window.DOCE_NOMBRE, 80, 1820, disp(90), vivo); T(window.DOCE_CUENTA || "", 330, 1812, tx(36), hueso2);
+    /* se monta de abajo arriba: lo que no hay no deja hueco. Los 230 px de arriba y de abajo quedan libres, que es donde Instagram pone sus botones */
+    const est = M.estadoSemana(PLAN, st, st.sem), hechas = est.filter((e) => e.estado === "hecho").length, T = (t, px, y, f, col, al) => { x.font = f; x.fillStyle = col || hueso; x.textAlign = al || "left"; x.fillText(t, px, y); };
+    const disp = (s) => peso + " " + Math.round(s * k) + "px " + FD, tx = (s) => "500 " + s + "px " + FT, X = 80, A = W - 2 * X;
+    const caja = (px, y, w, h, r, col, al) => { x.globalAlpha = al == null ? 1 : al; x.fillStyle = col; x.beginPath(); if (x.roundRect) x.roundRect(px, y, w, h, Math.min(r, h / 2, w / 2)); else x.rect(px, y, w, h); x.fill(); x.globalAlpha = 1; };
+    const encoge = (t, f, s, max) => { let z = s; x.font = f(z); while (z > 24 && x.measureText(t).width > max) { z -= 2; x.font = f(z); } return f(z); };
+    const med = App.medallas().filter((m) => m.nv).sort((a, b) => (b.f.id === "retos") - (a.f.id === "retos") || b.nv - a.nv).slice(0, 5), reto = App.retoDatos(), bloques = [];
+    if (reto) bloques.push([170, (y) => { caja(X, y, A, 170, 28, hueso, 0.1); T(reto.n, X + 36, y + 66, encoge(reto.n, disp, 56, 560)); T(reto.van + " de " + reto.meta, W - X - 36, y + 66, disp(56), vivo, "right"); caja(X + 36, y + 104, A - 72, 30, 15, hueso, 0.18); if (reto.van) caja(X + 36, y + 104, Math.max(30, ((A - 72) * reto.van) / reto.meta), 30, 15, vivo); }]);
+    if (med.length) bloques.push([232, (y) => { const w = A / 5, x0 = X + (A - w * med.length) / 2; med.forEach((m, i) => { const cx = x0 + w * (i + 0.5); App.pintaMedalla(x, m.f.id, m.nv, cx - 86, y - 6, 172, vivo); T(m.f.c || m.f.n, cx, y + 212, tx(32), hueso2, "center"); }); }]);
+    const top = d.mejora[0], cifras = o ? o.cifras : [[String(d.ses.length), d.ses.length === 1 ? "entreno" : "entrenos"], [Math.round(d.kilos).toLocaleString("es-ES"), "kilos movidos"], top && top.p > 0 ? ["+" + top.p + " %", "mejor subida"] : [String(d.marcas), "marcas nuevas"]];
+    bloques.push([190, (y) => { const w = (A - 40) / 3; cifras.forEach((v, i) => { const px = X + i * (w + 20); caja(px, y, w, 190, 28, i === 1 ? vivo : hueso, i === 1 ? 1 : 0.1); const c1 = i === 1 ? sobre : hueso; T(v[0], px + w / 2, y + 112, encoge(v[0], disp, 104, w - 36), c1, "center"); T(v[1], px + w / 2, y + 158, tx(34), i === 1 ? sobre : hueso2, "center"); }); }]);
+    bloques.push([170, (y) => { for (let i = 0; i < 12; i++) { const h = 44 + i * 11.4, w = (A - 11 * 12) / 12, ya = i < st.sem - 1 || (i === st.sem - 1 && hechas === est.length); caja(X + i * (w + 12), y + 170 - h, w, h, 10, ya || i === st.sem - 1 ? vivo : hueso, ya ? 1 : i === st.sem - 1 ? 0.6 : 0.22); } }]);
+    const tit = o ? o.t : "Semana " + st.sem, sub = o ? o.sub : "de doce. " + hechas + " de " + est.length + " sesiones hechas.";
+    bloques.push([o ? 240 : 270, (y) => { const fo = encoge(tit, disp, o ? 210 : 240, A); T(tit, X, y + (o ? 160 : 190), fo); T(sub, X + 4, y + (o ? 226 : 256), tx(46), hueso2); }]);
+    let y = H - 240; const alto = bloques.reduce((a, b) => a + b[0] + 44, 0), y0 = y - alto;
+    const g = x.createLinearGradient(0, Math.max(0, y0 - 380), 0, y0 + 330); g.addColorStop(0, "rgba(" + fr + ",0)"); g.addColorStop(1, osc); x.fillStyle = g; x.fillRect(0, 0, W, y0 + 331); x.fillStyle = osc; x.fillRect(0, y0 + 330, W, H);
+    const g2 = x.createLinearGradient(0, 0, 0, 420); g2.addColorStop(0, "rgba(" + fr + ",.8)"); g2.addColorStop(1, "rgba(" + fr + ",0)"); x.fillStyle = g2; x.fillRect(0, 0, W, 420);
+    bloques.forEach((b) => { y -= b[0]; b[1](y); y -= 44; });
+    T(window.DOCE_NOMBRE, X, 310, disp(100), hueso); T(window.DOCE_CUENTA || "", W - X, 304, tx(36), hueso, "right");
     return new Promise((ok) => c.toBlob(ok, "image/png"));
   };
   App.acciones.tarjeta = async (el, o) => {
     if (!o || !o.cifras) o = null;
     const b = await App.tarjetaPNG(o), f = new File([b], App.corto() + "-" + (o ? o.archivo : "semana-" + S().sem) + ".png", { type: "image/png" }), u = URL.createObjectURL(b); App.ui.tarjeta = f;
     let puede = false; try { puede = !!navigator.canShare && navigator.canShare({ files: [f] }); } catch (e) { /* no */ }
-    App.dialogo('<div class="dlg-c"><h2>Tu tarjeta de la semana</h2><img class="tarjeta" src="' + u + '" alt="' + (o ? o.alt : "Tarjeta con tu avance de la semana " + S().sem) + '"><p class="peq-txt">Tiene el tamaño de una historia de Instagram.' + (puede ? "" : " Mantenla pulsada para guardarla.") + '</p><div class="botones">' + (puede ? '<button class="btn pri" data-a="tarjetaVa">Compartir</button>' : '<a class="btn pri" href="' + u + '" download="' + f.name + '">Guardar imagen</a>') + '<button class="btn" data-a="cerrarDlg">Cerrar</button></div></div>');
+    App.dialogo('<div class="dlg-c"><h2>Tu tarjeta</h2><img class="tarjeta" src="' + u + '" alt="' + (o ? o.alt : "Tarjeta con tu avance de la semana " + S().sem) + '"><p class="peq-txt">Tiene el tamaño de una historia de Instagram.' + (puede ? "" : " Mantenla pulsada para guardarla.") + '</p><div class="botones">' + (puede ? '<button class="btn pri" data-a="tarjetaVa">Compartir</button>' : '<a class="btn pri" href="' + u + '" download="' + f.name + '">Guardar imagen</a>') + '<button class="btn" data-a="cerrarDlg">Cerrar</button></div></div>');
   };
   App.acciones.tarjetaVa = () => { navigator.share({ files: [App.ui.tarjeta] }).then(App.cerrarDialogo).catch(() => {}); };
 })();
@@ -5006,17 +5023,21 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
     });
     return limpia(edits);
   }
-  const vale = (c) => { const p = perfil(), eq = (D.EQUIPO[p.equipo] || D.EQUIPO.gimnasio)[0]; return c.eq.indexOf(eq) >= 0 && !(c.no || []).some((x) => (p.molestias || []).indexOf(x) >= 0) && !(p.nivel === "nuevo" && !c.n1); };
+  const vale = (c, tipo) => { const p = perfil(), eq = (D.EQUIPO[p.equipo] || D.EQUIPO.gimnasio)[0]; return (c.eq.indexOf(eq) >= 0 || (tipo === "cuerpo" && c.corp && c.eq.indexOf("c") >= 0)) && !(c.no || []).some((x) => (p.molestias || []).indexOf(x) >= 0) && !(p.nivel === "nuevo" && !c.n1); };
   const usados = () => { const s = new Set(); todosDias().forEach((d) => ejs(S().edits, d).forEach((e) => s.add(kDe(e)))); return s; };
   const veces = (nombre) => S().sesiones.filter((s) => s.ejercicios.some((e) => M.clave(e.nombre) === M.clave(nombre) && M.setsValidos(e).length)).length;
   /* otros ejercicios del mismo músculo principal, con su material y sin lo que le molesta */
-  function opciones(e, en) {
+  /* tipo de ejercicio que se busca al renovar: máquinas y poleas, pesas libres o el propio cuerpo */
+  const tipoDe = (c) => (c.corp ? "cuerpo" : c.eq.indexOf("m") >= 0 || /\bbarra\b/i.test(c.nombre) ? "libre" : "maquina"), TIPOS = { "": "Variado", maquina: "Máquinas y poleas", libre: "Barra y mancuernas", cuerpo: "Sin pesas o con banda" };
+  const tipos = () => (perfil().equipo === "cuerpo" ? [] : ["", "maquina", "libre", "cuerpo"].filter((t) => t !== "maquina" || (perfil().equipo || "gimnasio") === "gimnasio"));
+  const busca = () => App.ui.renTipo || "";
+  function opciones(e, en, tipo) {
     const k = kDe(e), cur = App.TODOS[k], m = M.musculos(e.base || e.nombre); if (!m.prim.length) return [];
     const L = Object.keys(App.TODOS).map((x) => App.TODOS[x]).filter((c) => {
-      if (M.clave(c.nombre) === k || (en && en.has(M.clave(c.nombre))) || !vale(c)) return false;
+      if (M.clave(c.nombre) === k || (en && en.has(M.clave(c.nombre))) || !vale(c, tipo)) return false;
       const q = M.musculos(c.nombre); return q.prim.indexOf(m.prim[0]) >= 0 && m.prim.indexOf(q.prim[0]) >= 0 && (!cur || !!cur.iso === !!c.iso);
     });
-    const suyas = cur ? L.filter((c) => c.g === cur.g) : L, l = suyas.length ? suyas : L, pt = (c) => (c.suave && !(cur && cur.suave) ? 4 : 0) + (cur && !!cur.lado !== !!c.lado ? 2 : 0) + (cur && !!cur.corp !== !!c.corp ? 2 : 0) + Math.min(3, veces(c.nombre));
+    const suyas = cur ? L.filter((c) => c.g === cur.g) : L, l = suyas.length ? suyas : L, pt = (c) => (tipo && tipoDe(c) !== tipo ? 50 : 0) + (c.suave && !(cur && cur.suave) ? 4 : 0) + (cur && !!cur.lado !== !!c.lado ? 2 : 0) + (cur && !!cur.corp !== !!c.corp ? 2 : 0) + Math.min(3, veces(c.nombre));
     return l.map((c, i) => [c, pt(c) + i / 100]).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
   }
   App.otrosEj = (e) => opciones(e, usados());
@@ -5040,7 +5061,7 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
   const lista = () => { const v = {}, out = []; miVar().dias.forEach((d, i) => ejs(S().edits, d).forEach((e) => { const k = kDe(e); if (v[k]) { if (v[k].dias.indexOf(i + 1) < 0) v[k].dias.push(i + 1); return; } v[k] = { k, e, dias: [i + 1] }; out.push(v[k]); })); return out; };
   function propuesta() {
     const en = usados(), map = {};
-    lista().forEach((x) => { const o = opciones(x.e, en)[0]; map[x.k] = o ? o.nombre : ""; if (o) en.add(M.clave(o.nombre)); });
+    lista().forEach((x) => { const o = opciones(x.e, en, busca())[0]; map[x.k] = o ? o.nombre : ""; if (o) en.add(M.clave(o.nombre)); });
     return map;
   }
   const renovado = () => { const r = S().ajustes.renueva; return r && Array.isArray(r.ops) && r.ops.some((o) => ejs(S().edits, o.d).some((e) => e.id === o.id && kDe(e) === M.clave(o.a))) ? r : null; };
@@ -5052,15 +5073,20 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
       if (App.ui.renHecho && r) return h + "<p>Hecho. Estos son los que han cambiado:</p>" + lineas(r.ops) + '<p>La primera vez busca el peso poco a poco: con un ejercicio nuevo se empieza de cero. El historial de los anteriores no se borra.</p><div class="botones"><a class="btn pri" href="#/hoy">Ir a Hoy</a><button class="btn" data-a="renVuelve">Volver a los de antes</button></div>';
       const L = lista(), en = usados(), map = App.ui.ren || (App.ui.ren = propuesta()), puestos = new Set(Object.keys(map).filter((k) => map[k]).map((k) => M.clave(map[k]))), nC = L.filter((x) => map[x.k]).length;
       if (r) h += '<section class="aviso-bloque suave"><p>Cambiaste ejercicios el ' + App.fecha(r.fecha) + '.</p><div class="botones"><button class="btn peq" data-a="renVuelve">Volver a los de antes</button></div></section>';
+      const Tp = tipos(), boton = (cl) => '<button class="btn pri ancho' + cl + '" data-a="renAplica"' + (nC ? "" : " disabled") + ">" + (nC ? "Cambiar " + App.plural(nC, "ejercicio", "ejercicios") : "No has elegido ningún cambio") + "</button>";
+      if (Tp.length) h += '<p class="rotulo">¿Qué te apetece?</p><div class="pildoras" role="group" aria-label="Tipo de ejercicio">' + Tp.map((t) => '<button class="pildora" data-a="renTipo" data-t="' + t + '" data-f="rt-' + t + '" aria-pressed="' + (busca() === t) + '"><b>' + TIPOS[t] + "</b></button>").join("") + "</div>";
+      if (busca()) { const no = L.filter((x) => map[x.k] && tipoDe(App.TODOS[M.clave(map[x.k])]) !== busca()).length; if (no) h += '<p class="peq-txt">' + (no === 1 ? "Uno no tiene versión de ese tipo: va otro parecido." : no + " no tienen versión de ese tipo: van otros parecidos.") + "</p>"; }
+      h += boton("") + '<p class="rotulo">O elige uno a uno</p>';
       h += '<div class="pildoras" role="group" aria-label="Qué cambiar"><button class="pildora" data-a="renTodo"><b>Cambiar todo</b></button><button class="pildora" data-a="renSec"><b>Dejar los dos primeros de cada día</b></button><button class="pildora" data-a="renNada"><b>Mantener todo</b></button></div>';
       h += '<ul class="renueva">' + L.map((x, i) => {
-        const op = opciones(x.e, en).filter((c) => c.nombre === map[x.k] || !puestos.has(M.clave(c.nombre))), m = M.musculos(x.e.base || x.e.nombre).prim.map(nomMus);
+        const op = opciones(x.e, en, busca()).filter((c) => c.nombre === map[x.k] || !puestos.has(M.clave(c.nombre))), m = M.musculos(x.e.base || x.e.nombre).prim.map(nomMus);
         return '<li class="' + (map[x.k] ? "cambia" : "") + '"><div><b>' + esc(x.e.nombre) + "</b><small>" + (m.length ? App.mayus(App.enLista(m)) + ". " : "") + "Día " + App.enLista(x.dias.map(String)) + "</small></div>" + (op.length || map[x.k] ? '<label class="campo"><span>Cambiar por</span><select class="entrada" data-i="renSel" data-k="' + esc(x.k) + '" data-f="ren' + i + '" aria-label="Cambiar ' + esc(x.e.nombre) + ' por"><option value="">Mantener el de ahora</option>' + op.map((c) => '<option value="' + esc(c.nombre) + '"' + (c.nombre === map[x.k] ? " selected" : "") + ">" + esc(c.nombre) + "</option>").join("") + "</select></label>" : '<p class="peq-txt">No tengo otro parecido con tu material y tu nivel, así que se queda.</p>') + "</li>";
-      }).join("") + '</ul><button class="btn pri ancho" data-a="renAplica"' + (nC ? "" : " disabled") + ">" + (nC ? "Cambiar " + App.plural(nC, "ejercicio", "ejercicios") : "No has elegido ningún cambio") + "</button>";
+      }).join("") + "</ul>" + boton("");
       return h + '<section class="bloque"><h2>¿Hace falta cambiar?</h2><p>No. Puedes hacer las 12 semanas con los mismos y progresar igual. En un estudio de 8 semanas con 21 hombres entrenados, variar no dio más músculo ni más fuerza que repetir, pero sí más ganas de entrenar. Si te aburres, cambia; si te gusta ver subir tus pesos, mantén los dos primeros de cada día.</p>' + App.citas(["variar", "lyris"]) + "</section>";
     }
   };
   App.entradas.renSel = (el, fin) => { if (!fin) return; App.ui.ren[el.dataset.k] = el.value; App.pintar({ quieto: true }); };
+  App.acciones.renTipo = (el) => { App.ui.renTipo = el.dataset.t; App.ui.ren = propuesta(); App.pintar({ quieto: true }); };
   App.acciones.renTodo = () => { App.ui.ren = propuesta(); App.pintar({ quieto: true }); };
   App.acciones.renNada = () => { const m = {}; lista().forEach((x) => { m[x.k] = ""; }); App.ui.ren = m; App.pintar({ quieto: true }); };
   App.acciones.renSec = () => { const m = propuesta(); miVar().dias.forEach((d) => ejs(S().edits, d).slice(0, 2).forEach((e) => { m[kDe(e)] = ""; })); App.ui.ren = m; App.pintar({ quieto: true }); };
@@ -5527,6 +5553,12 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
   }
   App.miraReto = mira;
   const insignia = (id, si) => '<svg class="insignia' + (si ? " si" : "") + '" viewBox="0 0 64 64" aria-hidden="true"><path class="in-f" d="M32 3l25 14v30L32 61 7 47V17z"/>' + { constancia: '<path class="in-d" d="M20 33l8 8 16-18"/>', ritmo: '<path class="in-d" d="M18 42V32M27 42V26M37 42V32M46 42V22"/>', marcas: '<path class="in-d" d="M20 40l12-16 12 16M20 30l12-14 12 14"/>', calma: '<circle class="in-d" cx="32" cy="32" r="12"/><circle class="in-d" cx="32" cy="32" r="4"/>' }[id] + "</svg>";
+  App.retoDatos = () => { const m = mira(); return m && m.a && !m.fuera ? { n: m.x.n, van: m.van, meta: m.a.meta } : null; };
+  /* el reto en marcha con su barra; si no hay, invita a elegir uno solo donde toca */
+  App.tarjetaReto = (invita) => {
+    const m = mira(); if (!m || m.hecho || m.fuera) return m || invita ? App.lineaReto(m) : "";
+    return '<a class="fila-enlace reto-c" href="#/retos">' + insignia(m.a.id, true) + '<span class="crece"><b>' + m.x.n + "</b><small>" + van(m) + "</small>" + barra(m) + "</span>" + I.der + "</a>";
+  };
   const barra = (m) => '<div class="reto-b" role="img" aria-label="' + m.van + " de " + m.a.meta + '"><i style="width:' + Math.round((100 * m.van) / m.a.meta) + '%"></i></div>';
   const van = (m) => m.van + " de " + m.a.meta + " " + m.x.u + ". " + (m.quedan === 1 ? "Último día." : "Quedan " + m.quedan + " días.");
   App.vistas.retos = {
@@ -5543,8 +5575,90 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
   };
   App.acciones.retoVa = (el) => { const x = RETOS[el.dataset.id]; App.conDeshacer("Reto empezado: " + x.n, () => { ret().act = { id: el.dataset.id, desde: App.hoy(), meta: x.meta(), txt: x.t() }; }); window.scrollTo(0, 0); };
   App.acciones.retoDeja = () => App.conDeshacer("Reto quitado", () => { ret().act = null; });
-  App.lineaReto = () => { const m = mira(); return !m ? App.enlace("#/retos", "Retos", "Metas de cuatro semanas con insignia") : m.hecho ? App.enlace("#/retos", "Reto conseguido", RETOS[m.hecho].n + ": ya tienes la insignia") : App.enlace("#/retos", "Reto: " + m.x.n, m.fuera ? "Se acabó el plazo. Elige otro o repítelo" : van(m)); };
+  App.lineaReto = (ya) => { const m = ya || mira(); return !m ? App.enlace("#/retos", "Retos", "Metas de cuatro semanas con insignia") : m.hecho ? App.enlace("#/retos", "Reto conseguido", RETOS[m.hecho].n + ": ya tienes la insignia") : App.enlace("#/retos", "Reto: " + m.x.n, m.fuera ? "Se acabó el plazo. Elige otro o repítelo" : van(m)); };
   App.enlaceSemana = () => App.enlace("#/semana", "Tu semana", "Lo que has hecho, en qué has subido y qué toca");
+})();
+
+;
+/* Medallas por niveles (#/medallas), sus barras de avance y los dibujos que usan la app y la tarjeta para compartir. */
+(function () {
+  "use strict";
+  const App = window.App, M = App.M, PLAN = App.PLAN, S = () => App.S, I = App.I;
+  const NIVEL = ["Bronce", "Plata", "Oro", "Diamante"], METAL = ["#D8946A", "#C9D2D8", "#F2C14E", "#86DCEB"], TINTA = "#17191C";
+  /* dibujos en una rejilla de 64: los mismos trazos valen para SVG y para canvas */
+  const CINTA = ["M17 3h12l8 19-10 5z", "M47 3H35l-8 19 10 5z"];
+  const ICONO = {
+    entrenos: "M26 33v14M38 33v14M26 40h12M22 36.500v7M42 36.500v7", semanas: "M24 40.500l6 6 11-12.500", kilos: "M24.500 48h15l-2.500-12h-10zM29 36a3 3.500 0 1 1 6 0", marcas: "M24 48l8-8 8 8M24 40l8-8 8 8",
+    series: "M24 34h16M24 40.500h16M24 47h10", racha: "M32 30c1.500 5 7.500 7 7.500 12.500a7.500 7.500 0 0 1-15 0c0-3 2-4.500 2.500-7.500 1.800 1 2.500 2.500 2.500 4 2-2 3-5.500 2.500-9z", calma: "M32 32a8 8 0 1 1 0 16a8 8 0 1 1 0-16M32 38a2 2 0 1 1 0 4a2 2 0 1 1 0-4",
+    retos: "M32 30.500l3 6.300 6.900.900-5 4.800 1.200 6.900-6.100-3.300-6.100 3.300 1.200-6.900-5-4.800 6.900-.900z"
+  };
+  const FAM = [
+    { id: "entrenos", n: "Entrenos", u: "entrenos", m: [1, 10, 25, 50] },
+    { id: "semanas", n: "Semanas completas", c: "Semanas", u: "semanas", m: [1, 4, 8, 12] },
+    { id: "racha", n: "Constancia", u: "semanas seguidas", m: [2, 4, 8, 12] },
+    { id: "marcas", n: "Marcas nuevas", c: "Marcas", u: "marcas", m: [5, 15, 40, 80] },
+    { id: "kilos", n: "Kilos movidos", c: "Kilos", u: "toneladas", m: [10, 50, 100, 250] },
+    { id: "series", n: "Series", u: "series", m: [50, 250, 500, 1000] },
+    { id: "calma", n: "Calma", u: "minutos", m: [10, 30, 100, 300] },
+    { id: "retos", n: "Retos", u: "retos conseguidos", m: [1, 2, 3, 4] }
+  ];
+  function cuenta(ses) {
+    const st = S(), l = Array.from(new Set(ses.map((s) => M.lunesDe(s.fecha)))).sort(), c = { series: 0, kilos: 0 };
+    let marcas = 0, mejor = 0, va = 0, sem = 0;
+    ses.forEach((s, i) => { const x = App.conteo(s); c.series += x.series; c.kilos += x.kilos; marcas += M.marcas(s, ses.slice(0, i)).length; });
+    l.forEach((x, i) => { va = i && M.sumaDias(l[i - 1], 7) === x ? va + 1 : 1; mejor = Math.max(mejor, va); });
+    const con = Object.assign({}, st, { sesiones: ses }); for (let k = 1; k <= PLAN.semanasTotal; k++) if (M.semanaCompleta(PLAN, con, k)) sem++;
+    return { entrenos: ses.length, semanas: sem, racha: mejor, marcas, kilos: Math.floor(c.kilos / 100) / 10, series: c.series, calma: Math.floor(st.bien.med.reduce((a, x) => a + App.M.num(x.min), 0)), retos: ((st.retos || {}).hechos || []).length };
+  }
+  const terminadas = () => S().sesiones.filter((s) => s.fin && s.fecha).sort((a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : (a.ini || 0) - (b.ini || 0)));
+  const nivelDe = (f, v) => f.m.filter((x) => v >= x).length;
+  /* lo ganado se guarda: empezar otro ciclo o borrar un entreno no quita una medalla */
+  function estado() {
+    const st = S(), c = cuenta(terminadas()); let cambia = false;
+    if (!st.medallas || typeof st.medallas !== "object" || Array.isArray(st.medallas)) st.medallas = {};
+    const L = FAM.map((f) => {
+      const v = c[f.id], g = Math.min(4, Math.max(0, Math.floor(M.num(st.medallas[f.id])))), nv = Math.max(g, nivelDe(f, v));
+      if (nv > g) { st.medallas[f.id] = nv; cambia = true; }
+      const meta = f.m[nv] || 0;
+      return { f, v, nv, meta, pct: meta ? Math.max(0, Math.min(100, (100 * v) / meta)) : 100 };
+    });
+    if (cambia) App.guardar();
+    return L;
+  }
+  App.medallas = estado;
+  const svg = (id, nv, cl) => '<svg class="medalla' + (nv ? "" : " falta") + (cl ? " " + cl : "") + '" viewBox="0 0 64 64" aria-hidden="true">' + CINTA.map((d) => '<path class="md-c" d="' + d + '"/>').join("") + '<circle class="md-f" cx="32" cy="40" r="20"' + (nv ? ' style="fill:' + METAL[nv - 1] + '"' : "") + '/><circle class="md-a" cx="32" cy="40" r="16.500"/><path class="md-d" d="' + ICONO[id] + '"/></svg>';
+  /* la misma medalla en un canvas: x, y es la esquina y t el lado */
+  App.pintaMedalla = (c, id, nv, x, y, t, col) => {
+    c.save(); c.translate(x, y); c.scale(t / 64, t / 64); c.lineCap = c.lineJoin = "round";
+    CINTA.forEach((d, i) => { c.fillStyle = col; c.globalAlpha = i ? 0.75 : 1; c.fill(new Path2D(d)); }); c.globalAlpha = 1;
+    const o = (r) => { c.beginPath(); c.arc(32, 40, r, 0, 7); }; o(20); c.fillStyle = METAL[nv - 1]; c.fill(); o(16.5); c.lineWidth = 1.2; c.strokeStyle = "rgba(0,0,0,.32)"; c.stroke();
+    c.lineWidth = 3; c.strokeStyle = TINTA; c.stroke(new Path2D(ICONO[id])); c.restore();
+  };
+  App.barraAvance = (pct, txt) => '<div class="reto-b" role="img" aria-label="' + txt + '"><i style="width:' + Math.round(pct) + '%"></i></div>';
+  const cifra = (x) => App.n(x.v) + " de " + x.meta + " " + x.f.u;
+  const cerca = (L) => L.filter((x) => x.meta).sort((a, b) => b.pct - a.pct);
+  const fila = (x) => "<li>" + svg(x.f.id, x.nv) + '<div class="crece"><b>' + x.f.n + '</b><small>' + (x.meta ? cifra(x) + " para " + NIVEL[x.nv].toLowerCase() : "Todas conseguidas: " + App.n(x.v) + " " + x.f.u) + "</small>" + App.barraAvance(x.pct, x.meta ? cifra(x) : "Completa") + '<span class="md-niv" aria-hidden="true">' + NIVEL.map((_, i) => "<i" + (i < x.nv ? ' style="background:' + METAL[i] + '"' : "") + "></i>").join("") + '</span></div></li>';
+  const total = (L) => L.reduce((a, x) => a + x.nv, 0);
+  App.bloqueMedallas = () => {
+    const L = estado(), t = total(L), g = L.filter((x) => x.nv).sort((a, b) => b.nv - a.nv);
+    return '<section class="bloque"><div class="fila-h"><h2 class="crece">Medallas</h2><b class="dato">' + t + " de " + FAM.length * 4 + "</b></div>" + App.barraAvance((100 * t) / (FAM.length * 4), t + " medallas de " + FAM.length * 4) +
+      (g.length ? '<ul class="vitrina">' + g.map((x) => "<li>" + svg(x.f.id, x.nv) + "<b>" + x.f.n + "</b><small>" + NIVEL[x.nv - 1] + "</small></li>").join("") + "</ul>" : "<p>Termina tu primer entreno y ganas la primera.</p>") +
+      (cerca(L).length ? '<p class="rotulo">Las más cercanas</p><ul class="medallas">' + cerca(L).slice(0, 3).map(fila).join("") + "</ul>" : "") + '<a class="btn ancho" href="#/medallas">Ver todas las medallas</a></section>';
+  };
+  App.vistas.medallas = {
+    tab: "progreso",
+    pinta() {
+      const L = estado(), t = total(L);
+      return App.volver("#/progreso", ["#/progreso", "#/s/"]) + '<header class="cab"><h1>Medallas</h1><p class="sub">Tienes ' + t + " de " + FAM.length * 4 + ". Cada una tiene cuatro niveles: bronce, plata, oro y diamante.</p></header>" + '<ul class="medallas">' + L.map(fila).join("") + '</ul><p class="peq-txt">Lo que ganas no se pierde. Descansar también cuenta: no hay medallas por entrenar todos los días.</p><button class="btn pri ancho" data-a="tarjeta">Compartir mi avance</button>';
+    }
+  };
+  /* las que ha dado este entreno: lo de ahora comparado con lo que habría sin él */
+  App.medallasNuevas = (s) => {
+    const T = terminadas(), i = T.indexOf(s); if (i < 0) return "";
+    const a = cuenta(T.slice(0, i)), b = cuenta(T.slice(0, i + 1)), N = FAM.map((f) => ({ f, nv: nivelDe(f, b[f.id]), de: nivelDe(f, a[f.id]) })).filter((x) => x.nv > x.de);
+    estado();
+    return N.length ? '<section class="aviso-bloque reto-ok"><h2>' + (N.length === 1 ? "Medalla nueva" : App.plural(N.length, "medalla nueva", "medallas nuevas")) + '</h2><ul class="vitrina">' + N.map((x) => "<li>" + svg(x.f.id, x.nv) + "<b>" + x.f.n + "</b><small>" + NIVEL[x.nv - 1] + "</small></li>").join("") + '</ul><a class="btn peq" href="#/medallas">Ver mis medallas</a></section>' : "";
+  };
 })();
 </script>
 <script>App.arrancar();</script></body></html>
