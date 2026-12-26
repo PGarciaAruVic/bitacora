@@ -1,4 +1,4 @@
-const C="1to12-d80e6761cb",P="pose-doce-1",E="estilo-1to12-25b4fbe6",A=["./","./manifest.webmanifest","./icono-180.png","./icono-192.png","./icono-512.png"];
+const C="1to12-b4e092639e",P="pose-doce-1",E="estilo-1to12-25b4fbe6",A=["./","./manifest.webmanifest","./icono-180.png","./icono-192.png","./icono-512.png"];
 addEventListener("install",e=>e.waitUntil(caches.open(C).then(c=>c.addAll(A.map(x=>new Request(x,{cache:"reload"})))).then(()=>skipWaiting())));
 addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("1to12-")&&x!==C||x.startsWith("estilo-1to12-")&&x!==E).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 addEventListener("fetch",e=>{const u=new URL(e.request.url);if(e.request.method!=="GET"||u.origin!==location.origin)return;
