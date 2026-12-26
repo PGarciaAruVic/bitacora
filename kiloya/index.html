@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-estilo="doce" data-tema="claro" data-acento="botella"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-innl/kHOqMeWaiXr57ZMUsqhknB4QTDhpI229HUTMos=' 'sha256-xrHYs1vwexX4C7pBPUQl+6SseBDpi6VPuiP3boFsHtI=' 'sha256-14W/OAhMfmDB0/crN6K/jPffBR/2f87l9x6nodvqzHk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>Kiloya</title>
+<html lang="es" data-estilo="doce" data-tema="claro" data-acento="botella"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-innl/kHOqMeWaiXr57ZMUsqhknB4QTDhpI229HUTMos=' 'sha256-OL/FeO5hYFmGzRPjBGBgOChW6C6oItDZOVVwjjqSNhM=' 'sha256-14W/OAhMfmDB0/crN6K/jPffBR/2f87l9x6nodvqzHk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>Kiloya</title>
 <meta name="claude:search" content="App de entrenamiento. Un cuestionario calcula tu plan y la app guía cada sesión, registra kilos, repeticiones y esfuerzo, y añade bienestar, nutrición básica y meditación guiada.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#F3F0E6">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kiloya">
@@ -716,7 +716,7 @@ window.DOCE_FUENTES = {
     acsm26: { t: "ACSM 2026 · Prescripción del entrenamiento de fuerza en adultos sanos: revisión de 137 revisiones sistemáticas y más de 30.000 personas", u: "https://acsm.org/resistance-training-guidelines-update-2026/", g: "fuerte" },
     iversen: { t: "Iversen et al. 2021 · Entrenar fuerza con poco tiempo: repaso de la evidencia (Sports Medicine)", u: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8449772", g: "orientativo" },
     ribeiro: { t: "Ribeiro et al. 2020 · Series de calentamiento en sentadilla y press de banca: 40 hombres entrenados", u: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7558980", g: "orientativo" },
-    pelland: { t: "Pelland et al. 2024 · Volumen y frecuencia semanal: 67 estudios, 2.058 personas (preprint)", u: "https://sportrxiv.org/index.php/server/preprint/view/460", g: "moderado" },
+    pelland: { t: "Pelland et al. 2026 · Volumen y frecuencia semanal: 67 estudios, 2.058 personas (Sports Medicine)", u: "https://doi.org/10.1007/s40279-025-02344-w", g: "moderado" },
     boutagy: { t: "Boutagy y McKean 2026 · Frecuencia e hipertrofia a igual volumen: 16 ensayos, 380 personas (preprint)", u: "https://sciety.org/articles/activity/10.64898/2026.10.07.26365015", g: "orientativo" },
     lyris: { t: "Lyristakis et al. 2026 · Variables del entrenamiento y fuerza muscular (Sports Medicine)", u: "https://link.springer.com/10.1007/s40279-026-02432-5", g: "moderado" },
     variar: { t: "PLoS ONE 2019 · Variar los ejercicios frente a repetirlos: 8 semanas, 21 hombres entrenados", u: "https://pubmed.ncbi.nlm.nih.gov/31881066/", g: "orientativo" },
@@ -1044,13 +1044,13 @@ window.DOCE_FUENTES = {
       "Mitad de plan. Mira tu informe en «Progreso»: ahí se ve lo que ya has ganado.",
       "Una serie más en tus ejercicios prioritarios. Si duermes mal o vas con prisa, quédate con las series de la semana pasada.",
       "La semana más dura del bloque. Aprieta, con la técnica limpia.",
-      "Semana ligera: la mitad de las series y lejos del límite. Si has faltado una semana entera hace poco, puedes saltártela.",
-      "Vuelta a las series normales. Deberías notar los pesos más ligeros que en la semana 8.",
+      "Semana ligera: menos series y lejos del límite. Si has faltado una semana entera hace poco, puedes saltártela.",
+      "Vuelta a las series normales. Si algún peso se te hace duro después de la semana ligera, repítelo antes de subir.",
       "Una serie más en los prioritarios. Queda muy poco.",
       "Última semana: busca tu mejor marca con técnica limpia en los dos primeros ejercicios de cada día. Al terminar, abre tu informe final."
     ];
     const pasos = { musculo: 7000, fuerza: 7000, grasa: 8000, salud: 7000 }[p.objetivo];
-    return rir.map((r, i) => Object.assign({ rir: r, aj: aj[i], nota: nota[i], cardio: "acércate a " + pasos.toLocaleString("es-ES") + " pasos al día" + (p.objetivo === "grasa" || p.objetivo === "salud" ? " y suma hasta 150 minutos semanales de actividad moderada, como caminar rápido o bici" : "") }, i === 8 ? { descarga: true } : null));
+    return rir.map((r, i) => Object.assign({ rir: r, aj: aj[i], nota: nota[i], cardio: "acércate a " + pasos.toLocaleString("es-ES") + " pasos al día" + (p.objetivo === "grasa" || p.objetivo === "salud" ? " y suma, poco a poco, al menos 150 minutos semanales de actividad moderada, como caminar rápido o bici" : "") }, i === 8 ? { descarga: true } : null));
   }
 
   const DEF = { nombre: "", objetivo: "musculo", prioridad: "equilibrio", nivel: "nuevo", dias: 3, minutos: 60, equipo: "gimnasio", molestias: [], peso: "" };
@@ -1076,7 +1076,7 @@ window.DOCE_FUENTES = {
     const src = F && F.lista ? F.lista : {}, porque = [
       ["Tu semana sale de una idea sencilla: el volumen manda y cada serie extra rinde menos. La guía del ACSM de 2026 toma como referencia unas 10 series semanales por grupo muscular para ganar músculo; con pocos días o sesiones cortas te quedarás por debajo y seguirás progresando, algo más despacio.", ["acsm26", "pelland"]],
       ["Por qué " + p.dias + " días. A igualdad de series, repartirlas en más o menos días cambia muy poco la ganancia de músculo. El mejor número de días es el que cumples, y por eso la app te deja pasar a " + alt + " una semana suelta sin romper el plan.", ["pelland", "boutagy"]],
-      [p.objetivo === "fuerza" ? "Para la fuerza, cargas altas: el ACSM señala el trabajo cerca del 80 % de tu máximo, con 2 o 3 series por ejercicio. Tus ejercicios principales van a pocas repeticiones y con descansos largos." : "Los rangos de " + O.comp[0] + " a " + O.iso[1] + " repeticiones te dejan progresar sin buscar máximos. Para ganar músculo, entrenar hasta el fallo, usar máquinas o peso libre y las periodizaciones complejas no marcaron diferencias constantes en adultos sanos.", ["acsm26", "lyris"]],
+      [p.objetivo === "fuerza" ? "Para la fuerza, cargas altas: el ACSM señala el trabajo cerca del 80 % de tu máximo, con 2 o 3 series por ejercicio. Tus ejercicios principales van a pocas repeticiones y con descansos largos." : "Los rangos de " + O.comp[0] + " a " + O.iso[1] + " repeticiones te dejan progresar sin buscar máximos. Para ganar músculo, entrenar hasta el fallo, usar máquinas o peso libre y las periodizaciones complejas no marcaron diferencias constantes en adultos sanos.", p.objetivo === "fuerza" ? ["acsm26"] : ["acsm26", "lyris"]],
       ["El esfuerzo se mide en repeticiones en reserva (RIR): cuántas te quedaban al soltar el peso. Acabar cerca del fallo ayuda al músculo y apenas cambia la fuerza, así que el plan aprieta poco a poco en vez de empezar al límite.", ["robinson"]],
       ["Descansos de más de un minuto. Hay una pequeña ventaja para el músculo frente a descansar menos de 60 segundos, y no se ve más a partir de 90. En los ejercicios grandes dejamos más tiempo para que puedas mover más peso.", ["singer"]],
       ["Una sola semana ligera, la 9, y opcional. Parar una semana a mitad de programa no mejoró la ganancia de músculo; aquí sirve para llegar con ganas al último bloque.", ["coleman"]],
@@ -1316,10 +1316,13 @@ window.DOCE_FUENTES = {
   function rango(plan, w, ej, c, h, ultima) {
     if (ABIERTA) return soloDiario(w, ej, ultima);
     const n = seriesSemana(ej, w), lo = num(ej.lo) || 8, hi = Math.max(lo, num(ej.hi) || lo), inc = incDe(ej);
-    const rir = w.rir != null ? String(w.rir) : "", rN = rirNum(rir);
+    const ref = h.slice().reverse().find((x) => !x.descarga) || (h.length ? h[h.length - 1] : null);
+    let rir = w.rir != null ? String(w.rir) : "";
+    /* la primera vez con un ejercicio se tantea el peso con margen, sea la semana que sea */
+    if (!ref && rir && rirNum(rir) < 3) rir = "3–4";
+    const rN = rirNum(rir);
     const mk = (kg, rp, motivo, extra) => Object.assign({ tipo: "rango", n, lo, hi, rir, rirNum: rN, ultima, kg, motivo,
       sets: Array.from({ length: n }, (_, i) => ({ kg, reps: rp ? rp[Math.min(i, rp.length - 1)] : null, rir: rN })) }, extra || {});
-    const ref = h.slice().reverse().find((x) => !x.descarga) || (h.length ? h[h.length - 1] : null);
     if (!ref) {
       const pp = (c.partida || {})[clave(ej.nombre)] || null;
       const kg0 = pp && num(pp.kg) > 0 ? num(pp.kg) : num(ej.kg0) > 0 ? num(ej.kg0) : null;
@@ -1386,7 +1389,7 @@ window.DOCE_FUENTES = {
       case "descarga": return "Semana ligera: " + (ej && ej.corp ? "" : "mismo peso, ") + "pocas repeticiones y lejos del fallo.";
       case "reentrada": {
         const antes = p.ultima && p.ultima.sets.length ? Math.max(...p.ultima.sets.map((s) => s.kg)) : null;
-        return "Llevas " + dias + " días sin hacerlo: " + (antes != null && p.kg < antes ? "vuelve con " + kg(p.kg) + " y recupera tu peso la próxima vez." : "mismo peso y un par de repeticiones menos.");
+        return "Llevas " + dias + " días sin hacerlo: " + (antes != null && p.kg < antes ? "vuelve con " + kg(p.kg) + " y sube poco a poco desde ahí." : "mismo peso y un par de repeticiones menos.");
       }
       default: if (ej && ej.corp && p.kg == null) return "Busca una repetición más que la última vez.";
         return p.kg != null ? "Repite " + kg(p.kg) + " y busca una repetición más." : "Apunta las repeticiones para que la app te proponga la siguiente sesión.";
@@ -2521,6 +2524,8 @@ window.DOCE_FOCO = (function () {
   const R = (a, min, max, bien, bajo, alto) => ({ a, min, max, bien, bajo, alto });
   const T = (max, t) => R("torso", 0, max, "Tronco en su sitio.", "", t || "El tronco se inclina bastante. Baja el peso y aprieta el abdomen.");
   const GESTOS = [
+    /* sin regla propia: mejor no medir que medir con la de otro ejercicio */
+    [/gemelo (sentado|en prensa)|triceps sobre la cabeza|curl.*banco inclinado|remo en polea a una mano|remo en maquina|flexiones (en pica|de rodillas)|arnold|subida al cajon/, "en el punto de más esfuerzo", "de lado", []],
     [/prensa/, "abajo del todo", "de lado", [R("rodilla", 55, 105, "Buen recorrido.", "Bajas mucho. Comprueba que la zona lumbar no se despega del respaldo.", "Te quedas corto. Baja un poco más si la zona lumbar sigue pegada.")]],
     [/bulgara|zancada/, "abajo del todo", "de lado", [R("rodilla", 65, 112, "Buena profundidad en la pierna de delante.", "Bajas mucho. Vale si no molesta y controlas.", "Te quedas alto. Baja hasta que el muslo se acerque a la horizontal."), T(40, "El tronco se inclina bastante. Con el tronco más alto trabaja más el cuádriceps; algo inclinado, más el glúteo.")]],
     [/cajon|silla/, "al rozar el asiento", "de lado", [R("rodilla", 65, 115, "Buena profundidad.", "El asiento es muy bajo. Vale si no molesta.", "El asiento es alto. Úsalo si te molesta la rodilla y baja la altura con el tiempo."), T(55)]],
@@ -2528,9 +2533,9 @@ window.DOCE_FOCO = (function () {
     [/rumano/, "abajo, con el peso cerca de la rodilla o la tibia", "de lado", [R("rodilla", 125, 172, "Rodillas algo flexionadas, como toca.", "Doblas mucho las rodillas: se parece a una sentadilla. Lleva la cadera atrás.", "Rodillas casi bloqueadas. Suéltalas un poco."), R("torso", 45, 95, "Buena bisagra de cadera.", "Bajas poco. Lleva la cadera más atrás con la espalda recta.", "Bajas mucho. Para en cuanto la espalda deje de estar recta.")]],
     [/hip thrust|puente/, "arriba, en la pausa", "de lado", [R("cadera", 158, 181, "Cadera estirada del todo.", "Falta subir la cadera. Aprieta el glúteo hasta alinear hombro, cadera y rodilla.", ""), R("rodilla", 68, 112, "Pies a buena distancia.", "Pies muy cerca: trabaja más el cuádriceps. Aléjalos un poco.", "Pies muy lejos: trabaja más el femoral. Acércalos un poco.")]],
     [/flexion/, "abajo del todo", "de lado", [R("linea", 160, 181, "Cuerpo en línea.", "La cadera se sale de la línea. Aprieta abdomen y glúteos.", ""), R("codo", 40, 115, "Buen recorrido.", "", "Te quedas alto. Baja más o apoya las manos en un sitio más alto.")]],
-    [/press militar|press de hombro/, "arriba, con los brazos estirados", "de lado", [R("codo", 150, 181, "Brazos estirados arriba.", "Te falta terminar el recorrido.", ""), T(18, "Te echas atrás. Aprieta el abdomen y el glúteo, y baja el peso.")]],
+    [/press militar|press de hombro/, "arriba, con los brazos estirados", "de lado", [R("codo", 150, 181, "Brazos estirados arriba.", "Te falta terminar el recorrido.", ""), T(18, "El tronco se aparta de la vertical. Ponlo recto: aprieta el abdomen y el glúteo, y baja el peso.")]],
     [/press|aperturas/, "abajo, con el pecho estirado", "de frente o desde los pies", [R("brazo", 25, 80, "Codos en un ángulo cómodo.", "Codos muy pegados: trabaja más el tríceps. Ábrelos un poco si buscas pecho.", "Codos muy abiertos. Acércalos un poco al cuerpo: suele ser más cómodo para el hombro.")]],
-    [/jalon/, "abajo, al terminar de tirar", "de lado", [T(32, "Te echas muy atrás y se convierte en un remo. Baja el peso y tira con los codos."), R("codo", 20, 105, "Buen recorrido.", "", "Te falta bajar. Lleva la barra hacia la parte alta del pecho.")]],
+    [/jalon/, "abajo, al terminar de tirar", "de lado", [T(32, "El tronco se inclina mucho. Si es hacia atrás, se convierte en un remo: baja el peso y tira con los codos."), R("codo", 20, 105, "Buen recorrido.", "", "Te falta bajar. Lleva la barra hacia la parte alta del pecho.")]],
     [/polea sentado|remo con banda/, "al terminar de tirar", "de lado", [T(22, "Te balanceas: la zona lumbar se lleva parte del trabajo. Baja el peso y deja el tronco quieto."), R("codo", 35, 115, "Buen recorrido.", "", "Te falta tirar. Lleva los codos más atrás.")]],
     [/remo/, "al terminar de tirar", "de lado", [R("torso", 35, 95, "Tronco estable e inclinado.", "Tronco muy vertical: trabaja más el trapecio. Inclínate más o apoya el pecho.", ""), R("codo", 35, 115, "Buen recorrido.", "", "Te falta tirar. Lleva los codos más atrás.")]],
     [/elevaciones laterales/, "arriba", "de frente", [R("brazo", 65, 102, "Altura justa.", "Te quedas bajo. Sube hasta cerca de la horizontal.", "Pasas de la horizontal y entra el trapecio. Para antes."), R("codo", 135, 181, "Codos casi estirados.", "Codos muy doblados. Estíralos un poco y baja el peso.", "")]],
@@ -2550,7 +2555,7 @@ window.DOCE_FOCO = (function () {
     const dx = p.hombro.x - p.cadera.x, dy = p.cadera.y - p.hombro.y;
     return { rodilla: ang(p.cadera, p.rodilla, p.tobillo), cadera: ang(p.hombro, p.cadera, p.rodilla), codo: ang(p.hombro, p.codo, p.muneca), brazo: ang(p.codo, p.hombro, p.cadera), linea: ang(p.hombro, p.cadera, p.tobillo), torso: Math.abs((Math.atan2(dx, dy) * 180) / Math.PI) };
   }
-  function revisa(clave, p) { const m = mide(p); return gesto(clave).reglas.map((r) => { const v = Math.round(m[r.a]), e = v < r.min ? "bajo" : v > r.max ? "alto" : "bien"; return { a: r.a, v, min: r.min, max: Math.min(180, r.max), ok: e === "bien", txt: r[e] }; }); }
+  function revisa(clave, p) { const m = mide(p); return gesto(clave).reglas.map((r) => { const v = Math.round(m[r.a]), e = v < r.min ? "bajo" : v > r.max ? "alto" : "bien"; return { a: r.a, v, min: r.min, max: Math.min(180, r.max), ok: e === "bien", txt: r[e] || "Más cerrado de lo habitual. Comprueba los puntos; si están bien, vale mientras controles el movimiento y no moleste." }; }); }
   /* dónde cae el músculo sobre la foto, a partir de las articulaciones */
   function zona(mus, p) {
     const L = Math.hypot(p.hombro.x - p.cadera.x, p.hombro.y - p.cadera.y) || 1, en = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
@@ -3315,6 +3320,7 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
     return "Objetivo de la semana: terminar cada serie con " + (p.length > 1 ? "entre " + p[0] + " y " + p[1] + " repeticiones" : p[0] === "1" ? "1 repetición" : p[0] + " repeticiones") + " en reserva (RIR " + rir + "). Si un día vas peor, mismo esfuerzo con menos kilos.";
   }
 
+  App.siDuele = () => '<p class="peq-txt">Si algo te duele, para ese ejercicio. <a href="#/dolor">Qué hacer si algo duele</a></p>';
   function pintaSesion(s) {
     const vari = PLAN.variantes.find((v) => v.id === s.variante), k = vari && s.dia ? vari.dias.indexOf(s.dia) + 1 : 0;
     const sub = [s.sem && !s.archivo ? "Semana " + s.sem + (k ? ", día " + k : "") : "", s.descarga ? "descarga" : "", App.fecha(s.fecha, "larga")].filter(Boolean).join(", ");
@@ -3324,6 +3330,7 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
     if (s.rir && !s.fin) h += '<p class="peq-txt">' + esc(rirTexto(s.rir)) + "</p>";
     h += App.bloqueCorto ? App.bloqueCorto(s) : "";
     if (!s.fin && s.ejercicios.length) h += '<button class="btn ancho" data-a="pasoVer">Ver un ejercicio por pantalla</button>';
+    if (!s.fin) h += App.siDuele();
     h += '<div class="cuaderno" id="cuaderno">' + (s.ejercicios.length ? s.ejercicios.map((e, i) => htmlEj(s, e, i)).join("") : '<p class="ej peq-txt">Aún no hay ejercicios. Añade el primero.</p>') + "</div>";
     h += '<button class="btn ancho" data-a="nuevoEj">' + I.mas + "Añadir ejercicio</button>";
     h += '<label class="campo"><span>Comentario del entreno</span><textarea class="area" data-i="notaSes" placeholder="Opcional: cómo has dormido, sensaciones, lo que quieras recordar">' + esc(s.nota || "") + "</textarea></label>";
@@ -3525,7 +3532,7 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
   }
   /* ejercicio suelto para un entreno: hereda del plan el salto de peso, la unidad y el descanso si existe con ese nombre */
   function ejercicioSuelto(s, nombre, series, lo, hi, extra) {
-    const base = Object.assign({}, enPlan(nombre) || {});
+    const cat = App.delCatalogo(nombre), base = Object.assign({}, cat ? App.enHueco({ nombre, lo, hi }, nombre) : null, enPlan(nombre) || {});
     ["prog", "tope", "calib", "basico", "prio", "opc"].forEach((k) => delete base[k]);
     const def = Object.assign(base, { id: App.uid("x"), nombre, series, lo, hi });
     const e = M.ejercicioSesion(PLAN, semDe(s), def, ctxDe(s), extra);
@@ -3554,7 +3561,7 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
   };
   App.acciones.cambiarEj = (el) => {
     const s = actual(), i = Number(el.dataset.ej), e = s.ejercicios[i];
-    App.dialogo('<form class="dlg-c" data-envio="cambiaEj" data-ej="' + i + '"><h2>Cambiar ejercicio</h2><p class="peq-txt">Solo para este entreno. Para cambiarlo ' + (App.AB ? "siempre, usa «Editar día» en «Rutina»." : "en el plan, usa «Editar día» en la pestaña «Plan».") + '</p>' + App.chipsAlternativas(e.nombre) +
+    App.dialogo('<form class="dlg-c" data-envio="cambiaEj" data-ej="' + i + '"><h2>Cambiar ejercicio</h2><p class="peq-txt">Solo para este entreno. Las series que ya has hecho no se tocan. Para cambiarlo ' + (App.AB ? "siempre, usa «Editar día» en «Rutina»." : "en el plan, usa «Editar día» en la pestaña «Plan».") + '</p>' + App.chipsAlternativas(e.nombre) +
       '<label class="campo"><span>Ejercicio nuevo</span><input class="entrada" name="nombre" data-i="nombreEj" list="lista-ej" autocomplete="off" required autofocus value="' + esc(e.nombre) + '"></label>' + opciones() +
       '<div class="botones"><button class="btn pri" type="submit">Cambiar</button><button class="btn" type="button" data-a="cerrarDlg">Cancelar</button></div></form>');
   };
@@ -3562,8 +3569,27 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
     const s = actual(), i = Number(form.dataset.ej), e = s && s.ejercicios[i], nombre = e && nombreEscrito(form);
     if (!nombre) return;
     const conDatos = e.series.some((x) => x.ok || M.num(x.kg) > 0 || M.num(x.reps) > 0);
-    if (conDatos) e.nombre = nombre;
-    else s.ejercicios[i] = Object.assign(ejercicioSuelto(s, nombre, e.series.length, e.lo || 8, e.hi || 12, e.extra ? { extra: true } : null), { nota: e.nota || "", cambiado: true });
+    const mismo = M.clave(nombre) === M.clave(e.nombre);
+    /* el nuevo ocupa el hueco: mismas series y mismo descanso, salvo que la persona haya fijado uno para ese ejercicio */
+    const nuevo = (n) => {
+      const h = App.enHueco({ nombre: e.nombre, corp: e.corp, lo: e.lo || 8, hi: e.hi || 12 }, nombre), x = ejercicioSuelto(s, nombre, n, h.lo, h.hi, e.extra ? { extra: true } : null);
+      if (e.descanso != null && !(M.clave(nombre) in S().descansos)) x.descanso = e.descanso;
+      if (e.opc) x.opc = true;
+      if (s.suave) App.suavizaEj(x, false);
+      return Object.assign(x, { cambiado: true });
+    };
+    if (mismo) e.nombre = nombre;
+    else if (conDatos && s.fin) { const c = App.delCatalogo(nombre); Object.assign(e, { nombre, unidad: (c && c.unidad) || "", lado: !!(c && c.lado), corp: (c && c.corp) || "", guia: (c && c.nota) || "" }); }
+    else if (conDatos) {
+      /* lo ya hecho se queda con su nombre; el nuevo va debajo con las series que faltan */
+      const hechas = e.series.filter((x) => x.ok || M.num(x.kg) > 0 || M.num(x.reps) > 0), n = e.series.length - hechas.length || e.series.length;
+      e.series = hechas; s.ejercicios.splice(i + 1, 0, nuevo(n));
+      App.ui.paso = { id: s.id, i: i + 1 };
+      App.guardar(); App.cerrarDialogo(); App.pintar({ quieto: true });
+      App.aviso("«" + nombre + "» va debajo, con " + App.plural(n, "serie", "series") + ". Lo que ya has hecho se queda en «" + e.nombre + "».");
+      const b = $('#cuaderno .ej[data-ej="' + (i + 1) + '"]'); if (b) b.scrollIntoView({ block: "center" });
+      return;
+    } else s.ejercicios[i] = Object.assign(nuevo(e.series.length), { nota: e.nota || "" });
     App.guardar();
     App.cerrarDialogo();
     repintaEj(s, i, '#cuaderno .ej[data-ej="' + i + '"] [data-a="opciones"]');
@@ -3745,8 +3771,8 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
     if (kN === kV) M.renombrar(st, visto, t, PLAN);
     else {
       const conocido = App.nombres().some((x) => M.clave(x) === kN), ejs = editable(), e = ejs[i], suyo = {};
-      e.nombre = t;
-      ["base", "nota", "calib", "kg0"].forEach((c) => { if (c in e) { suyo[c] = e[c]; delete e[c]; } });
+      ["base", "nota", "calib", "kg0", "inc", "unidad", "lado", "corp"].forEach((c) => { if (c in e) suyo[c] = e[c]; });
+      ejs[i] = App.enHueco(e, t);
       if (visto === EJ_NUEVO) {
         /* el descanso que se le puso antes de tener nombre se queda con él */
         if (kV in st.descansos && !(kN in st.descansos)) st.descansos[kN] = st.descansos[kV];
@@ -4170,7 +4196,7 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
     { k: "nivel", t: "¿Cuánto llevas entrenando fuerza?", o: [["nuevo", "Estoy empezando", "Menos de 6 meses, o vuelvo tras un parón largo"], ["medio", "Tengo experiencia", "Entre 6 meses y 2 años seguidos"], ["avanzado", "Llevo años", "Más de 2 años con buena técnica"]] },
     { k: "dias", t: "¿Cuántos días puedes de verdad?", s: "Elige los que cumplirías en una semana mala.", o: [[2, "2 días"], [3, "3 días"], [4, "4 días"], [5, "5 días"]], rej: true },
     { k: "minutos", t: "¿Cuánto tiempo por sesión?", o: [[30, "30 minutos"], [45, "45 minutos"], [60, "60 minutos"], [75, "75 minutos"]], rej: true },
-    { k: "equipo", t: "¿Dónde vas a entrenar?", o: [["gimnasio", "En un gimnasio", "Barras, máquinas y poleas"], ["mancuernas", "En casa con mancuernas", "Y un banco o un sofá firme"], ["cuerpo", "Sin apenas material", "Tu peso, una banda y una mochila"]] },
+    { k: "equipo", t: "¿Dónde vas a entrenar?", o: [["gimnasio", "En un gimnasio", "Barras, máquinas y poleas"], ["mancuernas", "En casa con mancuernas", "Y un banco, mejor inclinable. Si no se inclina, podrás cambiar ese ejercicio"], ["cuerpo", "Sin apenas material", "Tu peso, una banda y una mochila"]] },
     { k: "prioridad", t: "¿Qué zona quieres que mande?", s: "Irá antes en la sesión y sumará series en las semanas duras.", o: [["equilibrio", "Todo por igual"], ["gluteo", "Glúteo y pierna"], ["torso", "Pecho y espalda"], ["brazos", "Hombro y brazos"]] },
     { k: "molestias", t: "¿Te molesta algo al entrenar?", s: "Quitamos los ejercicios que más cargan esa zona.", multi: true, o: [["rodilla", "Rodilla"], ["hombro", "Hombro"], ["lumbar", "Zona lumbar"]], plus: true },
     { k: "salud", t: "Antes de empezar, tu salud", salud: true },
@@ -4276,13 +4302,21 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
   const chequeo = (d) => d.sueno != null && d.energia != null && d.estres != null;
   const flojo = (d) => chequeo(d) && ((d.sueno === 0) + (d.energia === 0) + (d.estres === 0) >= 2);
   App.diaSuave = () => !!diaDe(App.hoy()).suave;
-  App.suaviza = (s) => { s.suave = true; s.ejercicios.forEach((e) => { if (e.series.length > 2) e.series.pop(); e.series.forEach((x) => { if (x.p && x.p.rir != null && x.p.rir !== "" && !isNaN(x.p.rir)) x.p.rir = Math.min(4, Number(x.p.rir) + 1); }); e.txt = "Día suave: una serie menos y deja una repetición más en reserva. " + (e.txt || ""); }); };
+  const masUno = (t) => { const p = String(t).split(/[–—-]/).map((x) => Math.min(4, Number(x.trim().replace(",", ".")) + 1)); return !t || p.some(isNaN) ? t : p.filter((x, i) => !i || x !== p[i - 1]).map((x) => String(x).replace(".", ",")).join("–"); };
+  App.suavizaEj = (e, quita) => {
+    const menos = quita && e.series.length > 2; if (menos) e.series.pop();
+    e.series.forEach((x) => { if (x.p && x.p.rir != null && x.p.rir !== "" && !isNaN(x.p.rir)) x.p.rir = Math.min(4, Number(x.p.rir) + 1); });
+    e.rir = masUno(e.rir); if (e.rirNum != null) e.rirNum = Math.min(4, e.rirNum + 1);
+    if (menos && e.tipo === "rango") e.obj = String(e.obj).replace(/^\d+/, e.series.length);
+    e.txt = "Día suave: " + (menos ? "una serie menos y deja" : "deja") + " más repeticiones en reserva. " + (e.txt || "");
+  };
+  App.suaviza = (s) => { s.suave = true; s.rir = masUno(s.rir); s.ejercicios.forEach((e) => App.suavizaEj(e, true)); };
   const NIVEL = { sueno: ["Mal", "Regular", "Bien"], energia: ["Baja", "Normal", "Alta"], estres: ["Alto", "Normal", "Bajo"] }, ROT = { sueno: "Sueño", energia: "Energía", estres: "Estrés" };
   App.bloqueDia = () => {
     const d = diaDe(App.hoy());
     if (chequeo(d)) {
       if (!flojo(d)) return "";
-      return '<section class="aviso-bloque suave"><p>' + (d.suave ? "Hoy vas en modo suave: una serie menos y algo más de margen en cada ejercicio." : "Hoy llegas con poca batería. Puedes entrenar igual con una serie menos por ejercicio.") + '</p><div class="botones"><button class="btn peq" data-a="suave">' + (d.suave ? "Volver al plan normal" : "Usar el modo suave") + "</button></div></section>";
+      return '<section class="aviso-bloque suave"><p>' + (d.suave ? "Hoy vas en modo suave: más margen en cada ejercicio y una serie menos en los que tienen tres o más." : "Hoy llegas con poca batería. Puedes entrenar igual, con más margen y una serie menos en los ejercicios de tres o más.") + '</p><div class="botones"><button class="btn peq" data-a="suave">' + (d.suave ? "Volver al plan normal" : "Usar el modo suave") + "</button></div></section>";
     }
     return '<section class="chequeo" aria-label="Cómo llegas hoy"><h2>¿Cómo llegas hoy?</h2>' + tresFilas(d) + "</section>";
   };
@@ -4833,6 +4867,22 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
   /* ---------- ejercicios: ficha, vídeo y esquema ---------- */
   const CAT = window.Doce.CAT, TODOS = {}; Object.keys(CAT).forEach((g) => CAT[g].forEach((e) => { if (!TODOS[M.clave(e.nombre)]) TODOS[M.clave(e.nombre)] = Object.assign({ g }, e); }));
   const NM = M.MUSCULOS;
+  /* ---------- poner un ejercicio en el hueco de otro ----------
+     Mantiene del hueco las series y el descanso; lo demás sale del catálogo. Las repeticiones solo cambian si cambia el tipo: aislamiento, principal o peso corporal */
+  const AISLA = /curl femoral|patada de gluteo|extension de cadera|aperturas|contractora|cruce de poleas|face pull|pullover/;
+  App.delCatalogo = (nombre) => { const k = M.clave(nombre); return TODOS[k] || Object.keys(TODOS).map((x) => TODOS[x]).find((c) => M.clave(M.nombreDe(S().alias, c.nombre)) === k) || null; };
+  App.aisla = (c) => !!c && (!!c.iso || AISLA.test(M.clave(c.nombre)));
+  App.rangoDe = (c) => { const p = S().doce || {}, O = window.Doce.OBJETIVO[p.objetivo] || window.Doce.OBJETIVO.musculo, iso = App.aisla(c); return c.corp ? (iso ? [12, 20] : [8, 20]) : iso ? O.iso : p.nivel === "nuevo" ? [Math.max(8, O.comp[0]), Math.max(12, O.comp[1])] : O.comp; };
+  App.enHueco = (e, nombre) => {
+    const c = App.delCatalogo(nombre), v = App.delCatalogo(e.base || e.nombre), o = JSON.parse(JSON.stringify(e));
+    ["base", "calib", "kg0", "inc", "unidad", "lado", "corp", "nota"].forEach((x) => delete o[x]);
+    o.nombre = nombre;
+    if (!c) return o;
+    if (M.clave(c.nombre) !== M.clave(nombre)) o.base = c.nombre;
+    o.nota = c.nota; ["inc", "unidad", "lado", "corp"].forEach((x) => { if (c[x]) o[x] = c[x]; });
+    if (!App.AB && (v ? App.aisla(v) !== App.aisla(c) || !!e.corp !== !!c.corp : App.aisla(c) && Number(e.lo) < 8)) { const r = App.rangoDe(c); o.lo = r[0]; o.hi = r[1]; }
+    return o;
+  };
   App.TODOS = TODOS; App.nEjs = () => Object.keys(TODOS).length;
   App.videoDe = (nombre, base) => { const id = V[nombre] || (base && V[base]); return id ? "https://www.youtube.com/watch?v=" + id : "https://www.youtube.com/results?search_query=" + encodeURIComponent("cómo hacer " + nombre + " técnica"); };
   const mus = (nombre, base) => { const m = M.musculos(nombre); return m.prim.length || !base ? m : M.musculos(base); };
@@ -4871,10 +4921,10 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
         '<details class="ej-guia" data-pliegue="focol"' + (App.abierto("focol") ? " open" : "") + '><summary>Marcarlo en una lista</summary><div class="pildoras lista-f">' + Object.keys(NM).map((k) => '<button class="pildora ' + (f[k] || "") + '" data-a="focoToca" data-k="' + k + '" data-f="fo-' + k + '" aria-label="' + NM[k] + ": " + (f[k] === "falla" ? "quiero mejorarlo" : f[k] === "sobra" ? "va sobrado" : "sin marcar") + '"><b>' + NM[k] + "</b></button>").join("") + "</div></details>";
       if (!falla.length) h += '<p>' + (sobra.length ? "Marca ahora qué quieres mejorar y te digo cómo." : "Mírate en tus fotos de progreso, o piensa en qué músculo no notas nunca al entrenar.") + "</p>" + enlace("#/fotos", "Ver mis fotos", "Compara y decide qué te falta");
       falla.forEach((k) => {
-        const cand = Object.keys(TODOS).map((c) => { const m = M.musculos(TODOS[c].nombre), p = m.prim.indexOf(k) >= 0, s = m.sec.indexOf(k) >= 0; if (!p && !s) return null; const no = TODOS[c].no || []; if (no.some((x) => mol.indexOf(x) >= 0)) return null; const roba = sobra.filter((x) => m.prim.indexOf(x) >= 0 || m.sec.indexOf(x) >= 0 || (x === "lumbar" && (no.indexOf("lumbar") >= 0 || /^remo (con|en)/.test(c)))); return { c, pt: (p ? 3 : 0) + (P[c] ? 1 : 0) + (TODOS[c].iso ? 0.5 : 0) - roba.length * 2 + (sobra.indexOf("lumbar") >= 0 && /apoyo/.test(c) ? 2 : 0), roba }; }).filter(Boolean).sort((a, b) => b.pt - a.pt).slice(0, 4), x = F.K[k], sr = Math.round((vol[k] || 0) * 2) / 2;
+        const cand = Object.keys(TODOS).filter((c) => P[c] || !App.valeEj || App.valeEj(TODOS[c])).map((c) => { const m = M.musculos(TODOS[c].nombre), p = m.prim.indexOf(k) >= 0, s = m.sec.indexOf(k) >= 0; if (!p && !s) return null; const no = TODOS[c].no || []; if (no.some((x) => mol.indexOf(x) >= 0)) return null; const roba = sobra.filter((x) => m.prim.indexOf(x) >= 0 || m.sec.indexOf(x) >= 0 || (x === "lumbar" && (no.indexOf("lumbar") >= 0 || /^remo (con|en)/.test(c)))); return { c, pt: (p ? 3 : 0) + (P[c] ? 1 : 0) + (TODOS[c].iso ? 0.5 : 0) - roba.length * 2 + (sobra.indexOf("lumbar") >= 0 && /apoyo/.test(c) ? 2 : 0), roba }; }).filter(Boolean).sort((a, b) => b.pt - a.pt).slice(0, 4), x = F.K[k], sr = Math.round((vol[k] || 0) * 2) / 2;
         h += '<section class="bloque foco-m"><h2>' + NM[k] + '</h2><div class="esquema">' + C.mapa({ [k]: "foco" }, { cara: C.cara(k), titulo: NM[k] }) + "<div><p><strong>Dónde está.</strong> " + x.donde + "</p>" + pauta(k, true) + "</div></div>" + '<dl class="pauta"><div><dt>Te lo roba</dt><dd>' + x.roba + "</dd></div><div><dt>Ajusta</dt><dd>" + x.ajusta + "</dd></div></dl>" +
           "<p>Esta semana le das " + App.plural(sr, "serie", "series") + " en tu plan" + (sr < 10 ? ". La referencia del ACSM es de unas 10 por músculo: añade una o dos series antes de cambiar de ejercicio." : ", una cantidad razonable. Antes de sumar más, trabaja el foco y la técnica.") + "</p>" +
-          "<p><strong>Ejercicios que mejor le van</strong>" + (sobra.length ? ", evitando cargar " + App.enLista(sobra.map((z) => NM[z].toLowerCase())) : "") + '</p><ul class="lista tec">' + cand.map((y) => '<li><div class="fila"><a class="crece" href="#/ficha/' + encodeURIComponent(y.c) + '"><strong>' + esc(TODOS[y.c].nombre) + "</strong><small>" + (P[y.c] ? "En tu plan, día " + App.enLista(P[y.c].map(String)) : "No está en tu tabla") + (y.roba.length ? ". También carga " + App.enLista(y.roba.map((z) => NM[z].toLowerCase())) : "") + '</small></a><a class="btn peq" href="' + esc(App.videoDe(TODOS[y.c].nombre)) + '" target="_blank" rel="noopener noreferrer">Vídeo</a></div></li>').join("") + "</ul></section>";
+          "<p><strong>Ejercicios que mejor le van</strong>" + (sobra.length ? ", evitando cargar " + App.enLista(sobra.map((z) => NM[z].toLowerCase())) : "") + '</p><ul class="lista tec">' + cand.map((y) => '<li><div class="fila"><a class="crece" href="#/ficha/' + encodeURIComponent(y.c) + '"><strong>' + esc(TODOS[y.c].nombre) + "</strong><small>" + (P[y.c] ? "En tu plan, día " + App.enLista(P[y.c].map(String)) : "No está en tu tabla") + (y.roba.length ? ". También carga " + App.enLista(y.roba.map((z) => NM[z].toLowerCase())) : "") + '</small></a><a class="btn peq" href="' + esc(App.videoDe(TODOS[y.c].nombre)) + '" target="_blank" rel="noopener noreferrer">Vídeo</a></div></li>').join("") + "</ul>" + (cand.length ? "" : "<p>No tengo un ejercicio directo para tu material y tu nivel.</p>") + "</section>";
       });
       if (!App.AB && (falla.length || sobra.length)) h += '<a class="btn pri ancho" href="#/ajuste">Llevarlo a mi tabla</a>';
       if (falla.length) h += '<p class="peq-txt">En principiantes, pensar en el músculo al hacer curl de bíceps dio más crecimiento que pensar en mover el peso; en cuádriceps no hubo diferencia. Es un estudio pequeño de ocho semanas, así que tómalo como una ayuda que cuesta poco probar. Las pautas de cada músculo son criterio práctico de entrenamiento.</p>' + App.citas(["mente", "acsm26"]);
@@ -4890,11 +4940,12 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
   let t = null;
   const pinta2 = () => {
     const sv = $("#tec-svg"), res = $("#tec-res"); if (!sv || !t) return;
-    const p = t.p, R = Math.max(t.w, t.h) / 55, z = F.zona(t.mus, p), rev = F.revisa(t.k, p);
+    const p = t.p, R = Math.max(t.w, t.h) / 55, listo = t.auto || t.listo, z = listo ? F.zona(t.mus, p) : null, rev = listo ? F.revisa(t.k, p) : [];
     sv.innerHTML = (z ? '<ellipse class="tz" cx="' + z.x + '" cy="' + z.y + '" rx="' + z.rx + '" ry="' + z.ry + '" transform="rotate(' + z.g + " " + z.x + " " + z.y + ')"/>' : "") + HUESOS.map((b) => '<line class="th" x1="' + p[b[0]].x + '" y1="' + p[b[0]].y + '" x2="' + p[b[1]].x + '" y2="' + p[b[1]].y + '" stroke-width="' + R / 2.6 + '"/>').join("") +
       rev.filter((r) => p[r.a === "brazo" ? "hombro" : r.a === "linea" || r.a === "torso" ? "cadera" : r.a]).map((r, i) => { const q = p[r.a === "brazo" ? "hombro" : r.a === "linea" || r.a === "torso" ? "cadera" : r.a]; return '<text class="ta ' + (r.ok ? "" : "mal") + '" x="' + (q.x + R * 1.7) + '" y="' + (q.y - R * (0.6 + 0 * i)) + '" font-size="' + R * 2.3 + '" stroke-width="' + R / 3 + '">' + r.v + "º</text>"; }).join("") +
       PTS.map((x) => '<g class="tp" data-p="' + x[0] + '"><circle class="tp-h" cx="' + p[x[0]].x + '" cy="' + p[x[0]].y + '" r="' + R * 2.6 + '"/><circle class="tp-c" cx="' + p[x[0]].x + '" cy="' + p[x[0]].y + '" r="' + R + '" stroke-width="' + R / 3.5 + '"/></g>').join("");
     const m = M.musculos(TODOS[t.k].nombre);
+    if (!listo) { const f = PTS.filter((x) => !(t.mov || {})[x[0]]).map((x) => x[1].toLowerCase()); res.innerHTML = "<p>" + (f.length === PTS.length ? "Coloca los seis puntos y aquí verás los ángulos." : "Te falta colocar: " + App.enLista(f) + ".") + "</p>" + (f.length < PTS.length ? '<button class="btn" data-a="tecListo">Los demás ya están en su sitio</button>' : ""); return; }
     res.innerHTML = (rev.length ? '<ul class="revision">' + rev.map((r) => '<li class="' + (r.ok ? "bien" : "mal") + '"><b>' + ANG[r.a] + ": " + r.v + "º</b><span>" + r.txt + "</span><small>Orientación: " + (r.min ? "entre " + r.min + "º y " : "hasta ") + r.max + "º</small></li>").join("") + "</ul>" : "<p>Para este ejercicio no hay ángulos que medir en una foto. Usa el esquema y las pautas del músculo.</p>") +
       '<section class="bloque"><h2>Pon el foco en: ' + NM[t.mus].toLowerCase() + '</h2><div class="pildoras" role="group" aria-label="Músculo">' + m.prim.concat(m.sec).map((x) => '<button class="pildora" data-a="tecMus" data-v="' + x + '" aria-pressed="' + (x === t.mus) + '"><b>' + NM[x] + "</b></button>").join("") + '</div><div class="esquema">' + C.mapa({ [t.mus]: "foco" }, { cara: C.cara(t.mus), titulo: NM[t.mus] }) + "<div>" + pauta(t.mus) + "</div></div></section>";
   };
@@ -4918,18 +4969,19 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
         let act = null; const aqui = (ev) => { const r = sv.getBoundingClientRect(); return { x: Math.max(0, Math.min(t.w, ((ev.clientX - r.left) / r.width) * t.w)), y: Math.max(0, Math.min(t.h, ((ev.clientY - r.top) / r.height) * t.h)) }; };
         sv.addEventListener("pointerdown", (ev) => { const q = aqui(ev), lim = Math.max(t.w, t.h) / 9; act = PTS.map((x) => [x[0], Math.hypot(t.p[x[0]].x - q.x, t.p[x[0]].y - q.y)]).filter((x) => x[1] < lim).sort((a, b) => a[1] - b[1]).map((x) => x[0])[0] || null; if (act) { ev.preventDefault(); try { sv.setPointerCapture(ev.pointerId); } catch (e) { /* sin captura */ } } });
         sv.addEventListener("pointermove", (ev) => { if (act) { t.p[act] = aqui(ev); pinta2(); } });
-        const fin = () => { act = null; }; sv.addEventListener("pointerup", fin); sv.addEventListener("pointercancel", fin);
+        const fin = () => { if (act && !t.auto && !t.listo) { t.mov = Object.assign({}, t.mov, { [act]: true }); t.listo = PTS.every((x) => t.mov[x[0]]); act = null; pinta2(); } act = null; }; sv.addEventListener("pointerup", fin); sv.addEventListener("pointercancel", fin);
         sv.addEventListener("touchmove", (ev) => { if (act) ev.preventDefault(); }, { passive: false });
       }
       suelta(); let L = []; try { L = (await App.fotos.todas()).filter((x) => x.tipo === "tec" && x.k === App.ui.tecK); } catch (e) { /* sin historial */ }
       const c = $("#tec-hist"); if (c && L.length) c.innerHTML = '<section class="bloque"><h2>Revisiones guardadas</h2><ul class="tira">' + L.reverse().map((x) => '<li><button class="tira-b" data-a="tecAbre" data-id="' + x.id + '" aria-label="Abrir la revisión del ' + App.fecha(x.fecha) + '"><img src="' + url(x.blob) + '" alt=""></button><span>' + App.fecha(x.fecha) + '</span><div><button class="ico" data-a="fotoBorra" data-id="' + x.id + '" aria-label="Borrar">' + I.quitar + "</button></div></li>").join("") + "</ul></section>";
     }
   };
-  const pon = (f, p) => { if (t && t.u) URL.revokeObjectURL(t.u); const k = App.ui.tecK, m = M.musculos(TODOS[k].nombre), q = foco(); t = { k, w: f.w, h: f.h, blob: f.blob, u: URL.createObjectURL(f.blob), mus: (p && p.mus) || m.prim.find((x) => q[x] === "falla") || m.prim[0], p: p ? p.p : Object.fromEntries(PTS.map((x) => [x[0], { x: SALIDA[x[0]][0] * f.w, y: SALIDA[x[0]][1] * f.h }])) }; App.pintar({ quieto: true }); };
+  const pon = (f, p) => { if (t && t.u) URL.revokeObjectURL(t.u); const k = App.ui.tecK, m = M.musculos(TODOS[k].nombre), q = foco(); t = { k, w: f.w, h: f.h, blob: f.blob, u: URL.createObjectURL(f.blob), mus: (p && p.mus) || m.prim.find((x) => q[x] === "falla") || m.prim[0], listo: !!p && p.listo !== false, p: p ? p.p : Object.fromEntries(PTS.map((x) => [x[0], { x: SALIDA[x[0]][0] * f.w, y: SALIDA[x[0]][1] * f.h }])) }; App.pintar({ quieto: true }); };
   App.entradas.tecEj = (el, fin) => { if (fin) App.ir("#/tecnica/" + encodeURIComponent(el.value)); };
   App.entradas.tecFoto = async (el, fin) => { if (!fin || !el.files || !el.files[0]) return; try { pon(await App.preparaFoto(el.files[0])); } catch (e) { errFoto(); } };
+  App.acciones.tecListo = () => { t.listo = true; pinta2(); };
   App.acciones.tecMus = (el) => { t.mus = el.dataset.v; pinta2(); };
-  App.acciones.tecGuarda = async () => { try { await App.fotos.pon({ id: App.uid("f"), tipo: "tec", k: t.k, fecha: App.hoy(), t: Date.now(), blob: t.blob, w: t.w, h: t.h, p: JSON.parse(JSON.stringify(t.p)), mus: t.mus }); App.pintar({ quieto: true }); App.aviso("Revisión guardada"); } catch (e) { App.aviso("No se ha podido guardar la foto en este móvil."); } };
+  App.acciones.tecGuarda = async () => { try { await App.fotos.pon({ id: App.uid("f"), tipo: "tec", k: t.k, fecha: App.hoy(), t: Date.now(), blob: t.blob, w: t.w, h: t.h, p: JSON.parse(JSON.stringify(t.p)), listo: !!(t.auto || t.listo), mus: t.mus }); App.pintar({ quieto: true }); App.aviso("Revisión guardada"); } catch (e) { App.aviso("No se ha podido guardar la foto en este móvil."); } };
   App.acciones.tecAbre = async (el) => { const x = (await App.fotos.todas()).find((y) => y.id === el.dataset.id); if (x) { App.ui.tecK = x.k; pon(x, x); window.scrollTo(0, 0); } };
   /* detección automática: solo en la versión alojada, dentro del propio navegador */
   let det = null;
@@ -5066,27 +5118,25 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
   const limpia = (edits) => { Object.keys(edits).forEach((k) => { const d = k.slice(2); if (k.slice(0, 2) === "0:" && App.canon(edits[k].ejercicios) === App.canon(ejs({}, d))) delete edits[k]; }); return edits; };
   const todosDias = () => { const s = []; PLAN.variantes.forEach((v) => v.dias.forEach((d) => { if (s.indexOf(d) < 0) s.push(d); })); return s; };
   const miVar = () => { const st = S(), id = M.varianteDe(PLAN, st, st.sem); return PLAN.variantes.find((v) => v.id === id) || PLAN.variantes[0]; };
-  const rangoDe = (c) => { const O = D.OBJETIVO[perfil().objetivo] || D.OBJETIVO.musculo; return c.corp ? (c.iso ? [12, 20] : [8, 20]) : c.iso ? O.iso : perfil().nivel === "nuevo" ? [Math.max(8, O.comp[0]), Math.max(12, O.comp[1])] : O.comp; };
+  const rangoDe = (c) => App.rangoDe(c);
   /* pone el ejercicio nuevo en el hueco del viejo: mantiene series, orden y descanso */
-  function cambiado(e, nombre) {
-    const c = App.TODOS[M.clave(nombre)], o = copia(e), propio = M.nombreDe(S().alias, c.nombre);
-    ["base", "calib", "kg0", "inc", "unidad", "lado", "corp"].forEach((x) => delete o[x]);
-    o.nombre = propio; if (propio !== c.nombre) o.base = c.nombre;
-    o.nota = c.nota; ["inc", "unidad", "lado", "corp"].forEach((x) => { if (c[x]) o[x] = c[x]; });
-    if (!!e.corp !== !!c.corp) { const r = rangoDe(c); o.lo = r[0]; o.hi = r[1]; }
-    return o;
-  }
+  const cambiado = (e, nombre) => App.enHueco(e, M.nombreDe(S().alias, App.TODOS[M.clave(nombre)].nombre));
   /* cada cambio se apunta para poder quitarlo después sin tocar lo demás */
   function deshaz(edits, ops) {
     ops.slice().reverse().forEach((o) => {
+      if (!edits["0:" + o.d]) return; /* el día ya está como el plan: no queda nada que quitar */
       const L = editable(edits, o.d), i = L.findIndex((e) => e.id === o.id); if (i < 0) return;
       if (o.mas) L.splice(i, 1);
-      else if (o.s) L[i].series = Math.max(1, (Number(L[i].series) || 1) - o.s);
+      else if (o.s) {
+        const v = Number(L[i].series) || 1, b = (ejs({}, o.d).find((e) => e.id === o.id) || {}).series, q = o.q != null ? o.q : b != null ? Number(b) + o.s : v;
+        if (o.s > 0 ? v >= q : v <= q) L[i].series = Math.max(1, v - o.s); /* si ya no están sumadas, no se restan */
+      }
       else if (o.antes && kDe(L[i]) === M.clave(o.a)) L[i] = Object.assign(copia(o.antes), { series: L[i].series });
     });
     return limpia(edits);
   }
   const vale = (c, tipo) => { const p = perfil(), eq = (D.EQUIPO[p.equipo] || D.EQUIPO.gimnasio)[0]; return (c.eq.indexOf(eq) >= 0 || (tipo === "cuerpo" && c.corp && c.eq.indexOf("c") >= 0)) && !(c.no || []).some((x) => (p.molestias || []).indexOf(x) >= 0) && !(p.nivel === "nuevo" && !c.n1); };
+  App.valeEj = (c) => vale(c);
   const usados = () => { const s = new Set(); todosDias().forEach((d) => ejs(S().edits, d).forEach((e) => s.add(kDe(e)))); return s; };
   const veces = (nombre) => S().sesiones.filter((s) => s.ejercicios.some((e) => M.clave(e.nombre) === M.clave(nombre) && M.setsValidos(e).length)).length;
   /* otros ejercicios del mismo músculo principal, con su material y sin lo que le molesta */
@@ -5204,9 +5254,10 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
       const c = plano.filter((x) => x.m.prim.indexOf(k) >= 0 && Number(x.e.series) < 5).sort((a, b) => (b.m.prim[0] === k) - (a.m.prim[0] === k) || a.m.prim.length - b.m.prim.length || a.e.series - b.e.series).slice(0, 2);
       const mas = c.length === 1 && Number(c[0].e.series) <= 3 ? 2 : 1;
       if (c.length) { out.push({ k: "f:" + k, t: "Reforzar " + nomMus(k), d: (mas === 2 ? "Dos series" : "Una serie") + " más en " + App.enLista(c.map((x) => "«" + x.e.nombre + "» (" + dia(x) + ")")) + ".", mus: k, ops: c.map((x) => ({ d: x.d, id: x.e.id, s: mas })) }); return; }
-      const n = Object.keys(App.TODOS).map((x) => App.TODOS[x]).filter((x) => vale(x) && M.musculos(x.nombre).prim[0] === k).sort((a, b) => !!b.iso - !!a.iso || !!a.x - !!b.x)[0], donde = todo.slice().sort((a, b) => a.L.length - b.L.length)[0];
-      if (n && donde) out.push({ k: "f:" + k, t: "Reforzar " + nomMus(k), d: "No lo trabajas directamente. Añado «" + n.nombre + "», 3 series, al " + dia(donde) + ".", mus: k, ops: [{ d: donde.d, id: "aj-" + k, mas: n.nombre }] });
-      else out.push({ k: "f:" + k, nada: true, t: "Reforzar " + nomMus(k), d: "No tengo un ejercicio directo para tu material y tu nivel. Mira las pautas en «Dónde poner el foco»." });
+      const ya = plano.filter((x) => x.m.prim.indexOf(k) >= 0), n = Object.keys(App.TODOS).map((x) => App.TODOS[x]).filter((x) => vale(x) && !plano.some((y) => kDe(y.e) === M.clave(x.nombre)) && M.musculos(x.nombre).prim[0] === k).sort((a, b) => !!b.iso - !!a.iso || !!a.x - !!b.x)[0], donde = todo.slice().sort((a, b) => a.L.length - b.L.length)[0];
+      let id = "aj-" + k; for (let q = 2; donde && donde.L.some((e) => e.id === id); q++) id = "aj-" + k + "-" + q;
+      if (n && donde) out.push({ k: "f:" + k, t: "Reforzar " + nomMus(k), d: (ya.length ? "Sus ejercicios ya van a 5 series." : "No lo trabajas directamente.") + " Añado «" + n.nombre + "», 3 series, al " + dia(donde) + ".", mus: k, ops: [{ d: donde.d, id, mas: n.nombre }] });
+      else out.push({ k: "f:" + k, nada: true, t: "Reforzar " + nomMus(k), d: (ya.length ? "Sus ejercicios ya van a 5 series y no tengo otro" : "No tengo un ejercicio directo") + " para tu material y tu nivel. Mira las pautas en «Dónde poner el foco»." });
     });
     sobra.forEach((k) => {
       const c = plano.filter((x) => x.m.prim[0] === k && Number(x.e.series) > 2 && !x.m.prim.some((y) => f[y] === "falla")).sort((a, b) => b.e.series - a.e.series).slice(0, 2);
@@ -5221,7 +5272,7 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
       const E = editable(edits, o.d);
       if (o.mas) { if (E.some((e) => e.id === o.id)) return; const c = App.TODOS[M.clave(o.mas)], r = rangoDe(c); E.push(Object.assign(cambiado({ id: o.id, series: 3, lo: r[0], hi: r[1], descanso: 75, corp: c.corp }, c.nombre))); hechas.push({ d: o.d, id: o.id, mas: true }); return; }
       const i = E.findIndex((e) => e.id === o.id); if (i < 0) return;
-      if (o.s) { E[i].series = Number(E[i].series) + o.s; hechas.push({ d: o.d, id: o.id, s: o.s }); return; }
+      if (o.s) { E[i].series = Number(E[i].series) + o.s; hechas.push({ d: o.d, id: o.id, s: o.s, q: E[i].series }); return; }
       const antes = copia(E[i]); E[i] = cambiado(E[i], o.a); if (lado) E[i].nota += " Empieza por el lado " + LADO[lado] + " y con el otro haz las mismas repeticiones, aunque te sobren."; hechas.push({ d: o.d, id: o.id, antes, a: o.a });
     }));
     limpia(edits); return hechas;
@@ -5248,11 +5299,14 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
       if (ap && dias < 28) h += "<p>Aplicaste estos cambios el " + App.fecha(ap.fecha) + ':</p><ul class="puntos">' + ap.txt.map((t) => "<li>" + esc(t) + "</li>").join("") + '</ul><p>Dales al menos cuatro semanas antes de tocar nada más. Si quieres otra propuesta, quítalos primero.</p><div class="botones"><a class="btn pri" href="#/plan">Ver mi tabla</a><button class="btn" data-a="ajQuita">Quitar estos cambios</button></div>';
       else {
         const L = propone(v), no = quitados(), van = L.filter((x) => !x.nada && !no[x.k]);
+        const marc = Object.keys(NM).filter((k) => f[k] === "falla"); if (marc.length > 3) h += "<p>Refuerzo tres músculos como mucho a la vez: " + App.enLista(marc.slice(0, 3).map(nomMus)) + ". Cuando acabes con ellos, sigue con " + App.enLista(marc.slice(3).map(nomMus)) + ".</p>";
         if (!L.length) h += "<p>Marca arriba algún músculo o un lado, y aquí sale la propuesta.</p>";
         else {
           h += '<ul class="aj-prop">' + L.map((x, i) => x.nada ? "<li><span><b>" + x.t + "</b><small>" + esc(x.d) + "</small></span></li>" : '<li><label><input type="checkbox" data-i="ajMarca" data-k="' + esc(x.k) + '" data-f="ajm' + i + '"' + (no[x.k] ? "" : " checked") + "><span><b>" + x.t + "</b><small>" + esc(x.d) + "</small></span></label></li>").join("") + "</ul>";
           const mus = van.filter((x) => x.mus).map((x) => x.mus);
           if (mus.length) { const ed = copia(st.edits); aplica(ed, van); const a = M.volumenSemana(PLAN, st.edits, 4, v.id), b = M.volumenSemana(PLAN, ed, 4, v.id); h += '<table class="tabla"><thead><tr><th>Series por semana</th><th class="num">Ahora</th><th class="num">Después</th></tr></thead><tbody>' + mus.map((k) => "<tr><td>" + NM[k] + '</td><td class="num">' + App.n(a[k] || 0) + '</td><td class="num">' + App.n(b[k] || 0) + "</td></tr>").join("") + "</tbody></table>"; }
+          const otra = PLAN.variantes.filter((x) => x.id !== v.id).map((x) => [x, propone(x).filter((y) => !y.nada && !no[y.k])]).filter((x) => x[1].length);
+          otra.forEach((x) => { h += '<details class="ej-guia"><summary>También cambia tu semana de ' + esc(x[0].nombre) + '</summary><ul class="puntos">' + x[1].map((y) => "<li>" + y.t + ". " + esc(y.d) + "</li>").join("") + "</ul></details>"; });
           h += '<button class="btn pri ancho" data-a="ajAplica"' + (van.length ? "" : " disabled") + ">Aplicar a mi tabla</button>";
         }
       }
@@ -5504,6 +5558,7 @@ window.DOCE_CUENTA = ""; /* la cuenta de Instagram, para la tarjeta de compartir
     } else if (todo) h += '<p>Has completado todos los ejercicios.</p><button class="btn pri ancho paso-ok" data-a="terminar">Terminar entreno</button>';
     else h += '<button class="btn pri ancho paso-ok" data-a="pasoVa" data-ej="' + s.ejercicios.findIndex(falta) + '">Ir a ' + esc(s.ejercicios.find(falta).nombre) + "</button>";
     h += App.bloqueCalienta(s, i) + '<details class="ej-guia"><summary>Cómo hacerlo</summary>' + (e.guia ? "<p>" + esc(e.guia) + "</p>" : "") + App.enlacesEj(e.nombre, e.base) + "</details>";
+    h += '<button class="btn ancho" data-a="cambiarEj" data-ej="' + i + '">' + I.cambiar + 'Cambiar por otro ejercicio</button>' + App.siDuele();
     h += '<div class="botones paso-n"><button class="btn" data-a="pasoVa" data-ej="' + ant + '"' + (ant < 0 ? " disabled" : "") + ">" + I.izq + 'Anterior</button><button class="btn" data-a="pasoVa" data-ej="' + sig + '"' + (sig < 0 ? " disabled" : "") + ">Siguiente" + I.der + "</button></div>";
     if (sig >= 0) h += '<p class="peq-txt">Después: ' + esc(s.ejercicios[sig].nombre) + "</p>";
     return h + "</div>";
