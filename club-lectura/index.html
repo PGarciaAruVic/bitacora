@@ -1,0 +1,245 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Club de lectura 2027</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,700&family=Inter:wght@400;600&display=swap">
+<style>
+/* una columna: cabecera, pestañas, lista; cada libro lleva su cinta de lectura */
+:root{--bg:#eef2f1;--card:#fff;--ink:#17302c;--mute:#576b67;--line:#cfdad7;--accent:#1f6b5c;--on:#fff;--ribbon:#c2374f;
+--display:'Literata',Georgia,serif;--body:'Inter',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101a19;--card:#182624;--ink:#e6efed;--mute:#9db1ad;--line:#2d423e;--accent:#6cc4b0;--on:#0c1a17;--ribbon:#ee7186;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#101a19;--card:#182624;--ink:#e6efed;--mute:#9db1ad;--line:#2d423e;--accent:#6cc4b0;--on:#0c1a17;--ribbon:#ee7186;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body)}
+main{max-width:680px;margin:0 auto;padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+h1{font-size:30px}h2{font-size:20px;margin:24px 0 10px}h3{font-size:17px}
+p{margin:6px 0;color:var(--mute)}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:18px 0}
+nav button{background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);padding:10px 12px;border-radius:0}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--ribbon)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 14px;font-weight:600}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--on)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--ribbon);outline-offset:2px}
+input,select{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%;box-sizing:border-box;min-width:0}
+label{display:block;font-size:13px;color:var(--mute);min-width:0}
+form{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin:12px 0}
+.full{grid-column:1/-1}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+ul{list-style:none;padding:0;margin:0}
+li{padding:14px 0;border-bottom:1px solid var(--line);display:flex;gap:12px}
+li>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:8px 0 4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ribbon)}
+.meta{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.pos{font:700 26px var(--display);width:36px;color:var(--accent)}
+.score{font:700 22px var(--display);white-space:nowrap}
+#msg{color:var(--ribbon);min-height:1.5em}
+</style>
+<main>
+<h1>Club de lectura 2027</h1>
+<p>Apunta lo que lees, por dónde vas y cuánto te gusta. Se guarda en tu móvil. Para que el grupo lo vea, envía tu lista desde «El grupo».</p>
+<nav role="tablist">
+<button role="tab" data-t="mine">Mis libros</button>
+<button role="tab" data-t="group">El grupo</button>
+<button role="tab" data-t="rank">Clasificación</button>
+</nav>
+<div id="msg" role="status">Cargando…</div>
+
+<section id="mine">
+<div class="row"><label style="flex:1">Tu nombre<input id="name" maxlength="40" placeholder="Cómo te verá el grupo"></label></div>
+<div class="row" style="margin-top:12px"><button class="primary" id="add" disabled>Añadir libro</button></div>
+<form id="form" hidden>
+<label class="full">Título<input id="title" required maxlength="120"></label>
+<label class="full">Autor o autora<input id="author" maxlength="80"></label>
+<label>Página por la que vas<input id="page" type="number" min="0" max="20000" inputmode="numeric"></label>
+<label>Páginas totales<input id="pages" type="number" min="1" max="20000" inputmode="numeric"></label>
+<label>Estado<select id="status"><option value="reading">Leyendo</option><option value="done">Terminado</option><option value="left">Abandonado</option></select></label>
+<label>Cuánto te gusta<select id="rating"></select></label>
+<label class="full" id="whenL">Fecha en que lo terminaste<input id="finished" type="date"></label>
+<div class="full row"><button class="primary" id="save">Guardar libro</button><button type="button" id="cancel">Cancelar</button><button type="button" id="del">Borrar libro</button></div>
+</form>
+<ul id="myList"></ul>
+</section>
+
+<section id="group" hidden><div class="row" style="margin:4px 0 6px"><button class="primary" type="button" id="envia">Enviar mi lista</button></div>
+<p style="margin:0 0 10px">Tus amigos la añaden al abrir el enlace. Cuando avances, envíala otra vez y se actualiza.</p>
+<div class="row"><label style="flex:1">¿Te han enviado una lista?<input id="pega" placeholder="Pega aquí el enlace" autocomplete="off"></label><button type="button" id="mete" style="align-self:flex-end">Añadir</button></div><div id="groupList"></div></section>
+
+<section id="rank" hidden>
+<div class="row">
+<label style="flex:1">Año en que se terminó<select id="year"><option>2027</option><option>2026</option><option value="all">Todos</option></select></label>
+<label style="flex:1">Clasificación de<select id="who"></select></label>
+</div>
+<ul id="rankList"></ul>
+</section>
+</main>
+<script>
+// Sustituye a la cuenta de Claude: todo se guarda en este dispositivo
+{const K='club-lectura',D=(()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')}catch{return{}}})(),O=[],cl=x=>JSON.parse(JSON.stringify(x)),av=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch{alert('No queda sitio en este dispositivo')}O.forEach(f=>f())},
+S=p=>({id:p.split('/').pop(),exists:p in D,data:()=>p in D?cl(D[p]):undefined,metadata:{fromCache:false}}),
+doc=p=>({id:p.split('/').pop(),get:async()=>S(p),set:async v=>{D[p]=cl(v);av()},delete:async()=>{delete D[p];av()},onSnapshot:f=>{const g=()=>f(S(p));O.push(g);setTimeout(g);return()=>O.splice(O.indexOf(g),1)}}),
+hijos=p=>Object.keys(D).filter(k=>k.startsWith(p+'/')&&!k.slice(p.length+1).includes('/')),
+col=p=>({doc:i=>doc(p+'/'+i),onSnapshot:f=>{const g=()=>f({docs:hijos(p).map(S),metadata:{fromCache:false}});O.push(g);setTimeout(g);return()=>O.splice(O.indexOf(g),1)}});
+const T={db:{doc,collection:col},user:{id:async()=>'yo'},downloads:{save:async f=>{const l=document.createElement('a');l.href=URL.createObjectURL(f.data instanceof Blob?f.data:new Blob([f.data]));l.download=f.filename;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),8e3)}}};
+window.claude={use:async n=>T[n]||null};window.__nube={D,av}}
+</script><script>
+// Sin servidor: cada lista viaja dentro de un enlace, y quien lo abre la guarda en su móvil
+addEventListener('DOMContentLoaded',()=>{const N=window.__nube,yo=localStorage.getItem('club-yo'),$=i=>document.getElementById(i),di=t=>$('msg').textContent=t,EST=['reading','done','left'];
+const cod=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const dec=t=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+const tx=(v,n)=>String(v??'').slice(0,n),nu=(v,n)=>Math.min(n,Math.max(0,+v||0));
+$('envia').onclick=async()=>{const r=N.D['readers/'+yo];if(!r||!r.books.length)return di('Apunta antes algún libro en «Mis libros».');
+ const url=location.href.split('#')[0]+'#l='+cod([yo,r.name,r.books.map(b=>[b.id,b.title,b.author,b.page,b.pages,EST.indexOf(b.status),b.rating,b.finished])]);
+ if(navigator.share){try{await navigator.share({title:'Club de lectura 2027',text:'Mi lista de lectura',url});return}catch(e){if(e.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(url);di('Enlace copiado. Pégalo en vuestro grupo.')}catch{$('pega').value=url;$('pega').select();di('Copia el enlace del recuadro y envíalo.')}};
+const entra=t=>{const m=/#l=([\w-]+)/.exec(t);if(!m)return di('Eso no es un enlace de lista.');let d;try{d=dec(m[1]);if(!/^[a-z0-9]{6,20}$/.test(d[0])||!Array.isArray(d[2]))throw 0}catch{return di('El enlace está incompleto. Pide que te lo envíen otra vez.')}
+ if(d[0]===yo)return di('Esa lista es la tuya.');const nombre=tx(d[1],40)||'Sin nombre';if(!confirm('¿Añadir la lista de '+nombre+' a tu grupo?'))return;
+ N.D['readers/'+d[0]]={name:nombre,books:d[2].slice(0,300).map(b=>({id:tx(b[0],20),title:tx(b[1],120),author:tx(b[2],80),page:nu(b[3],2e4),pages:nu(b[4],2e4),status:EST[b[5]]||'reading',rating:nu(b[6],10),finished:/^\d{4}-\d\d-\d\d$/.test(b[7])?b[7]:''}))};
+ N.av();document.querySelector('[data-t=group]').click();$('pega').value='';di('Lista de '+nombre+' añadida.')};
+$('mete').onclick=()=>entra($('pega').value);
+const abre=()=>{if(location.hash.startsWith('#l=')){const h=location.hash;history.replaceState(0,'',location.pathname);setTimeout(()=>entra(h),600)}};abre();addEventListener('hashchange',abre)});
+{let y=localStorage.getItem('club-yo');if(!y)localStorage.setItem('club-yo',y=Math.random().toString(36).slice(2,12).padEnd(8,'0'));const u=claude.use;claude.use=async n=>n==='user'?{id:async()=>y}:u(n)}
+</script><script>
+(()=>{
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+let db=null,uid=null,readers={},ready=false,busy=false,editing=null,confirmDel=false;
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+for(let i=0;i<=10;i++){const o=el('option',null,i?i+' / 10':'Sin nota');o.value=i||'';$('rating').append(o)}
+if(new Date().getFullYear()<2027)$('year').value='all';
+
+const me=()=>readers[uid]||{name:'',books:[]};
+const books=r=>Array.isArray(r&&r.books)?r.books:[];
+const nameOf=(r,id)=>(r.name||'Sin nombre')+(id===uid?' (tú)':'');
+const statusText={reading:'Leyendo',done:'Terminado',left:'Abandonado'};
+
+function bookRow(b,extra){
+ const li=el('li'),d=el('div');
+ d.append(el('h3',null,b.title));
+ if(b.author)d.append(el('div','meta',b.author));
+ const page=Number(b.page)||0,pages=Number(b.pages)||0;
+ const pct=b.status==='done'?100:pages?Math.min(100,Math.round(page/pages*100)):0;
+ if(pct){const bar=el('div','bar'),i=el('i');i.style.width=pct+'%';bar.append(i);d.append(bar)}
+ let t=statusText[b.status]||'';
+ if(b.status!=='done'&&page)t+=' · página '+page+(pages?' de '+pages+' ('+pct+' %)':'');
+ if(b.status==='done'&&b.finished)t+=' · '+String(b.finished).split('-').reverse().join('/');
+ d.append(el('div','meta',t));
+ li.append(d);
+ const side=el('div');side.style.flex='0 0 auto';side.style.textAlign='right';
+ if(b.rating)side.append(el('div','score',Number(b.rating)+'/10'));
+ if(extra)side.append(extra);
+ li.append(side);return li;
+}
+
+function renderMine(){
+ const list=$('myList');list.replaceChildren();
+ if(document.activeElement!==$('name')&&ready)$('name').value=me().name||$('name').value;
+ const order={reading:0,done:1,left:2};
+ [...books(me())].sort((a,b)=>order[a.status]-order[b.status]).forEach(b=>{
+  const btn=el('button',null,'Editar');btn.onclick=()=>openForm(b);list.append(bookRow(b,btn))});
+ if(ready&&uid&&!books(me()).length)list.append(el('p',null,'Aún no tienes libros. Pon tu nombre y pulsa «Añadir libro».'));
+ $('add').disabled=!(ready&&uid)||busy;
+}
+function renderGroup(){
+ const box=$('groupList');box.replaceChildren();
+ const all=Object.entries(readers).filter(([,r])=>books(r).length);
+ if(ready&&!all.length)box.append(el('p',null,'Todavía no hay libros. Aquí verás por qué página va cada persona.'));
+ all.sort((a,b)=>String(a[1].name).localeCompare(String(b[1].name),'es')).forEach(([id,r])=>{
+  box.append(el('h2',null,nameOf(r,id)));const ul=el('ul');
+  const now=books(r).filter(b=>b.status==='reading');
+  (now.length?now:books(r).slice(-3)).forEach(b=>ul.append(bookRow(b)));
+  box.append(ul);
+ });
+}
+function renderRank(){
+ const who=$('who'),sel=who.value||'all';who.replaceChildren();
+ const opt=(v,t)=>{const o=el('option',null,t);o.value=v;who.append(o)};
+ opt('all','Todo el grupo');
+ Object.entries(readers).forEach(([id,r])=>opt(id,nameOf(r,id)));
+ who.value=sel in readers?sel:'all';
+ const year=$('year').value,map=new Map();
+ Object.entries(readers).forEach(([id,r])=>{
+  if(who.value!=='all'&&who.value!==id)return;
+  books(r).forEach(b=>{
+   if(b.status!=='done'||!b.rating)return;
+   if(year!=='all'&&!String(b.finished).startsWith(year))return;
+   const k=String(b.title).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9ñ]+/g,' ').trim();
+   const e=map.get(k)||{title:b.title,author:b.author,votes:new Map()};
+   e.votes.set(id,{name:r.name||'Sin nombre',n:Number(b.rating)});map.set(k,e);
+  });
+ });
+ const rows=[...map.values()].map(e=>{const v=[...e.votes.values()];return{...e,v,avg:v.reduce((s,x)=>s+x.n,0)/v.length}})
+  .sort((a,b)=>b.avg-a.avg||b.v.length-a.v.length||String(a.title).localeCompare(String(b.title),'es'));
+ const list=$('rankList');list.replaceChildren();
+ if(ready&&!rows.length)list.append(el('p',null,'Aún no hay libros terminados y con nota en este periodo.'));
+ let pos=0,prev='';
+ rows.forEach((e,i)=>{
+  const key=e.avg+'-'+e.v.length;if(key!==prev){pos=i+1;prev=key}
+  const li=el('li'),d=el('div');
+  d.append(el('h3',null,e.title));
+  if(e.author)d.append(el('div','meta',e.author));
+  d.append(el('div','meta',e.v.map(x=>x.name+' '+x.n).join(' · ')));
+  li.append(el('span','pos',pos),d,el('span','score',e.avg.toLocaleString('es-ES',{maximumFractionDigits:1})));
+  list.append(li);
+ });
+}
+const render=()=>{renderMine();renderGroup();renderRank()};
+
+function openForm(b){
+ editing=b?b.id:null;confirmDel=false;
+ $('form').hidden=false;$('form').reset();$('del').textContent='Borrar libro';$('del').hidden=!b;
+ if(b)for(const k of['title','author','page','pages','status','rating','finished'])$(k).value=b[k]||(k==='status'?'reading':'');
+ toggleWhen();$('title').focus();
+}
+function toggleWhen(){const done=$('status').value==='done';$('whenL').hidden=!done;if(done&&!$('finished').value)$('finished').value=today()}
+async function write(list){
+ const name=$('name').value.trim();
+ if(!name){$('msg').textContent='Escribe tu nombre antes de guardar.';$('name').focus();return false}
+ if(busy)return false;
+ busy=true;$('save').disabled=true;$('msg').textContent='Guardando…';
+ try{await db.collection('readers').doc(uid).set({name,books:list});$('msg').textContent='Guardado.';return true}
+ catch(e){$('msg').textContent=e.code==='invalid_argument'?'No tienes permiso para escribir. Pide a quien te invitó que te dé acceso de colaborador.':e.code==='quota_exceeded'?'La app está llena. Borra algún libro antiguo.':'No se ha podido guardar. Inténtalo otra vez.';return false}
+ finally{busy=false;$('save').disabled=false;renderMine()}
+}
+$('form').onsubmit=async ev=>{
+ ev.preventDefault();
+ const v=k=>$(k).value.trim();
+ const b={id:editing||Date.now().toString(36),title:v('title'),author:v('author'),page:+v('page')||0,pages:+v('pages')||0,status:v('status'),rating:+v('rating')||0,finished:v('status')==='done'?v('finished'):''};
+ if(!b.title){$('msg').textContent='Falta el título.';return}
+ if(b.pages&&b.page>b.pages){$('msg').textContent='La página actual supera el total de páginas.';return}
+ const list=books(me()).slice(),i=list.findIndex(x=>x.id===b.id);
+ i<0?list.push(b):list[i]=b;
+ if(await write(list))$('form').hidden=true;
+};
+$('del').onclick=async()=>{
+ if(!confirmDel){confirmDel=true;$('del').textContent='Pulsa otra vez para borrar';return}
+ if(await write(books(me()).filter(x=>x.id!==editing)))$('form').hidden=true;
+};
+$('name').onchange=()=>{if(ready&&uid&&readers[uid]&&$('name').value.trim())write(books(me()))};
+$('add').onclick=()=>openForm(null);
+$('cancel').onclick=()=>$('form').hidden=true;
+$('status').onchange=toggleWhen;
+$('year').onchange=$('who').onchange=renderRank;
+function tab(t){document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));['mine','group','rank'].forEach(s=>$(s).hidden=s!==t)}
+document.querySelectorAll('[role=tab]').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+tab('mine');
+
+(async()=>{
+ const c=window.claude;
+ const [d,u]=c?await Promise.all([c.use('db'),c.use('user')]):[null,null];
+ if(!d){$('msg').textContent='Para ver y guardar libros, abre esta app desde claude.ai con la sesión iniciada.';return}
+ db=d;uid=u?await u.id():null;
+ const timer=setTimeout(()=>$('msg').textContent='No se pueden cargar los datos todavía.',10000);
+ db.collection('readers').onSnapshot(s=>{
+  readers={};s.docs.forEach(x=>readers[x.id]=x.data());
+  if(!s.metadata.fromCache){
+   clearTimeout(timer);
+   if(!ready){ready=true;$('msg').textContent=uid?'':'Puedes mirar, pero para apuntar libros tienes que iniciar sesión.'}
+  }
+  render();
+ },()=>{clearTimeout(timer);$('msg').textContent='Se ha perdido la conexión con los datos. Recarga la página.'});
+})();
+})();
+</script>
+
+</body></html>

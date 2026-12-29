@@ -18,6 +18,11 @@ App personal instalable (PWA): entreno según objetivo, nutrición y recetas, sa
 | `mi-central/` | Menú privado con todos los proyectos. El contenido va cifrado (`datos`) y se abre con contraseña. Lo que se apunta queda en cada dispositivo |
 | `guia-lofoten/` | Web de la guía «Lofoten a medida», con el creador de viajes. Venta sin abrir |
 | `test-corazon/`, `dias-de-invierno/`, `invitacion/`, `demo-clubes/` | Test romántico, contador del reto, invitación web y demostración para clubes con datos inventados |
+| `rally/` | Juego «Rally de las doce palabras». Necesita conexión para cargar el motor 3D |
+| `cinco-historias/` | Escaparate de las cinco historias. Venta sin abrir |
+| `apto/` | APTO, tests de oposición. El progreso queda en cada dispositivo |
+| `club-lectura/` | Club de lectura 2027. Las listas se comparten por enlace, sin servidor |
+| `mi-dinero/` | «Mi plan de dinero», cifrado con la contraseña de Mi central. Los datos quedan en cada dispositivo |
 | `fuentes-lofoten/` | Guiones con los que se hicieron el mapa, los datos y los vídeos de Lofoten |
 | `firestore.rules` | Reglas de seguridad: cada usuario solo accede a lo suyo |
 

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Cinco historias, en libro y en vídeo</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png">
+<meta name="description" content="Cinco historias completas, en libro y en vídeo. Mira los primeros episodios y lee el comienzo gratis.">
+<meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Alegreya:ital,wght@0,400;1,400&family=Barlow+Condensed:wght@600;700&family=Chewy&family=Cinzel:wght@600&family=Cormorant+Garamond:ital,wght@1,600&family=Lobster&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--v:#2a0610;--ink:#fbe9dc;--gold:#f3d9a4}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--v);color:var(--ink);font:18px/1.55 "Alegreya Sans",sans-serif;overflow-x:clip}
+h1,h2,p,ul{margin:0}h1,h2{text-wrap:balance}p{text-wrap:pretty}img,video{display:block;max-width:100%}a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.in{max-width:1180px;margin:auto;padding-inline:24px}
+.aviso{background:var(--gold);color:#2a0610;padding:9px 24px;text-align:center;font-size:16px}
+.top{padding-block:44px 34px;display:grid;grid-template-columns:1.25fr 1fr;gap:20px 56px;align-items:end}
+h1{font:italic 600 clamp(44px,6.4vw,84px)/.98 "Cormorant Garamond",serif}
+.top p{font-size:21px;max-width:32em}
+.wall{display:grid;grid-template-columns:repeat(5,1fr)}
+.wall a{display:block;overflow:hidden;background:#000}.wall img{width:100%;aspect-ratio:2/3;object-fit:cover;transition:transform .35s}.wall a:hover img{transform:scale(1.04)}.wall a:focus-visible{outline-offset:-5px}
+section.h{background:var(--b);color:var(--c)}
+.h .in{padding-block:84px;display:grid;grid-template-columns:330px 1fr;gap:72px;align-items:start}
+.h h2{font:var(--f);color:var(--t)}
+.gen{font-weight:700;margin-top:12px}.sin{font-size:20px;margin-top:18px;max-width:36em}
+blockquote{margin:22px 0 0;font:italic 21px/1.45 Alegreya,serif;max-width:32em}
+.link{background:none;border:0;padding:10px 0;margin-top:8px;min-height:44px;text-decoration:underline;text-underline-offset:4px;font-weight:700}
+.tv{position:relative;aspect-ratio:9/16;background:#000;border-radius:14px;overflow:hidden}.tv video,.tv img{width:100%;height:100%;object-fit:cover}
+.tv button{position:absolute;inset:0;width:100%;border:0;background:none}.tv button span{position:absolute;left:50%;top:50%;translate:-50% -50%;width:84px;height:84px;border-radius:50%;background:var(--k);display:grid;place-items:center}.tv svg{width:34px;fill:var(--kt);margin-left:6px}
+.sola{border-radius:4px;width:100%}
+.eps{list-style:none;padding:0;margin-top:14px;display:grid;gap:2px}
+.eps li{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;border-bottom:1px solid color-mix(in srgb,currentColor 28%,transparent)}
+.eps button{background:none;border:0;min-height:44px;padding:0;text-decoration:underline;text-underline-offset:4px;font-weight:700}.eps [aria-pressed=true]{text-decoration:none}
+.caja{margin-top:30px;background:var(--k);color:var(--kt);border-radius:6px;padding:24px 28px;display:grid;grid-template-columns:1fr auto;gap:12px 32px;align-items:center;max-width:680px}
+.caja ul{padding:0;list-style:none;display:grid;gap:6px}.caja b{display:block;line-height:1.3}
+.pre{font:700 46px/1 "Alegreya Sans";font-variant-numeric:lining-nums;white-space:nowrap;text-align:right}
+.buy{display:flex;align-items:center;justify-content:center;min-height:52px;margin-top:12px;padding:8px 30px;border:0;border-radius:30px;background:var(--kt);color:var(--k);font-weight:700;text-decoration:none}.buy:hover{filter:brightness(1.15)}
+.m{grid-column:1/-1;font-weight:500}.m:empty{display:none}
+.como{background:var(--gold);color:#2a0610}.como .in{padding-block:72px;display:grid;grid-template-columns:1fr 1.5fr;gap:32px 72px}
+.como h2,dialog h2{font:italic 600 clamp(36px,4.4vw,56px)/1.02 "Cormorant Garamond",serif}
+details{border-bottom:1px solid #2a061055}summary{padding:14px 0;font-weight:700;font-size:20px;cursor:pointer}details p{padding-bottom:18px;max-width:38em}
+footer .in{padding-block:36px 52px;display:flex;flex-wrap:wrap;gap:10px 40px;font-size:16px}
+dialog{border:0;padding:0;width:min(760px,100%);max-width:100%;height:100dvh;max-height:100dvh;margin:0 0 0 auto;background:#fff;color:#1d1512}dialog::backdrop{background:#000a}
+.bar{position:sticky;top:0;background:#fff;display:flex;justify-content:space-between;align-items:center;padding:6px 28px;border-bottom:1px solid #0002}.bar button{background:none;border:0;min-height:48px;font-weight:700;text-decoration:underline}
+.txt{padding:36px 28px 80px;max-width:36em;margin:auto;font:19px/1.65 Alegreya,serif}.txt h2{margin-bottom:26px}.txt p+h2{margin-top:64px}.txt p{text-indent:1.4em}.txt h2+p,.txt hr+p{text-indent:0}.txt hr{border:0;height:28px}.txt .fin{text-indent:0;margin-top:36px;font:700 18px "Alegreya Sans"}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr);padding-block:32px 26px}.wall{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.wall a{flex:0 0 58vw;scroll-snap-align:start}.h .in{grid-template-columns:minmax(0,1fr);padding-block:52px;gap:30px}.h .txto{order:-1}.izq{width:min(330px,100%);margin:auto}.como .in{grid-template-columns:minmax(0,1fr);padding-block:52px}}
+@media(max-width:560px){.caja{grid-template-columns:minmax(0,1fr);padding:22px}.pre{text-align:left}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+#noventa{--b:#4a0c1c;--c:#fbe9dc;--t:#f3d9a4;--k:#f3d9a4;--kt:#4a0c1c;--f:italic 600 clamp(48px,6vw,82px)/1 "Cormorant Garamond",serif}
+#rey{--b:#0f2744;--c:#e4eefb;--t:#a9dcff;--k:#a9dcff;--kt:#0f2744;--f:600 clamp(32px,4.2vw,56px)/1.08 Cinzel,serif}
+#padrino{--b:#ffd257;--c:#0c2f5c;--t:#b92a1b;--k:#0c2f5c;--kt:#fff;--f:400 clamp(44px,5.6vw,76px)/1.02 Chewy,cursive}
+#amor{--b:#8a1246;--c:#fff1c9;--t:#ffe066;--k:#ffe066;--kt:#6b0c35;--f:400 clamp(44px,5.6vw,76px)/1.05 Lobster,cursive}
+#peso{--b:#0c2322;--c:#e6ece6;--t:#fff;--k:#ff5a3c;--kt:#190704;--f:700 clamp(56px,7.4vw,104px)/.92 "Barlow Condensed",sans-serif}
+</style></head><body>
+<div class="aviso" id="aviso" hidden>Vista previa. Todavía no hay nada a la venta.</div>
+<main>
+<div class="in top"><h1>Cinco historias para ver y leer</h1><p>Mira gratis los primeros episodios y lee el comienzo. Si te quedas con ganas, la historia completa cuesta <span id="p0"></span>, en libro y en vídeo.</p></div>
+<nav class="wall" id="wall" aria-label="Las cinco historias"></nav>
+<div id="lista"></div>
+<section class="como"><div class="in"><h2>Antes de comprar</h2><div>
+<details open><summary>¿Qué recibo?</summary><p>La novela completa en PDF y EPUB, para leer en el móvil, la tableta o el libro electrónico, y el vídeo de la historia completa cuando esté disponible. En cada historia pone qué hay ya para descargar.</p></details>
+<details><summary>¿Cómo me llega?</summary><p>Al terminar el pago aparece la descarga y también te llega un enlace al correo. Es un pago único, sin suscripción.</p></details>
+<details><summary>¿Y los episodios gratis?</summary><p>El 1 y el 2 se ven aquí y en redes. El 3 lo publicamos para quien sigue la cuenta. El resto de la historia va con la compra.</p></details>
+<details><summary>¿Puedo devolverlo?</summary><p>Al ser contenido digital, antes de pagar te pediremos que aceptes que la descarga empiece al momento, y con eso se pierde el plazo de catorce días para desistir. Si un archivo falla, lo cambiamos o te devolvemos el dinero.</p></details>
+<details><summary>¿Quién las escribe?</summary><p>Los textos, las imágenes y las voces se crean con inteligencia artificial. Vega Valdeluna es una firma, no una persona.</p></details>
+</div></div></section>
+</main>
+<footer><div class="in"><span>Textos, imágenes y voces creados con inteligencia artificial.</span><span id="legal">Aviso legal, privacidad y condiciones de venta: pendientes de los datos del vendedor.</span></div></footer>
+<dialog id="lee" aria-labelledby="lt"><div class="bar"><span id="lb"></span><button id="cierra">Cerrar</button></div><div class="txt" id="tx"></div></dialog>
+<script src="datos.js"></script>
+<script>{
+const $=i=>document.getElementById(i),P=TIENDA.precio,play='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l18 10L4 22z"/></svg>';
+$('p0').textContent=P;$('aviso').hidden=TIENDA.abierta;
+$('wall').innerHTML=HISTORIAS.map(h=>`<a href="#${h.id}"><img src="img/${h.id}.jpg" alt="${h.t}"></a>`).join('');
+const eps=h=>[1,2].map(n=>`<li><span>Episodio ${n}</span>${h.ep[n-1]?`<button data-ep="${h.ep[n-1]}" aria-pressed="${n==1}">Ver gratis</button>`:'<span>Muy pronto, gratis</span>'}</li>`).join('')+`<li><span>Episodio 3</span><span>Para quien nos sigue</span></li><li><span>Historia completa</span><span>Con la compra</span></li>`;
+$('lista').innerHTML=HISTORIAS.map(h=>`<section class="h" id="${h.id}" data-id="${h.id}"><div class="in"><div class="izq">${h.ep.length?`<div class="tv"></div>`:`<img class="sola" src="img/${h.id}.jpg" alt="Portada de ${h.t}" loading="lazy">`}<ul class="eps">${eps(h)}</ul></div><div class="txto"><h2>${h.t}</h2><p class="gen">${h.g}${h.autora?`. Firma ${h.autora}`:''}</p><p class="sin">${h.s}</p>${h.q?`<blockquote>«${h.q}»</blockquote>`:""}${h.muestra?`<button class="link" data-lee>${h.muestra}</button>`:""}<div class="caja"><ul><li><b>Novela completa</b>${h.pag?`${h.pag} páginas, en PDF y EPUB`:"En preparación"}</li><li><b>Vídeo de la historia completa</b>${h.completo?'Para ver o descargar':'En preparación'}</li></ul><div><div class="pre">${P}</div>${h.pago&&TIENDA.abierta?`<a class="buy" href="${h.pago}">Comprar</a>`:'<button class="buy" data-no>Comprar</button>'}</div><p class="m" role="status"></p></div></div></div></section>`).join('');
+const poster=(tv,e)=>{tv.dataset.e=e;tv.innerHTML=`<img src="img/${e}.jpg" alt="" loading="lazy"><button aria-label="Ver el episodio ${e.split('-')[1]}"><span>${play}</span></button>`};
+const ver=tv=>{document.querySelectorAll('video').forEach(v=>v.pause());tv.innerHTML=`<video src="video/${tv.dataset.e}.mp4" poster="img/${tv.dataset.e}.jpg" controls playsinline></video>`;tv.firstChild.play().catch(()=>{});tv.firstChild.focus()};
+document.querySelectorAll('.h').forEach(s=>{const h=HISTORIAS.find(x=>x.id==s.dataset.id),tv=s.querySelector('.tv');if(tv)poster(tv,h.ep[0])});
+const lee=async h=>{$('lb').textContent=h.t;$('tx').textContent='Abriendo el capítulo…';$('lee').showModal();$('lee').scrollTop=0;try{const c=await(await fetch(`cap/${h.id}.json`)).json(),x=$('tx');x.textContent='';const t=document.createElement('h2');t.id='lt';t.textContent=c.titulo;x.append(t);for(const p of c.parrafos){if(!p){x.append(document.createElement('hr'));continue}if(p.startsWith('## ')){const k=document.createElement('h2');k.textContent=p.slice(3);x.append(k);continue}const e=document.createElement('p');p.split(/\*+([^*]+)\*+/).forEach((s,i)=>{if(i%2){const k=document.createElement('em');k.textContent=s;e.append(k)}else e.append(s)});x.append(e)}const f=document.createElement('p');f.className='fin';f.textContent=`Aquí acaba la muestra. La historia completa cuesta ${P}.`;x.append(f)}catch{$('tx').textContent='No se ha podido abrir el capítulo. Recarga la página y vuelve a intentarlo.'}};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='cierra')return $('lee').close();const s=b.closest('.h');if(!s)return;const h=HISTORIAS.find(x=>x.id==s.dataset.id);
+if('lee'in b.dataset)lee(h);else if('no'in b.dataset)s.querySelector('.m').textContent='La venta todavía no está abierta. Aquí se abrirá el pago con tarjeta.';
+else if(b.dataset.ep){s.querySelectorAll('[data-ep]').forEach(x=>x.setAttribute('aria-pressed',x==b));const tv=s.querySelector('.tv');tv.dataset.e=b.dataset.ep;ver(tv)}else if(b.closest('.tv'))ver(b.closest('.tv'))});
+$('lee').addEventListener('click',e=>{if(e.target==$('lee'))$('lee').close()});
+}</script></body></html>

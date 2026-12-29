@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Rally de las doce palabras</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--or:#f2701d;--ink:#fff;--night:#14202b}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#a9c6dc;color:var(--ink);font:500 16px/1.4 "Saira Semi Condensed","Arial Narrow",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Carrera de rally en la nieve"></canvas>
+
+<style>
+#hud{position:fixed;inset:0 0 auto;padding:18px 16px 60px;text-align:center;pointer-events:none;text-shadow:0 1px 10px #14202b99,0 0 2px #14202b66;background:linear-gradient(#14202b59,#14202b00)}
+#row{display:flex;align-items:center;justify-content:center;gap:12px;font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
+#pos{width:42px;text-align:right}#kmh{width:88px;text-align:left}#kmh small{font-size:14px;font-weight:500}
+#bar{display:flex;gap:4px;width:min(46vw,260px)}
+#bar i{flex:1;height:7px;border-radius:3px;background:#ffffff4d;transition:background .4s}
+#bar i.on{background:#fff}#bar i.on.b{background:#ffb14a}#bar i.on.c{background:#ff5a36}
+#word{margin:8px 0 0;font-size:clamp(32px,8.6vw,52px);font-weight:800;line-height:1.05}
+#line{margin:4px 0 0;font-size:19px;font-weight:700}
+.pop{animation:pop .45s cubic-bezier(.2,1.5,.4,1)}@keyframes pop{from{transform:scale(.86);opacity:0}}
+#tools{position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;padding:0 14px;pointer-events:none}
+#tools button{pointer-events:auto;background:#14202bb8;border-radius:10px;padding:0 16px;font-weight:700}
+</style>
+<div id="hud">
+  <div id="row"><span id="pos">P5</span><span id="bar"></span><span id="kmh">0 <small>km/h</small></span></div>
+  <p id="word">Rally en la nieve</p>
+  <p id="line"></p>
+</div>
+<div id="tools"><button id="snd" aria-pressed="false">Sonido: no</button><button id="open">Las 12 técnicas</button></div>
+
+<style>
+#start{position:fixed;inset:auto 0 0;padding:70px 20px 84px;text-align:center;background:linear-gradient(#14202b00,#14202bd9 45%)}
+#start p{margin:0 auto 14px;max-width:36ch;text-wrap:balance}
+#go{background:var(--or);color:#1c0d02;font-weight:800;font-size:22px;padding:0 44px;min-height:58px;border-radius:12px}
+#go:active{transform:translateY(2px)}
+#start .hint{margin:14px auto 0;font-size:15px;opacity:.9}
+</style>
+<div id="start">
+  <p id="msg">Doce palabras convierten una maqueta de papel en nieve de verdad. Conduce y verás cómo se encienden una a una.</p>
+  <button id="go" disabled>Cargando…</button>
+  <p class="hint">Toca a la izquierda o a la derecha para girar, con dos dedos frenas. En teclado: flechas o A, D y S.</p>
+</div>
+
+<style>
+#sheet{position:fixed;inset:auto 0 0;margin:auto;max-width:760px;max-height:72vh;overflow-y:auto;touch-action:pan-y;background:#14202b;border-radius:18px 18px 0 0;padding:14px 16px 24px}
+#sheet header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:-14px;background:#14202b;padding:10px 0;z-index:1}
+#sheet h2{margin:0;flex:1 1 130px;font-size:22px;line-height:1.1}
+#sheet header button{background:#ffffff1f;border-radius:9px;padding:0 13px;font-weight:700}
+#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0 20px}
+.t{display:flex;align-items:center;gap:12px;padding:6px 0;border-top:1px solid #ffffff24}
+.t .sw{flex:1;display:flex;align-items:center;gap:12px;text-align:left;padding:4px 0}
+.t b{display:block;line-height:1.15}.t span span{font-size:14px;opacity:.8}
+.t em{flex:none;width:44px;height:26px;border-radius:13px;background:#ffffff33;position:relative;transition:background .2s}
+.t em::after{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;border-radius:50%;background:#fff;transition:left .2s}
+.t [aria-checked=true] em{background:var(--or)}.t [aria-checked=true] em::after{left:21px}
+.t .cp{flex:none;font-size:14px;padding:0 10px;border-radius:9px;background:#ffffff1f}
+#fallback{width:100%;height:120px;background:#0c141b;color:#fff;border:0;border-radius:9px;padding:10px;font:14px/1.4 system-ui;user-select:text;-webkit-user-select:text}
+</style>
+<section id="sheet" hidden aria-label="Las doce técnicas">
+  <header><h2>Las 12 técnicas</h2><button id="all">Todas</button><button id="none">Ninguna</button><button id="cpall">Copiar los 12 prompts</button><button id="close">Cerrar</button></header>
+  <textarea id="fallback" hidden readonly aria-label="Prompts para copiar"></textarea>
+  <div id="list"></div>
+</section>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<script>
+addEventListener('error',e=>{if(e.target.tagName==='LINK')return;const g=document.getElementById('go');if(g.disabled){g.textContent='No se pudo cargar';document.getElementById('msg').textContent='El juego necesita WebGL 2 y conexión para descargar three.js. Prueba a recargar la página.'}},true);
+</script>
+<script type="module" src="./rally.js"></script>
+</body>
+</html>
