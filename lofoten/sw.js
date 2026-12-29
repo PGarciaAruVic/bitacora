@@ -1,5 +1,5 @@
 // Guarda la app entera y los trozos de mapa que ya se han visto, para usarla sin cobertura
-const V='lofoten-app-1',MAPA='lofoten-mapa',TOPE=1500;
+const V='lofoten-app-2',MAPA='lofoten-mapa',TOPE=1500;
 const BASE=['./','index.html','app.css','app.js','datos.js','servicios.js','manifest.json','cielo.jpg','Bangers-Regular.ttf','icono-192.png','leaflet/leaflet.js','leaflet/leaflet.css'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(BASE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('lofoten-app-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
