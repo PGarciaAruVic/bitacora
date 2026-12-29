@@ -85,3 +85,19 @@ const CURIOSIDADES=
 [26, "El 1 de febrero el sol sale en Leknes hacia las 9:25 y se pone hacia las 15:15.", "https://www.weather2travel.com/norway/leknes/february/?Units=1", "god natt (gu nat), buenas noches. I morgen (i móorn), mañana."],
 [27, "Entre Tromsø y Ballstad hay más de medio día de coche: por eso se duerme a medio camino.", "", "fly (flü), avión. Vi drar (vi drar), nos vamos."],
 [28, "La de hoy la descubrís vosotros por la ventanilla.", "", "velkommen (vélkomen), bienvenidos. Familie (famílie), familia."]];
+const PLANES=[
+['El oeste de las postales','Ramberg, Hamnøy, Reine y Å. Sal pronto: cruza el túnel.',['ball','ramb','hamn','rein','a','ball']],
+['Playas y auroras cerca de casa','Vik, Haukland y Uttakleiv. Sin túnel y buena para alargar hasta la noche.',['ball','vik','hauk','utt','ball']],
+['Vikingos y costa norte','Museo de Borg, Eggum y los surfistas de Unstad. De martes a sábado.',['ball','borg','eggum','unst','ball']],
+['El este','Henningsvær, Kabelvåg y Svolvær. Museos y cafés si hace malo.',['ball','henn','kabe','svol','ball']],
+['Pueblos sin prisa','Nusfjord y Skagsanden, al otro lado del túnel.',['ball','nusf','skag','ball']]];
+const BINGO=['Aurora verde','Aurora con otro color','Águila marina','Casa roja con nieve','Secadero de bacalao','Alguien haciendo surf','Bollo de canela','Oveja o caballo','Un trol','Barco pesquero entrando','Señal de alce o reno','Un resbalón (sin daños)','Decir «takk» a un noruego','Brunost probado','Quitanieves','Luna sobre el mar','Foto de los cinco','Un arcoíris o halo','Muñeco de nieve','Coche con esquís'];
+const QUIZ=[
+['¿Dónde acaba la carretera E10?',['Å','Reine','Svolvær'],0],['¿Cuánto medía la casa del jefe vikingo de Borg?',['23 metros','83 metros','183 metros'],1],
+['¿Cómo se llama el bacalao que llega en invierno?',['Skrei','Brunost','Rorbu'],0],['¿Qué es un rorbu?',['Un trineo','Un bollo','Una cabaña de pescadores'],2],
+['¿Quién construyó la escalera de Tromsø?',['Vikingos','Sherpas de Nepal','El ejército'],1],['¿De qué remolino sale la palabra maelstrom?',['Moskstraumen','Nappstraumen','Trollfjord'],0],
+['¿Qué náufrago acabó en Røst en 1432?',['Marco Polo','Pietro Querini','Leif Erikson'],1],['¿Cuánto mide de ancho lo más estrecho del Trollfjord?',['100 metros','1 kilómetro','10 metros'],0],
+['¿A qué número llamas por el estado de la carretera?',['113','110','175'],2],['¿Qué significa «stengt»?',['Abierto','Cerrado','Resbala'],1],
+['¿Qué tiene de raro el campo de fútbol de Henningsvær?',['Está en un islote de roca','Es de hielo','Tiene forma redonda'],0],['¿Qué es mørketid?',['El tiempo oscuro','La marea alta','La hora del café'],0]];
+const FOTO=['Trípode o el móvil apoyado: con viento, bajo y sin columna extendida.','Móvil: modo noche, el tiempo más largo que deje y temporizador de 3 segundos.','Cámara: manual, la mayor apertura que tengas, ISO 1600 a 3200 y de 2 a 10 segundos. Si la aurora se mueve deprisa, menos segundos.','Enfoque manual al infinito, comprobado con una estrella o una luz lejana.','Baterías de repuesto en un bolsillo interior: el frío las vacía.','Deja que la vista se acostumbre 15 minutos y baja el brillo de la pantalla.','Al volver, mete la cámara en la mochila cerrada un rato para que no se empañe.'];
+const CIELO=c=>c===0?'Despejado':c<3?'Claros':c===3?'Nublado':c<50?'Niebla':c<60?'Llovizna':c<68?'Lluvia':c<80?'Nieve':c<83?'Chubascos':c<87?'Chubascos de nieve':'Tormenta';
