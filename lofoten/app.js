@@ -55,7 +55,7 @@ function cajaMeteo(){
   h+=`<div class="caja"><ul class="lista">${METEO.map((p,i)=>{const x=m.p[i],n=niv(x.g);return`<li class="fila"><div class="crece"><h3>${p[0]}</h3><small class="num">${NUM(x.c)} °C${x.n>0?', nieva':''}</small></div><span class="luz l${n} num">${['Viento bajo','Con cuidado','Muy fuerte'][n]} ${NUM(x.g)} km/h</span></li>`;}).join('')}</ul></div>`;
   h+=`<p class="sua">Rachas a las ${new Date(m.t).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}${vieja?' (dato antiguo, no hay conexión)':''}. Es una orientación: si la carretera está abierta lo dice Statens vegvesen, no esta app.</p>`+of;
   const k=m.p[1],q=k.nub<35?'Cielo bastante limpio':k.nub<70?'Claros y nubes':'Muy nublado';
-  h+=`<h2>Esta noche en Leknes</h2><div class="caja"><div class="gordo">${q}</div><p>Nubes de 20 a 24 h: ${NUM(k.nub)} %. ${k.sol[0]?`Sol de ${k.sol[0]} a ${k.sol[1]}.`:'Hoy no sale el sol.'}</p><button class="mini" data-a="irauroras">Previsión de auroras</button></div>`;
+  h+=`<h2>Esta noche en Leknes</h2><div class="caja"><div class="gordo">${q}</div><p>Nubes de 20 a 24 h: ${NUM(k.nub)} %. ${k.sol[0]&&k.sol[0]!==k.sol[1]?`Sol de ${k.sol[0]} a ${k.sol[1]}.`:'Hoy no sale el sol.'}</p><button class="mini" data-a="irauroras">Previsión de auroras</button></div>`;
   return h;
 }
 
