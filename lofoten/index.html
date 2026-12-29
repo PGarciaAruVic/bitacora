@@ -3,39 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Rumbo a Lofoten</title>
+<title>Lofoten a medida</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#0b1830">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icono-192.png">
-<link rel="apple-touch-icon" href="icono-192.png">
-<link rel="stylesheet" href="leaflet/leaflet.css">
-<link rel="stylesheet" href="app.css">
+<meta name="theme-color" content="#0d2233">
+<link rel="icon" href="../lofoten-a-medida/icono-192.png">
+<script>
+// La app definitiva es ../lofoten-a-medida/. Los enlaces ya compartidos de la anterior siguen abriendo la anterior
+const NUEVA='../lofoten-a-medida/';let datos=false;
+try{datos=!!localStorage.getItem('lofoten-viaje')}catch{}
+if(/^#(plan|punto)=/.test(location.hash))location.replace('anterior.html'+location.hash);
+else if(!datos)location.replace(NUEVA);
+</script>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0d2233;color:#fff;font:17px/1.5 system-ui,sans-serif}
+main{max-width:380px;padding:24px}h1{font-size:26px;line-height:1.2;margin:0 0 12px}p{margin:0 0 20px}
+a{display:block;color:#fff;padding:14px 0;text-align:center}a.b{background:#fff;color:#0d2233;border-radius:12px;font-weight:700;text-decoration:none}
+</style>
 </head>
 <body>
 <main>
-<section id="hoy" class="vista"></section>
-<section id="mapa" class="vista" hidden>
-  <div id="filtros" class="chips"></div>
-  <div id="lienzo"></div>
-  <button id="gps" class="flota">Dónde estoy</button>
-  <div id="cerca" class="hoja" hidden></div>
-</section>
-<section id="ruta" class="vista" hidden></section>
-<section id="hablar" class="vista" hidden></section>
-<section id="mas" class="vista" hidden></section>
+<h1>La app de Lofoten ha cambiado</h1>
+<p>Ahora es «Lofoten a medida», con el mapa a pantalla completa. Ábrela e instálala desde ahí. Lo que apuntaste en la anterior sigue guardado en este móvil.</p>
+<a class="b" href="../lofoten-a-medida/">Abrir la nueva</a>
+<a href="anterior.html">Ver lo que apunté en la anterior</a>
 </main>
-<nav id="nav">
-<button data-v="hoy"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Hoy</button>
-<button data-v="mapa"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg>Mapa</button>
-<button data-v="ruta"><svg viewBox="0 0 24 24"><path d="M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 18h7a3.5 3.5 0 0 0 0-7H9a3 3 0 0 1 0-6h7"/></svg>Ruta</button>
-<button data-v="hablar"><svg viewBox="0 0 24 24"><path d="M4 5h16v11h-9l-5 4v-4H4z"/></svg>Hablar</button>
-<button data-v="mas"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Más</button>
-</nav>
-<div id="aviso" role="status" aria-live="polite"></div>
-<script src="leaflet/leaflet.js"></script>
-<script src="datos.js"></script>
-<script src="servicios.js"></script>
-<script src="app.js"></script>
 </body>
 </html>

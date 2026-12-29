@@ -13,8 +13,8 @@ App personal instalable (PWA): entreno según objetivo, nutrición y recetas, sa
 | `app/index.html` | La aplicación |
 | `app/firebase-config.js` | Configuración de Firebase (rellenar una vez) |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Lo que la hace instalable y le permite abrir sin conexión |
-| `lofoten/` | App aparte del viaje a Lofoten: mapa, carretera, ruta, noruego y coronas. Sin cuentas; lo que se escribe queda en cada móvil |
-| `lofoten-a-medida/` | App «Lofoten a medida»: mapa a pantalla completa con fichas, rutas, sombras del sol, auroras, viaje, reservas, grupo, diario y noruego con voz. Sin cuentas: todo queda en el móvil, y el grupo se comparte por enlace. Datos de OpenStreetMap (ODbL), Kartverket y MET Norway (CC BY 4.0). Al cambiarla, subir `VER` en su `sw.js` |
+| `lofoten/` | Dirección antigua: lleva a `lofoten-a-medida/`. La app anterior, «Rumbo a Lofoten», queda en `lofoten/anterior.html` para no perder lo apuntado ni los enlaces compartidos |
+| `lofoten-a-medida/` | **App definitiva de Lofoten**, «Lofoten a medida»: mapa a pantalla completa con fichas, rutas, sombras del sol, auroras, viaje, reservas, grupo, diario y noruego con voz. Sin cuentas: todo queda en el móvil, y el grupo se comparte por enlace. Datos de OpenStreetMap (ODbL), Kartverket y MET Norway (CC BY 4.0). Al cambiarla, subir `VER` en su `sw.js` |
 | `mi-central/` | Menú privado con todos los proyectos. El contenido va cifrado (`datos`) y se abre con contraseña. Lo que se apunta queda en cada dispositivo |
 | `guia-lofoten/` | Web de la guía «Lofoten a medida», con el creador de viajes. Venta sin abrir |
 | `test-corazon/`, `dias-de-invierno/`, `invitacion/`, `demo-clubes/` | Test romántico, contador del reto, invitación web y demostración para clubes con datos inventados |
