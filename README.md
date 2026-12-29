@@ -13,6 +13,7 @@ App personal instalable (PWA): entreno según objetivo, nutrición y recetas, sa
 | `app/index.html` | La aplicación |
 | `app/firebase-config.js` | Configuración de Firebase (rellenar una vez) |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Lo que la hace instalable y le permite abrir sin conexión |
+| `lofoten/` | App aparte del viaje a Lofoten: mapa, carretera, ruta, noruego y coronas. Sin cuentas; lo que se escribe queda en cada móvil |
 | `firestore.rules` | Reglas de seguridad: cada usuario solo accede a lo suyo |
 
 ## Puesta en marcha (una sola vez, unos 10 minutos)
