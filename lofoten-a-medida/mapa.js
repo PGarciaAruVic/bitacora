@@ -1,28 +1,49 @@
-// Mapa: relieve propio, carreteras, nombres sin solaparse y servicios
-const Mapa={m:null,fil:null,sel:null,
- crear(){if(this.m)return;const b=l=>[[l[0],l[1]],[l[2],l[3]]],m=this.m=L.map('mapa',{zoomControl:false,attributionControl:false,minZoom:7,maxZoom:16,zoomSnap:.5,maxBounds:[[67.34,11.25],[69.16,17.57]],maxBoundsViscosity:.8,preferCanvas:true});
-  L.imageOverlay('mapa-lejos.jpg',b(LIMF)).addTo(m);L.imageOverlay('mapa.jpg',b(LIM)).addTo(m);
-  m.createPane('nom').style.zIndex=450;m.getPane('nom').style.pointerEvents='none';m.createPane('ruta').style.zIndex=420;
-  this.vias=[0,1,2,3].map(()=>L.layerGroup());const r=L.canvas({padding:.3});
-  const G=[[],[],[],[]];Red.e.forEach(e=>G[e.c].push(e.p));
-  const st=[['#fff',3.2,'#8a3b12',5],['#fff',2.4,'#7a6a55',3.8],['#fff',1.6,'#8b8573',2.6],['#fff',1.1,'#9a9484',1.8]];
-  G.forEach((g,i)=>{const[c,w,c2,w2]=st[i];if(i<3)L.polyline(g,{color:c2,weight:w2,renderer:r,interactive:false,opacity:i?.8:1}).addTo(this.vias[i]);L.polyline(g,{color:i===0?'#ffd166':c,weight:w,renderer:r,interactive:false}).addTo(this.vias[i])});
-  this.vias[0].addTo(m);this.cN=L.layerGroup().addTo(m);this.cP=L.layerGroup().addTo(m);this.cR=L.layerGroup().addTo(m);this.cH=L.layerGroup().addTo(m);
-  m.on('zoomend moveend',()=>this.pinta());m.on('click',e=>this.toque&&this.toque(e.latlng));this.centra();this.hotel()},
- centra(){this.m.setView([U.casa.la,U.casa.lo],innerWidth<900?10:10.5)},
- ve(la,lo,z=13){this.m.setView([la,lo],Math.max(z,this.m.getZoom()))},
- hotel(){if(!this.m)return;this.cH.clearLayers();L.marker([U.casa.la,U.casa.lo],{icon:L.divIcon({className:'pin casa',html:ic('home-2',20),iconSize:[40,40],iconAnchor:[20,20]}),zIndexOffset:900,title:'Tu alojamiento'}).addTo(this.cH)},
- ruta(l,aj=true){this.cR.clearLayers();if(!l?.length)return;L.polyline(l,{color:'#0d2233',weight:9,opacity:.9,pane:'ruta',interactive:false}).addTo(this.cR);const p=L.polyline(l,{color:'#ff4d2e',weight:5,pane:'ruta',interactive:false}).addTo(this.cR);if(aj)this.m.fitBounds(p.getBounds(),innerWidth<900?{paddingTopLeft:[34,200],paddingBottomRight:[34,60],maxZoom:14}:{padding:[60,60],maxZoom:14})},
- num(ps){ps.forEach((p,i)=>L.marker([p.la,p.lo],{icon:L.divIcon({className:'pin num',html:`<b>${i+1}</b>`,iconSize:[32,32],iconAnchor:[16,16]}),zIndexOffset:950,title:p.n}).addTo(this.cR))},
- pinta(){const m=this.m;if(!m||!m._loaded)return;const z=m.getZoom(),B=m.getBounds().pad(.05),oc=[],cabe=(p,w,h,dy=0)=>{const r=[p.x-w/2,p.y-h/2+dy,p.x+w/2,p.y+h/2+dy];if(oc.some(o=>r[0]<o[2]&&r[2]>o[0]&&r[1]<o[3]&&r[3]>o[1]))return false;oc.push(r);return true};
-  [0,9,10.5,12].forEach((q,i)=>{const on=z>=q,h=m.hasLayer(this.vias[i]);if(on&&!h)this.vias[i].addTo(m);if(!on&&h)m.removeLayer(this.vias[i])});
+// Mapa a pantalla completa: base clara, relieve o noche; capas de sol, tiempo, auroras y fotos; pines con nombre
+const GR={Reine:9,'Henningsvær':9,Ballstad:9,Ramberg:8,'Å':8,Nusfjord:7,'Kabelvåg':7,Stamsund:7,'Hamnøy':5};
+const IT={playa:'beach',ruta:'walk',pueblo:'home-2',cultura:'books',mar:'ship',foto:'camera',aurora:'sparkles',nino:'heart'};
+const Mapa={m:null,fil:null,sel:null,capa:{sol:0,tiempo:0,aurora:0,fotos:1},
+ crear(){if(this.m)return;const b=l=>[[l[0],l[1]],[l[2],l[3]]],m=this.m=L.map('mapa',{zoomControl:false,attributionControl:false,minZoom:7,maxZoom:16,zoomSnap:.25,maxBounds:[[67.2,10.8],[69.3,18]],maxBoundsViscosity:.7,preferCanvas:true});
+  this.bl=L.imageOverlay('',b(LIMF)).addTo(m);this.bc=L.imageOverlay('',b(LIM)).addTo(m);this.base(U.base||'plano');
+  for(const[n,z]of[['sol',410],['ruta',420],['nom',450]]){m.createPane(n).style.zIndex=z;m.getPane(n).style.pointerEvents='none'}
+  this.vias=[0,1,2,3].map(()=>L.layerGroup());const r=L.canvas({padding:.3}),G=[[],[],[],[]];Red.e.forEach(e=>G[e.c].push(e.p));
+  [['#ffd36a',3.6,'#d99a1c',5.2],['#fff',2.8,'#a9b4bb',4.2],['#fff',2,'#b3bcc2',3],['#fff',1.3,'#b9c1c6',2]].forEach(([c,w,c2,w2],i)=>{L.polyline(G[i],{color:c2,weight:w2,renderer:r,interactive:false}).addTo(this.vias[i]);L.polyline(G[i],{color:c,weight:w,renderer:r,interactive:false}).addTo(this.vias[i])});
+  this.vias[0].addTo(m);for(const k of['cN','cP','cT','cF','cR','cH','cG'])this[k]=L.layerGroup().addTo(m);
+  m.on('zoomend moveend',()=>this.pinta());m.on('zoomend',()=>{if(this.capa.tiempo||this.capa.aurora)this.capas()});m.on('click',e=>{if(this.toque)this.toque(e.latlng);else if(P.pos!=='bajo'&&innerWidth<900)P.a('bajo')});
+  m.on('contextmenu',e=>A.sitio({la:e.latlng.lat,lo:e.latlng.lng,n:'Punto marcado'}));this.centra();this.hotel()},
+ base(k){U.base=k;const r=k==='relieve';this.bl.setUrl(r?'mapa-lejos.jpg':'plano-lejos.jpg');this.bc.setUrl(r?'mapa.jpg':'plano.jpg');$('#mapa').dataset.base=k},
+ hueco(){return innerWidth<900?{paddingTopLeft:[36,136],paddingBottomRight:[70,Math.min(P.alto(),innerHeight*.6)+40]}:{paddingTopLeft:[60,90],paddingBottomRight:[70,60]}},
+ centra(){this.ve(U.casa.la,U.casa.lo,innerWidth<900?9.75:10.25,1)},
+ // Coloca el punto en el centro de la parte de mapa que se ve
+ ve(la,lo,z=13,fijo){const m=this.m,q=fijo?z:Math.max(z,m.getZoom()||0),h=this.hueco(),p=m.project([la,lo],q).add([(h.paddingBottomRight[0]-h.paddingTopLeft[0])/2,(h.paddingBottomRight[1]-h.paddingTopLeft[1])/2]);m.setView(m.unproject(p,q),q,{animate:!!m._loaded})},
+ hotel(){if(!this.m)return;this.cH.clearLayers();L.marker([U.casa.la,U.casa.lo],{icon:L.divIcon({className:'pin casa',html:ic('home-2',20),iconSize:[40,40],iconAnchor:[20,20]}),zIndexOffset:900,title:'Tu alojamiento'}).on('click',()=>A.sitio({la:U.casa.la,lo:U.casa.lo,n:U.casa.n})).addTo(this.cH)},
+ yo(p){this.cG.clearLayers();if(p)L.marker([p.la,p.lo],{icon:L.divIcon({className:'yo',html:'<i></i>',iconSize:[22,22],iconAnchor:[11,11]}),zIndexOffset:990,title:'Tu posición'}).addTo(this.cG)},
+ marca(p){this.cS?.remove();if(p)this.cS=L.marker([p.la,p.lo],{icon:L.divIcon({className:'gota',html:'<svg viewBox="0 0 36 48" width="36" height="48" aria-hidden="true"><path d="M18 1C8.600 1 1 8.500 1 17.800 1 30 18 47 18 47s17-17 17-29.200C35 8.500 27.400 1 18 1z" fill="#c62f22" stroke="#fff" stroke-width="2"/><circle cx="18" cy="18" r="6.500" fill="#fff"/></svg>',iconSize:[36,48],iconAnchor:[18,47]}),zIndexOffset:1200,interactive:false}).addTo(this.m)},
+ ruta(l,aj=true){this.cR.clearLayers();if(!l?.length)return;L.polyline(l,{color:'#0a3f8f',weight:10,pane:'ruta',interactive:false}).addTo(this.cR);const p=L.polyline(l,{color:'#2f7df6',weight:6,pane:'ruta',interactive:false}).addTo(this.cR);if(aj)this.m.fitBounds(p.getBounds(),{...this.hueco(),maxZoom:14})},
+ num(ps){ps.forEach((p,i)=>L.marker([p.la,p.lo],{icon:L.divIcon({className:'pin num',html:`<b>${i+1}</b>`,iconSize:[32,32],iconAnchor:[16,16]}),zIndexOffset:950,title:p.n}).on('click',()=>A.sitio({g:p.id})).addTo(this.cR))},
+ limpia(){this.cR?.clearLayers();this.dia=null},
+ // Sombra de las montañas a una hora: barrido desde el sol, celda a celda
+ sombra(t){const c=U.casa,s=sol(t,68.05,13.6),K=3,w=Math.floor(Rel.w/K),h=Math.floor(Rel.h/K);if(!this.hg){this.hg=new Float32Array(w*h);for(let j=0;j<h;j++)for(let i=0;i<w;i++){let v=0;for(let b=0;b<K;b++)for(let a=0;a<K;a++)v=Math.max(v,Rel.g[(j*K+b)*Rel.w+i*K+a]);this.hg[j*w+i]=v}}
+  const g=this.hg,cv=this.cvS||(this.cvS=document.createElement('canvas'));cv.width=w;cv.height=h;const x=cv.getContext('2d'),I=x.createImageData(w,h),d=I.data,osc=s.al<=-.5;let di=Math.sin(s.az*RAD),dj=-Math.cos(s.az*RAD);const mx=Math.max(Math.abs(di),Math.abs(dj));di/=mx;dj/=mx;
+  const cel=(LIM[3]-LIM[1])*KX*1000/w,baja=Math.hypot(di,dj)*cel*Math.tan(Math.max(.25,s.al)*RAD),S=new Float32Array(w*h),pori=Math.abs(di)===1,A=pori?w:h,B=pori?h:w,dir=pori?di>0:dj>0;
+  if(!osc)for(let u=0;u<A;u++){const a=dir?A-1-u:u,p=a+(dir?1:-1);for(let b=0;b<B;b++){const q=b+(pori?dj:di),f=Math.floor(q),r=q-f,k=pori?b*w+a:a*w+b;if(p<0||p>=A||f<0||f>=B-1)continue;const k1=pori?f*w+p:p*w+f,k2=pori?(f+1)*w+p:p*w+f+1;S[k]=Math.max(S[k1]*(1-r)+S[k2]*r,g[k1]*(1-r)+g[k2]*r)-baja}}
+  for(let k=0;k<w*h;k++){const so=osc||S[k]>g[k]+6;d[k*4]=so?14:255;d[k*4+1]=so?24:196;d[k*4+2]=so?62:60;d[k*4+3]=so?(osc?140:118):(g[k]>.5?46:16)}
+  x.putImageData(I,0,0);const u=cv.toDataURL();if(this.oS)this.oS.setUrl(u);else this.oS=L.imageOverlay(u,[[LIM[0],LIM[1]],[LIM[2],LIM[3]]],{pane:'sol'}).addTo(this.m);return s},
+ capas(){const m=this.m;if(!m)return;const t=ahora();if(this.capa.sol)this.sombra(t);else if(this.oS){this.oS.remove();this.oS=null}
+  this.cT.clearLayers();if(this.capa.tiempo||this.capa.aurora){const oc=[];for(const{n,v,x,au}of Object.entries(Met.d.t).map(([n,v])=>{const T=Met.en(v[0],v[1]).T;return{n,v,x:Met.fila(T,t),au:this.capa.aurora?aurora(t,v[0],v[1],T):null}}).filter(q=>q.x).sort((a,b)=>(b.au?.nota||0)-(a.au?.nota||0))){const q=m.latLngToContainerPoint([v[0],v[1]]),an=au?52:36;if(oc.some(o=>Math.abs(o[0]-q.x)<an+o[2]&&Math.abs(o[1]-q.y)<30))continue;oc.push([q.x,q.y,an]);const h=au?`<b class="n${au.nota>=40?2:au.nota>=20?1:0}">${ic('sparkles',15)}${au.os<.15?'De día':palabra(au.nota)}</b>`:`<b>${ic(sim(x[8],Met.cap(x)),18)}${x[1]}°</b>`;L.marker([v[0],v[1]],{icon:L.divIcon({className:'chi',html:h,iconSize:[au?104:70,30]}),zIndexOffset:800,title:n}).on('click',()=>A.sitio({la:v[0],lo:v[1],n})).addTo(this.cT)}}
+  this.cF.clearLayers();if(this.capa.fotos)Object.entries(U.dia||{}).filter(([,e])=>e.fo?.length&&e.la).forEach(([k,e])=>Alm.url(e.fo[0],1).then(u=>u&&L.marker([e.la,e.lo],{icon:L.divIcon({className:'pf',html:`<img src="${u}" alt="">`,iconSize:[46,46],iconAnchor:[23,50]}),zIndexOffset:850,title:'Foto del diario'}).on('click',()=>A.verdia({v:k})).addTo(this.cF)));this.reloj()},
+ reloj(){const r=$('#reloj'),on=(this.capa.sol||this.capa.tiempo||this.capa.aurora)&&!r.dataset.no;r.hidden=!on;if(!on)return;const t=ahora(),o=oslo(t),s=sol(t,68.05,13.6);r.innerHTML=`<div><b id="rl">${rot(o)}</b><span>${this.capa.sol?(s.al>-.5?'Amarillo: da el sol. Azul: sombra de montaña':'Sin sol a esta hora'):this.capa.aurora?'Orientación propia, no una probabilidad':'Previsión de MET Norway'}</span><button class="lk" data-a="ahora">Ahora</button></div><input type="range" id="tr" min="0" max="1435" step="5" value="${o.min}" aria-label="Hora"><input type="date" id="tf2" value="${o.f}" aria-label="Día">`},
+ pinta(){const m=this.m;if(!m||!m._loaded)return;const z=m.getZoom(),B=m.getBounds().pad(.05),oc=[],cabe=(p,w,h,dx=0,dy=0)=>{const r=[p.x-w/2+dx,p.y-h/2+dy,p.x+w/2+dx,p.y+h/2+dy];if(oc.some(o=>r[0]<o[2]&&r[2]>o[0]&&r[1]<o[3]&&r[3]>o[1]))return false;oc.push(r);return true};
+  [0,9.25,11,12.5].forEach((q,i)=>{const on=z>=q,h=m.hasLayer(this.vias[i]);if(on&&!h)this.vias[i].addTo(m);if(!on&&h)m.removeLayer(this.vias[i])});
   this.cN.clearLayers();this.cP.clearLayers();cabe(m.latLngToContainerPoint([U.casa.la,U.casa.lo]),40,40);
   if(this.dia)this.dia.forEach(p=>cabe(m.latLngToContainerPoint([p.la,p.lo]),34,34));
-  // Servicios
-  const V=D.lug.filter(l=>B.contains([l[2],l[3]])&&(this.fil?this.fil(l):z>=11.5&&CAT[l[0]][3]>=(z>=14?2:z>=13?5:7))).sort((a,b)=>(b===this.sel)-(a===this.sel)||CAT[b[0]][3]-CAT[a[0]][3]);
-  V.forEach(l=>{const c=CAT[l[0]],p=m.latLngToContainerPoint([l[2],l[3]]),g=l===this.sel||cabe(p,30,30);const k=L.marker([l[2],l[3]],{icon:L.divIcon(g?{className:'pin'+(l===this.sel?' sel':''),html:`<i style="background:${c[2]}">${ic(c[1],17)}</i>`,iconSize:[32,32],iconAnchor:[16,16]}:{className:'pin pt',html:`<i style="background:${c[2]}"></i>`,iconSize:[14,14],iconAnchor:[7,7]}),title:nomL(l),alt:nomL(l),zIndexOffset:l===this.sel?999:c[3]*10}).addTo(this.cP);k.on('click',()=>lugar(l))});
-  // Pueblos y cimas
-  const T=(la,lo,h,w,c,dy=0)=>{const p=m.latLngToContainerPoint([la,lo]);if(!cabe(p,w,c==='cim'?26:18,dy))return;L.marker([la,lo],{pane:'nom',interactive:false,keyboard:false,icon:L.divIcon({className:'nm '+c,html:h,iconSize:[w,20],iconAnchor:[w/2,10-dy]})}).addTo(this.cN)};
-  const PR={town:0,village:1,hamlet:2};D.pue.filter(p=>B.contains([p[1],p[2]])&&(PR[p[3]]??2)<=(z>=12?2:z>=9.5?1:0)).sort((a,b)=>(PR[a[3]]??2)-(PR[b[3]]??2)||(GR[b[0]]||0)-(GR[a[0]]||0)).forEach(p=>T(p[1],p[2],esc(p[0]),p[0].length*(PR[p[3]]?7.6:9)+14,p[3]==='town'?'ciu':p[3]==='hamlet'?'ald':'pue',z>=12?-22:0));
+  const PR={town:0,village:1,hamlet:2},T=(la,lo,h,w,c,dy=0)=>{const p=m.latLngToContainerPoint([la,lo]);if(!cabe(p,w,c==='cim'?26:18,0,dy))return;L.marker([la,lo],{pane:'nom',interactive:false,keyboard:false,icon:L.divIcon({className:'nm '+c,html:h,iconSize:[w,20],iconAnchor:[w/2,10-dy]})}).addTo(this.cN)};
+  const pueblos=n=>D.pue.filter(p=>B.contains([p[1],p[2]])&&(PR[p[3]]??2)<=n).sort((a,b)=>(PR[a[3]]??2)-(PR[b[3]]??2)||(GR[b[0]]||0)-(GR[a[0]]||0)).forEach(p=>T(p[1],p[2],esc(p[0]),p[0].length*(PR[p[3]]?7.4:9)+14,p[3]==='town'?'ciu':p[3]==='hamlet'?'ald':'pue',z>=12?-22:0));
+  // Pin con nombre al lado si hay sitio
+  const pin=(la,lo,n,col,ico,f,o={})=>{const p=m.latLngToContainerPoint([la,lo]),g=o.sel||cabe(p,30,30),nw=Math.min(150,n.length*6.7+8),nom=g&&o.nom&&cabe(p,nw,18,nw/2+18);L.marker([la,lo],{icon:L.divIcon(g?{className:'pin'+(o.top?' top':''),html:`<i style="background:${col}">${ic(ico,17)}</i>${nom?`<span style="color:${o.top?'#5b2a86':col}">${esc(n)}</span>`:''}`,iconSize:[32,32],iconAnchor:[16,16]}:{className:'pin pt',html:`<i style="background:${col}"></i>`,iconSize:[14,14],iconAnchor:[7,7]}),title:n,alt:n,zIndexOffset:o.pr||0}).on('click',f).addTo(this.cP)};
+  if(!this.fil&&!this.cR.getLayers().length&&!(this.capa.tiempo||this.capa.aurora||this.capa.sol)||this.fil==='top')IMP.filter(p=>B.contains([p.la,p.lo])).forEach(p=>pin(p.la,p.lo,p.n,'#7b3fb0',IT[p.k.find(k=>IT[k])]||'star',()=>A.sitio({g:p.id}),{nom:z>=9.5,top:1,pr:300}));
+  if(z<11)pueblos(z>=9.5?1:0);
+  if(typeof this.fil!=='string')D.lug.filter(l=>B.contains([l[2],l[3]])&&(this.fil?this.fil(l):z>=12&&CAT[l[0]][3]>=(z>=14?2:z>=13?5:7))).sort((a,b)=>CAT[b[0]][3]-CAT[a[0]][3]||(a.t?.min??999)-(b.t?.min??999)).forEach(l=>{const c=CAT[l[0]];pin(l[2],l[3],nomL(l),c[2],c[1],()=>A.sitio({i:D.lug.indexOf(l)}),{nom:l[1]&&(this.fil?z>=10.5:z>=13),pr:c[3]*10})});
+  Object.values(U.fav).forEach(f=>{if(B.contains([f.la,f.lo]))L.marker([f.la,f.lo],{icon:L.divIcon({className:'fv',html:ic('bookmark',14),iconSize:[24,24],iconAnchor:[-3,27]}),interactive:false,zIndexOffset:700}).addTo(this.cP)});
+  if(z>=11)pueblos(z>=12?2:1);
   if(z>=11)D.cim.filter(c=>c[1]>(z>=13?150:z>=12?350:600)&&B.contains([c[2],c[3]])).slice(0,90).forEach(c=>T(c[2],c[3],`${ic('mountain',12)}${esc(c[0])}<small>${c[1]} m</small>`,Math.max(60,c[0].length*6.4+18),'cim'))}};
-const GR={Reine:9,'Henningsvær':9,Ballstad:9,Ramberg:8,'Å':8,Nusfjord:7,'Kabelvåg':7,Stamsund:7,'Hamnøy':5};
+const rot=o=>`${may(fLar(o.f,{weekday:'short',day:'numeric',month:'short'}))}, ${mhm(o.min)}`;

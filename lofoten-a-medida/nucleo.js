@@ -7,7 +7,7 @@ const CARD=['norte','noreste','este','sureste','sur','suroeste','oeste','noroest
 const oslo=d=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Oslo',weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(d).reduce((a,x)=>(a[x.type]=x.value,a),{});return{ds:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].indexOf(p.weekday),f:`${p.year}-${p.month}-${p.day}`,h:+p.hour%24,m:+p.minute,min:(+p.hour%24)*60+ +p.minute}};
 const hhmm=d=>{if(!d||isNaN(d))return'';const o=oslo(d);return`${o.h}:${String(o.m).padStart(2,'0')}`};
 const mhm=m=>`${Math.floor(m/60)%24}:${String(Math.round(m)%60).padStart(2,'0')}`;
-const desfase=d=>{const o=oslo(d);return Date.UTC(+o.f.slice(0,4),+o.f.slice(5,7)-1,+o.f.slice(8),o.h,o.m)-Math.floor(d/6e4)*6e4}; // ms de Oslo sobre UTC
+const DFS=new Map(),desfase=d=>{const k=Math.floor(d/9e5);if(!DFS.has(k)){if(DFS.size>4000)DFS.clear();DFS.set(k,desf_(new Date(k*9e5)))}return DFS.get(k)},desf_=d=>{const o=oslo(d);return Date.UTC(+o.f.slice(0,4),+o.f.slice(5,7)-1,+o.f.slice(8),o.h,o.m)-Math.floor(d/6e4)*6e4}; // ms de Oslo sobre UTC
 const deOslo=(f,min)=>{const u=Date.UTC(+f.slice(0,4),+f.slice(5,7)-1,+f.slice(8),0,min);return new Date(u-desfase(new Date(u-36e5)))};
 const durar=m=>(m=Math.round(m))<60?`${Math.round(m)} min`:`${Math.floor(m/60)} h${Math.round(m%60)?' '+Math.round(m%60)+' min':''}`;
 // ---- Red de carreteras
