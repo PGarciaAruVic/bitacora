@@ -27,6 +27,15 @@ const Red={async carga(j){this.n=j.n;this.e=j.e.map(e=>{const p=[];let x=0,y=0;f
    while(O.P[n]>=0){const k=this.e[O.P[n]],d=k.b===n;m+=k.m;tu=tu||k.t;if(camino)T.push(d?k.p:[...k.p].reverse());n=d?k.a:k.b}
    const o=this.e[O.s.i];m+=o.m*(n===o.a?O.s.f:1-O.s.f);tu=tu||(o.t&&(n===o.a?O.s.f:1-O.s.f)>.5);if(camino){T.push(trozo(o,O.s.j,n===o.a?0:o.p.length-1));l=T.reverse().flat()}}
   return{min:(s+acc)/60,km:m/1000,tunel:!!tu,l}}};
+// ---- Túnel de Nappstraum: se cruza en caravana. Horario oficial consultado el 29/12/2026. L desde Leknes, N desde Napp
+const Tun={U:'https://www.vegvesen.no/vegprosjekter/prosjekt/e10-nappstraumtunnelen/trafikkinformasjon-e10-nappstraumtunnelen/',
+ L:[30,360,390,420,450,480,510,540,600,660,720,780,840,900,930,960,990,1020,1080,1140,1200,1260,1320,1380],N:[40,375,405,435,465,495,525,570,630,690,750,810,870,915,945,975,1005,1050,1110,1170,1230,1290,1350],
+ // Obras hasta diciembre de 2027. Del 15 de julio al 15 de agosto se pasa sin caravana
+ hay(f){const d=f.slice(5);return f<='2027-12-31'&&!(d>='07-15'&&d<='08-15')},
+ pt(){return this.p||(this.p=(e=>e.p[e.p.length>>1])(Red.e.find(e=>e.t)))},lado(lo){return lo>this.pt()[1]?'L':'N'},
+ sig(k,m,n=1){const x=((m%1440)+1440)%1440,l=[...this[k],...this[k].map(v=>v+1440)].filter(v=>v>=x);return l.slice(0,n)},
+ // Espera si sales a la hora m con un árbol de rutas O: w minutos de espera, at hora de paso, m1 minutos hasta el túnel
+ esp(f,m,O){if(!this.hay(f))return{w:0};const m1=Red.hasta(O,...this.pt())?.min||0,k=this.lado(O.lo),x=(m+m1)%1440,at=this.sig(k,x)[0];return{w:at-x,at:at%1440,m1,k,noc:at>=1440||at<360}}};
 // ---- Relieve: cuadrícula oficial reducida a unos 57 m
 const Rel={async carga(u,lim){this.lim=lim;const im=await createImageBitmap(await(await fetch(u)).blob());const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height).data;this.w=c.width;this.h=c.height;this.g=new Float32Array(this.w*this.h);for(let i=0;i<this.g.length;i++)this.g[i]=(d[i*4]/255)**2*1200;
   const M=l=>Math.asinh(Math.tan(l*RAD));this.y0=M(lim[2]);this.y1=M(lim[0])},
