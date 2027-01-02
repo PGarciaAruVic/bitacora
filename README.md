@@ -16,6 +16,7 @@ App personal instalable (PWA): entreno según objetivo, nutrición y recetas, sa
 | `lofoten/` | Dirección antigua: lleva a `lofoten-a-medida/`. La app anterior, «Rumbo a Lofoten», queda en `lofoten/anterior.html` para no perder lo apuntado ni los enlaces compartidos |
 | `lofoten-a-medida/` | **App definitiva de Lofoten**, «Lofoten a medida»: mapa a pantalla completa con fichas, rutas, sombras del sol, auroras, viaje, reservas, grupo, diario y noruego con voz. Sin cuentas: todo queda en el móvil, y el grupo se comparte por enlace. Datos de OpenStreetMap (ODbL), Kartverket y MET Norway (CC BY 4.0). Al cambiarla, subir `VER` en su `sw.js` |
 | `mi-central/` | Menú privado con todos los proyectos. El contenido va cifrado (`datos`) y se abre con contraseña. Lo que se apunta queda en cada dispositivo |
+| `mis-proyectos/` | Menú privado con copias de las apps personales. Todo va cifrado (`datos` y `a/`) y se abre con su propia contraseña, distinta de la de Mi central |
 | `guia-lofoten/` | Web de la guía «Lofoten a medida», con el creador de viajes. Venta sin abrir |
 | `test-corazon/`, `dias-de-invierno/`, `invitacion/`, `demo-clubes/` | Test romántico, contador del reto, invitación web y demostración para clubes con datos inventados |
 | `rally/` | Juego «Rally de las doce palabras». Necesita conexión para cargar el motor 3D |
