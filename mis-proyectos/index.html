@@ -42,11 +42,26 @@ function entrar(clave,guardar,auto){
   .catch(function(e){$('b').disabled=false;if(e.message==='red'){$('m').textContent='No se ha podido descargar. Comprueba la conexión y vuelve a entrar.';return}
     if(auto){try{localStorage.removeItem(N)}catch(x){}$('m').textContent='La contraseña ha cambiado. Escribe la nueva.'}else{$('m').textContent='Esa contraseña no es. Escríbela con los guiones.';$('c').select()}});
 }
-function enlace(){ // barra que lleva a la otra web, encima del menú y fuera de él
-  var d=document.createElement('div'),a=document.createElement('a');
-  d.style.cssText='all:initial;display:block;background:#1b1d22;padding:0 20px;font:600 16px/1.3 Schibsted,system-ui,sans-serif';
-  a.href='../visor/';a.textContent='Ver vídeos, textos y avances en el Visor';a.style.cssText='all:initial;font:inherit;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;color:#fff;text-decoration:underline;text-underline-offset:3px';
-  d.appendChild(a);document.documentElement.insertBefore(d,document.body)}
+function abreVisor(){ // lee la portada del visor con la contraseña que este dispositivo ya recuerda
+  var c;try{c=localStorage.getItem('visor-clave')}catch(e){}if(!c)return Promise.reject();
+  return fetch('../visor/',{cache:'no-cache'}).then(function(r){return r.text()}).then(function(p){var s=/data-sal="([^"]+)" data-vueltas="(\d+)"/.exec(p);
+    return crypto.subtle.importKey('raw',new TextEncoder().encode(c.normalize('NFC').trim().toLowerCase()),'PBKDF2',false,['deriveBits'])
+    .then(function(k){return crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:b64(s[1]),iterations:+s[2]},k,256)})})
+  .then(function(b){return crypto.subtle.importKey('raw',b,'AES-GCM',false,['decrypt'])})
+  .then(function(k){return fetch('../visor/d/inicio',{cache:'no-cache'}).then(function(r){return r.arrayBuffer()}).then(function(d){return crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},k,d.slice(12))})})
+  .then(function(z){return new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text()})
+  .then(function(h){return new DOMParser().parseFromString(h,'text/html')})}
+function enlace(){ // barra con lo que hay en el visor, encima del menú y con estilos aparte
+  var d=document.createElement('div'),r=d.attachShadow({mode:'open'});d.style.cssText='all:initial;display:block';
+  r.innerHTML='<style>*{box-sizing:border-box}.b{background:#1b1d22;color:#fff;font:400 16px/1.45 Schibsted,system-ui,sans-serif;padding:0 20px}.f{display:flex;flex-wrap:wrap;gap:0 24px}a,button{font:inherit;font-weight:600;color:#fff;background:none;border:0;padding:0;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:3px;cursor:pointer}:focus-visible{outline:3px solid #ffc400;outline-offset:2px}.l{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px 32px;padding:8px 0 24px}.l>p{margin:0;grid-column:1/-1}h2{font-size:20px;line-height:1.2;margin:0}section p{margin:0}section{padding-top:10px}ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 16px}ul a{font-weight:400;min-height:36px}[hidden]{display:none!important}</style><div class="b"><div class="f"><button aria-expanded="false">Ver lo que hay en el Visor</button><a href="../visor/">Abrir el Visor</a></div><div class="l" hidden></div></div>';
+  var b=r.querySelector('button'),l=r.querySelector('.l'),ya;
+  b.addEventListener('click',function(){var v=l.hidden;l.hidden=!v;b.setAttribute('aria-expanded',v);b.textContent=v?'Cerrar la lista':'Ver lo que hay en el Visor';if(!v||ya)return;ya=1;l.innerHTML='<p role="status">Abriendo…</p>';
+    abreVisor().then(function(h){l.textContent='';[].forEach.call(h.querySelectorAll('.vista.proy'),function(p){var id=p.id.slice(2);if(id==='menu')return;
+      var s=document.createElement('section'),t=document.createElement('h2'),a=document.createElement('a'),e=document.createElement('p'),u=document.createElement('ul'),vi={};
+      a.href='../visor/#'+id;a.textContent=p.querySelector('h1').textContent;t.appendChild(a);e.textContent=p.querySelector('.estado').textContent;
+      [].forEach.call(h.querySelectorAll('.vista.item[data-p="'+id+'"]'),function(i){var k=i.id.slice(2),q=i.querySelector('.cab h1');if(vi[k])return;vi[k]=1;var x=document.createElement('a'),y=document.createElement('li');x.href='../visor/#'+k;x.textContent=q?q.textContent:(i.querySelector('iframe')||{title:'Perfil de TikTok'}).title||'Ver';y.appendChild(x);u.appendChild(y)});
+      s.appendChild(t);s.appendChild(e);s.appendChild(u);l.appendChild(s)})}).catch(function(){ya=0;l.innerHTML='<p>Entra una vez en el Visor en este dispositivo y deja marcado «Recordar». Después verás aquí todo su contenido.</p>'})});
+  document.documentElement.insertBefore(d,document.body)}
 $('f').addEventListener('submit',function(e){e.preventDefault();entrar($('c').value,$('g').checked)});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
 var s;try{s=localStorage.getItem(N)}catch(e){}if(s)entrar(s,true,true);
