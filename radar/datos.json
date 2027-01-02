@@ -1,0 +1,158 @@
+{
+ "actualizado": "2027-01-02",
+ "pasada": 1,
+ "titular": "Enero premia los retos con fecha y los ejercicios de aguantar",
+ "historial": [
+  {
+   "fecha": "2027-01-02",
+   "visitas": {
+    "HG71vLjHj6w": 201000,
+    "fdxOF8FTYJg": 694000,
+    "LUVJAR3vbK4": 641000,
+    "9PTkbE9SZsk": 579000,
+    "NNPn59P8APg": 162000,
+    "5bVpEVQ6P0E": 328000,
+    "E_7qKAu16EM": 178000
+   }
+  }
+ ],
+ "resumen": "El vídeo que más corre en motivación pide centrarse en uno mismo en 2027. En fuerza destacan los isométricos en casa, con un reto que se responde con un número. YouTube y TikTok cambian reglas este mes.",
+ "videos": [
+  {
+   "id": "HG71vLjHj6w",
+   "titulo": "Enfócate solo en ti en 2027",
+   "canal": "Sabiduría Tracy",
+   "visitas": 201000,
+   "dias": 3,
+   "bloque": "mot",
+   "clave": "Consejo atado al año nuevo"
+  },
+  {
+   "id": "fdxOF8FTYJg",
+   "titulo": "El método soviético olvidado: 6 posiciones",
+   "canal": "Fibra Firme",
+   "visitas": 694000,
+   "dias": 14,
+   "bloque": "fit",
+   "clave": "Isométricos y reto: «solo aguanta»"
+  },
+  {
+   "id": "LUVJAR3vbK4",
+   "titulo": "Finish the Year Strong: 10 Decisions",
+   "canal": "Sabiduría Tracy",
+   "visitas": 641000,
+   "dias": 21,
+   "bloque": "mot",
+   "clave": "Lista con fecha límite"
+  },
+  {
+   "id": "9PTkbE9SZsk",
+   "titulo": "This Is Boring, But It Will Make You Outperform EVERYONE",
+   "canal": "Efecto Disciplina",
+   "visitas": 579000,
+   "dias": 21,
+   "bloque": "mot",
+   "clave": "Lo aburrido y repetido como ventaja"
+  },
+  {
+   "id": "NNPn59P8APg",
+   "titulo": "Fortalece tus piernas después de los 60",
+   "canal": "Laboratorio De Sanación Natural",
+   "visitas": 162000,
+   "dias": 6,
+   "bloque": "fit",
+   "clave": "Un solo ejercicio, público muy concreto"
+  },
+  {
+   "id": "5bVpEVQ6P0E",
+   "titulo": "Oblígate a organizar tu vida antes de cerrar el año",
+   "canal": "Yokoi Nos Enseña",
+   "visitas": 328000,
+   "dias": 14,
+   "bloque": "mot",
+   "clave": "Orden antes de una fecha"
+  },
+  {
+   "id": "E_7qKAu16EM",
+   "titulo": "5 ejercicios isométricos en casa, sin pesas",
+   "canal": "Azuro Explica",
+   "visitas": 178000,
+   "dias": 10,
+   "bloque": "fit",
+   "clave": "Dibujos sencillos y cero material"
+  }
+ ],
+ "noticias": [
+  {
+   "t": "YouTube duplica lo que pide para empezar a cobrar",
+   "d": "Desde el 1 de febrero, los canales nuevos necesitan 8.000 horas de visualización o 20 millones de visitas en Shorts. Quien ya cobra debe aceptar las condiciones antes del 31 de enero.",
+   "f": "Mediacube",
+   "u": "https://mediacube.io/es/blog/which-social-media-platform-pays-the-most"
+  },
+  {
+   "t": "TikTok podrá entrenar su IA con tus vídeos",
+   "d": "Los términos nuevos entran en vigor el 14 de enero fuera de Estados Unidos e India, e incluyen de forma expresa ese uso.",
+   "f": "Influencer Ultra",
+   "u": "https://influencerultra.com/"
+  },
+  {
+   "t": "YouTube retira ingresos a canales con contenido en serie",
+   "d": "Varios creadores cuentan que han perdido la monetización por contenido genérico o repetitivo, incluso algunos que dicen publicar material propio.",
+   "f": "El Diario",
+   "u": "https://eldiario.com/2027/01/01/cambios-monetizacion-youtube-2027/"
+  },
+  {
+   "t": "Diciembre deja varios modelos de vídeo nuevos",
+   "d": "Han salido Seedance 2.6, Kling 4.5 y Meta Muse Video 2. Este último ya está en Higgsfield, con clips de 4 a 30 segundos, sonido incluido y hasta 30 referencias.",
+   "f": "Yahoo Finance, nota de Higgsfield",
+   "u": "https://finance.yahoo.com/technology/ai/articles/higgsfield-launches-meta-muse-video-180000260.html"
+  },
+  {
+   "t": "La fuerza sube al quinto puesto mundial",
+   "d": "La encuesta de ACSM para 2027 la mueve del séptimo al quinto. Las apps de ejercicio pasan al segundo.",
+   "f": "Newswise, nota de ACSM",
+   "u": "https://www.newswise.com/articles/acsm-announces-fitness-trends-to-know-for-2027"
+  }
+ ],
+ "formatos": [
+  {
+   "t": "Dos versiones lado a lado",
+   "x": 41,
+   "c": 4,
+   "d": "Dos opciones con etiqueta fija, por ejemplo gimnasio frente a casa.",
+   "u": "https://tryvolume.app/working/fitness"
+  },
+  {
+   "t": "Ejercicios en cortes rápidos",
+   "x": 36,
+   "c": 6,
+   "d": "Una repetición limpia cada 2 o 3 segundos, con las series en pantalla.",
+   "u": "https://tryvolume.app/working/fitness"
+  },
+  {
+   "t": "El fallo primero",
+   "x": 21,
+   "c": 6,
+   "d": "Exagera el error común y enseña después la corrección.",
+   "u": "https://tryvolume.app/working/fitness"
+  },
+  {
+   "t": "Dolor convertido en victoria",
+   "x": 57,
+   "c": 4,
+   "d": "Coge algo que frustra y lo presenta como prueba de fuerza.",
+   "u": "https://tryvolume.app/working/productivity-and-self-improvement"
+  },
+  {
+   "t": "Consejo con fecha",
+   "x": 10,
+   "c": 9,
+   "d": "«Haz esto antes del día X» en lugar de un consejo genérico.",
+   "u": "https://tryvolume.app/working/productivity-and-self-improvement"
+  }
+ ],
+ "avisos": [
+  "Visitas redondeadas y antigüedad aproximada, tal como las muestra YouTube.",
+  "Los multiplicadores son de Volume y comparan cada vídeo con lo habitual en su cuenta."
+ ]
+}
