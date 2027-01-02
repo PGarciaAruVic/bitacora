@@ -43,9 +43,9 @@ function entrar(clave,guardar,auto){
     if(auto){try{localStorage.removeItem(N)}catch(x){}$('m').textContent='La contraseña ha cambiado. Escribe la nueva.'}else{$('m').textContent='Esa contraseña no es. Escríbela con los guiones.';$('c').select()}});
 }
 function enlace(){ // barra que lleva a la otra web, encima del menú y fuera de él
-  var d=document.createElement('nav'),a=document.createElement('a');d.setAttribute('aria-label','Otra web');
-  d.style.cssText='background:#1b1d22;padding:0 20px;font:600 16px/1.3 Schibsted,system-ui,sans-serif';
-  a.href='../visor/';a.textContent='Ver vídeos, textos y avances en el Visor';a.style.cssText='display:inline-flex;align-items:center;min-height:44px;color:#fff;text-decoration:underline;text-underline-offset:3px';
+  var d=document.createElement('div'),a=document.createElement('a');
+  d.style.cssText='all:initial;display:block;background:#1b1d22;padding:0 20px;font:600 16px/1.3 Schibsted,system-ui,sans-serif';
+  a.href='../visor/';a.textContent='Ver vídeos, textos y avances en el Visor';a.style.cssText='all:initial;font:inherit;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;color:#fff;text-decoration:underline;text-underline-offset:3px';
   d.appendChild(a);document.documentElement.insertBefore(d,document.body)}
 $('f').addEventListener('submit',function(e){e.preventDefault();entrar($('c').value,$('g').checked)});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
