@@ -18,6 +18,7 @@ App personal instalable (PWA): entreno según objetivo, nutrición y recetas, sa
 | `mi-central/` | Menú privado con todos los proyectos. El contenido va cifrado (`datos`) y se abre con contraseña. Lo que se apunta queda en cada dispositivo |
 | `mis-proyectos/` | Menú privado con copias de las apps personales. Todo va cifrado (`datos` y `a/`) y se abre con su propia contraseña, distinta de la de Mi central |
 | `visor/` | Visor privado de proyectos, cifrado y con su propia contraseña. Se genera fuera de este repositorio. Enlazado con `mis-proyectos/` en los dos sentidos |
+| `radar/` | Radar de tendencias: noticias, formatos y vídeos que crecen. Se renueva lunes y jueves. `publica.py` crea `datos.json` solo con lo público |
 | `guia-lofoten/` | Web de la guía «Lofoten a medida», con el creador de viajes. Venta sin abrir |
 | `test-corazon/`, `dias-de-invierno/`, `invitacion/`, `demo-clubes/` | Test romántico, contador del reto, invitación web y demostración para clubes con datos inventados |
 | `rally/` | Juego «Rally de las doce palabras». Necesita conexión para cargar el motor 3D |
