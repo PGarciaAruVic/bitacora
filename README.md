@@ -25,7 +25,7 @@ App personal instalable (PWA): entreno según objetivo, nutrición y recetas, sa
 | `cinco-historias/` | Escaparate de las cinco historias. Venta sin abrir |
 | `apto/` | APTO, tests de oposición. El progreso queda en cada dispositivo |
 | `club-lectura/` | Club de lectura 2027. Las listas se comparten por enlace, sin servidor |
-| `mi-dinero/` | «Mi plan de dinero», cifrado con la contraseña de Mi central. Los datos quedan en cada dispositivo |
+| `mi-dinero/` | «Mi plan de dinero», cifrado con la contraseña de Mi central. Datos y fotos quedan en cada dispositivo. `ocr/` lee los tickets en el móvil (Tesseract, Apache 2.0) y abre extractos (SheetJS, Apache 2.0). `mercado.json` es la revisión semanal de economía, sin datos personales |
 | `fuentes-lofoten/` | Guiones con los que se hicieron el mapa, los datos y los vídeos de Lofoten |
 | `firestore.rules` | Reglas de seguridad: cada usuario solo accede a lo suyo |
 
